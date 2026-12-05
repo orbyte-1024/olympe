@@ -33,9 +33,52 @@ Docker connection string:
 postgresql://olympe:olympe@localhost:5433/olympe
 ```
 
-Production uses Neon with the same `pg` driver: only `DATABASE_URL` changes. The schema
-lives in `apps/web/db/schema.ts` and migrations in `apps/web/drizzle/`. After editing the
-schema, run `pnpm --filter web db:generate` before `db:migrate`.
+### Neon (remote)
+
+The shared database is the Neon project `olympe` (AWS us-east-1, next to the Vercel
+functions in `iad1`). It has two branches:
+
+- `main`: production, used by Vercel.
+- `dev`: local development and tests. It never holds production data.
+
+Each branch has two URLs, both on the Neon dashboard (Connect):
+
+| Variable | URL | Used by |
+| --- | --- | --- |
+| `DATABASE_URL` | pooled (host contains `-pooler`) | the app, tests, seed, health |
+| `DATABASE_URL_UNPOOLED` | direct | `db:migrate` (the pooler drops session state) |
+
+With a `*.neon.tech` URL the app talks to Neon over WebSocket on port 443
+(`@neondatabase/serverless`). That way it also works on networks that block Postgres's port
+5432, which is the case on some Malagasy connections. Any other URL (Docker, CI) uses `pg`
+over TCP. `db:migrate` runs the SQL files in `apps/web/drizzle/` through the same drivers.
+
+The schema lives in `apps/web/db/schema.ts`. After editing it, run
+`pnpm --filter web db:generate`, then `db:migrate` on `dev`. Apply to production by running
+`db:migrate` with the `main` URLs before deploying the code that needs the new schema.
+
+## Web authentication
+
+The web app uses Better Auth for email/password, email one-time codes, Google OAuth,
+passkeys and anonymous guest sessions. Set these server-only variables in
+`apps/web/.env.local` (never commit their real values):
+
+| Variable | Purpose |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Session and token signing secret; generate locally with `openssl rand -base64 32`. |
+| `BETTER_AUTH_URL` | Canonical web origin, e.g. `http://localhost:3000`. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth credentials. |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Resend API key and verified sender for email OTP. |
+
+For Google OAuth, register `http://localhost:3000/api/auth/callback/google` as an
+authorized redirect URI in Google Cloud Console. For passkeys, the RP ID is derived
+from the hostname in `BETTER_AUTH_URL`; use the same host users will visit. Without a
+Resend key, OTPs are printed to the server console only in development; production
+refuses to silently drop them. Apply the auth tables with `pnpm --filter web db:migrate`.
+
+Guest-to-account linking moves existing `accessibility_profiles` and `atlas_progress`
+rows when present. Reading preferences stay in browser storage, and new Atlas activity
+is still local-only; server persistence for those stores is not implemented yet.
 
 Reset the local database (destroys all local data, then replays migrations):
 
