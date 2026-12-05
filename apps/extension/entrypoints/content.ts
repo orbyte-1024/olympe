@@ -17,7 +17,6 @@ export default defineContentScript({
   // Not in the manifest: the popup injects it into the active tab (activeTab), or it is registered
   // on every site only after the user grants that optional permission.
   registration: "runtime",
-  matches: ["<all_urls>"],
   runAt: "document_start",
   async main() {
     // The popup injects this file each time it opens: wire the page only once.

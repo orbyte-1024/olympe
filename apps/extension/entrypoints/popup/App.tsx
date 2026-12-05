@@ -1,37 +1,248 @@
-import wxtLogo from '/wxt.svg';
-import { useState } from 'react';
+import { createApiClient, type ApiClient } from "@olympe/contracts";
+import { useEffect, useState } from "react";
+import { browser } from "wxt/browser";
+import type { ContentMessage } from "../content";
+import { DEFAULT_COMFORT, parseComfort, STORAGE_KEY, type Comfort, type Contrast, type TextSize } from "../../lib/comfort";
+import { detectLocale, LOCALES, MESSAGES, type Locale } from "../../lib/i18n";
+import type { ReaderState } from "../../lib/reader";
+import { simplifySelection, type Simplified } from "../../lib/simplify";
 
-import reactLogo from '@/assets/react.svg';
+const LOCALE_KEY = "olympe:locale";
+const API_KEY = "olympe:api-url";
+const DEFAULT_API = import.meta.env.WXT_WEBAPP_URL || "http://localhost:3000";
+const CONTENT_SCRIPT = "/content-scripts/content.js";
+const SCRIPT_ID = "olympe-comfort";
+const EVERY_SITE = { origins: ["http://*/*", "https://*/*"] };
 
-import './App.css';
+const SIZES: TextSize[] = ["normal", "large", "extra-large"];
+const CONTRASTS: Contrast[] = ["standard", "high-contrast", "soft-sepia"];
 
-function App() {
-  const [count, setCount] = useState(0);
+const unreachable: Pick<ApiClient, "assistant"> = { assistant: () => Promise.reject(new Error("permission_denied")) };
+
+export default function App() {
+  const [locale, setLocale] = useState<Locale>(() => detectLocale(navigator.language));
+  const [comfort, setComfort] = useState<Comfort>(DEFAULT_COMFORT);
+  const [apiUrl, setApiUrl] = useState(DEFAULT_API);
+  const [everySite, setEverySite] = useState(false);
+  const [tabId, setTabId] = useState<number>();
+  const [restricted, setRestricted] = useState(false);
+  const [reading, setReading] = useState<ReaderState>("idle");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [result, setResult] = useState<Simplified>();
+  const t = MESSAGES[locale];
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    void (async () => {
+      const stored = await browser.storage.local.get([STORAGE_KEY, LOCALE_KEY, API_KEY]);
+      setComfort(parseComfort(stored[STORAGE_KEY]));
+      if (LOCALES.includes(stored[LOCALE_KEY] as Locale)) setLocale(stored[LOCALE_KEY] as Locale);
+      if (typeof stored[API_KEY] === "string") setApiUrl(stored[API_KEY]);
+      setEverySite(await browser.permissions.contains(EVERY_SITE));
+
+      const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+      try {
+        // activeTab grants this tab only, and only because the user opened the popup on it.
+        await browser.scripting.executeScript({ target: { tabId: tab!.id! }, files: [CONTENT_SCRIPT] });
+        setTabId(tab!.id);
+        setReading((await send(tab!.id!, { type: "olympe:state" })) as ReaderState);
+      } catch {
+        // Browser pages (chrome://, the web store, PDF viewer) refuse scripts.
+        setRestricted(true);
+      }
+    })();
+  }, []);
+
+  function send(id: number, message: ContentMessage) {
+    return browser.tabs.sendMessage(id, message);
+  }
+
+  function update(next: Comfort) {
+    setComfort(next);
+    void browser.storage.local.set({ [STORAGE_KEY]: next });
+  }
+
+  function changeLocale(next: Locale) {
+    setLocale(next);
+    void browser.storage.local.set({ [LOCALE_KEY]: next });
+  }
+
+  async function read(type: "olympe:pause" | "olympe:resume" | "olympe:stop" | "olympe:read") {
+    if (tabId === undefined) return;
+    const message: ContentMessage = type === "olympe:read" ? { type, lang: locale } : { type };
+    setReading((await send(tabId, message)) as ReaderState);
+  }
+
+  async function simplify() {
+    if (tabId === undefined) return;
+    setResult(undefined);
+    setNotice("");
+    let origin: string | undefined;
+    try {
+      origin = new URL(apiUrl).origin;
+    } catch {
+      origin = undefined;
+    }
+    // Ask for the API origin first, while the click still counts as a user gesture.
+    const granted = origin ? await browser.permissions.request({ origins: [`${origin}/*`] }).catch(() => false) : false;
+    const selection = (await send(tabId, { type: "olympe:selection" })) as string;
+    if (!selection) return setNotice(t.noSelection);
+    setBusy(true);
+    const client = granted ? createApiClient({ baseUrl: apiUrl, retries: 1, timeoutMs: 15_000 }) : unreachable;
+    setResult(await simplifySelection(selection, locale, client));
+    setBusy(false);
+  }
+
+  async function toggleEverySite(on: boolean) {
+    if (on) {
+      if (!(await browser.permissions.request(EVERY_SITE))) return;
+      await browser.scripting
+        .registerContentScripts([{ id: SCRIPT_ID, matches: EVERY_SITE.origins, js: [CONTENT_SCRIPT], runAt: "document_start" }])
+        .catch(() => undefined); // already registered
+    } else {
+      await browser.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] }).catch(() => undefined);
+      await browser.permissions.remove(EVERY_SITE);
+    }
+    setEverySite(on);
+  }
+
+  async function reset() {
+    update(DEFAULT_COMFORT);
+    setResult(undefined);
+    if (tabId !== undefined) await read("olympe:stop");
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://wxt.dev" target="_blank">
-          <img src={wxtLogo} className="logo" alt="WXT logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>WXT + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
+    <main>
+      <header>
+        <h1>{t.title}</h1>
+        <label className="language">
+          <span>{t.language}</span>
+          <select value={locale} onChange={(event) => changeLocale(event.target.value as Locale)}>
+            {LOCALES.map((code) => (
+              <option key={code} value={code} lang={code}>
+                {t.languages[code]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+
+      {restricted && (
+        <p className="notice" role="alert">
+          {t.restricted}
         </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the WXT and React logos to learn more
-      </p>
-    </>
+      )}
+
+      <fieldset>
+        <legend>{t.textSize}</legend>
+        <div className="segmented">
+          {SIZES.map((size) => (
+            <label key={size}>
+              <input type="radio" name="size" checked={comfort.textSize === size} onChange={() => update({ ...comfort, textSize: size })} />
+              <span>{t.sizes[size]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t.contrast}</legend>
+        <div className="segmented">
+          {CONTRASTS.map((contrast) => (
+            <label key={contrast}>
+              <input type="radio" name="contrast" checked={comfort.contrast === contrast} onChange={() => update({ ...comfort, contrast })} />
+              <span>{t.contrasts[contrast]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="check">
+        <input type="checkbox" checked={comfort.readableFont} onChange={(event) => update({ ...comfort, readableFont: event.target.checked })} />
+        <span>{t.readableFont}</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={comfort.reduceMotion} onChange={(event) => update({ ...comfort, reduceMotion: event.target.checked })} />
+        <span>{t.reduceMotion}</span>
+      </label>
+
+      <section aria-labelledby="read-title">
+        <h2 id="read-title">{t.readAloud}</h2>
+        <p className="hint" id="read-hint">
+          {t.readHint}
+        </p>
+        <div className="row">
+          {reading === "idle" && (
+            <button type="button" disabled={restricted} aria-describedby="read-hint" onClick={() => void read("olympe:read")}>
+              {t.play}
+            </button>
+          )}
+          {reading === "playing" && (
+            <button type="button" onClick={() => void read("olympe:pause")}>
+              {t.pause}
+            </button>
+          )}
+          {reading === "paused" && (
+            <button type="button" onClick={() => void read("olympe:resume")}>
+              {t.resume}
+            </button>
+          )}
+          <button type="button" disabled={reading === "idle"} onClick={() => void read("olympe:stop")}>
+            {t.stop}
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="simplify-title">
+        <h2 id="simplify-title">{t.simplify}</h2>
+        <p className="hint" id="simplify-hint">
+          {t.simplifyHint}
+        </p>
+        <button type="button" disabled={restricted || busy} aria-describedby="simplify-hint" onClick={() => void simplify()}>
+          {busy ? t.simplifying : t.simplify}
+        </button>
+        <div aria-live="polite" className="result">
+          {notice && <p>{notice}</p>}
+          {result && (
+            <>
+              {result.source === "local" && <p className="hint">{t.simplifiedLocal}</p>}
+              {result.truncated && <p className="hint">{t.truncated}</p>}
+              <p className="simplified">{result.text}</p>
+            </>
+          )}
+        </div>
+      </section>
+
+      <button type="button" className="reset" onClick={() => void reset()}>
+        {t.reset}
+      </button>
+
+      <details>
+        <summary>{t.settings}</summary>
+        <label className="check">
+          <input type="checkbox" checked={everySite} aria-describedby="every-hint" onChange={(event) => void toggleEverySite(event.target.checked)} />
+          <span>{t.everySite}</span>
+        </label>
+        <p className="hint" id="every-hint">
+          {t.everySiteHint}
+        </p>
+        <label className="field">
+          <span>{t.apiUrl}</span>
+          <input
+            type="url"
+            value={apiUrl}
+            onChange={(event) => {
+              setApiUrl(event.target.value);
+              void browser.storage.local.set({ [API_KEY]: event.target.value });
+            }}
+          />
+        </label>
+      </details>
+    </main>
   );
 }
-
-export default App;
