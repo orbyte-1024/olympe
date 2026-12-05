@@ -1,5 +1,9 @@
 // Landing page messages. en and mg are typed against this file: a missing key fails typecheck.
 const site = {
+  atlasSync: {
+    notSynced: "Progression pas encore synchronisée.",
+    rejected: "Certains événements de progression ont été refusés.",
+  },
   meta: {
     title: "Olympe — le numérique, lisible par chacun",
     description:

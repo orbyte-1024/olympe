@@ -24,6 +24,12 @@ vi.mock("next/navigation", async (importOriginal) => {
   return { ...actual, useRouter: () => router };
 });
 
+vi.mock("@/lib/auth-client", () => ({
+  authClient: {
+    useSession: () => ({ data: null, isPending: false }),
+  },
+}));
+
 describe("AtlasProgressHydrator", () => {
   beforeEach(() => {
     localStorage.clear();

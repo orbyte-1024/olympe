@@ -243,8 +243,10 @@ function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
 
 export function AtlasLearningPage() {
   const locale = useLocale();
+  const tSync = useTranslations("atlasSync");
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
+  const syncStatus = useAtlasProgress((state) => state.syncStatus);
   const hydrationError = useAtlasProgress((state) => state.hydrationError);
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
@@ -273,6 +275,23 @@ export function AtlasLearningPage() {
 
   return (
     <AtlasFrame>
+      {(syncStatus.pendingCount > 0 ||
+        syncStatus.rejectedCount > 0 ||
+        syncStatus.storageError) && (
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="mx-auto mt-4 flex max-w-5xl flex-col gap-1 rounded-2xl border border-border bg-background/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-md"
+        >
+          {(syncStatus.pendingCount > 0 || syncStatus.storageError) && (
+            <span>{tSync("notSynced")}</span>
+          )}
+          {syncStatus.rejectedCount > 0 && (
+            <span>{tSync("rejected")}</span>
+          )}
+        </p>
+      )}
       {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
