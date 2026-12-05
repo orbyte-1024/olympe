@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
+import { AssistantForm } from "./AssistantForm";
 import { setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
 function parseTextSize(value: string): TextSize | null {
@@ -115,6 +116,7 @@ export function AccessibilitySettings() {
             <span>{t("dyslexia")}</span>
           </label>
         </div>
+        <AssistantForm />
       </div>
     </details>
   );
