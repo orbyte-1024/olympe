@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Atkinson_Hyperlegible, Geist_Mono, Inter, Playfair_Display } from "next/font/google";
 import { PreferencesRoot } from "@/components/preferences-root";
 import { PREFERENCES_SCRIPT } from "@/lib/preferences-script";
@@ -17,20 +19,21 @@ const legible = Atkinson_Hyperlegible({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: "Olympe — le numérique, lisible par chacun",
-  description:
-    "Une application qui lit la page à voix haute, adapte l’affichage à chacun et fonctionne même avec une connexion fragile. En français, malgache et anglais.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export const viewport: Viewport = {
   themeColor: "#fafafa",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="fr"
+      lang={locale}
       className={`${inter.variable} ${geistMono.variable} ${playfair.variable} ${legible.variable}`}
       suppressHydrationWarning
     >
@@ -38,7 +41,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
-        <PreferencesRoot>{children}</PreferencesRoot>
+        <NextIntlClientProvider>
+          <PreferencesRoot>{children}</PreferencesRoot>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

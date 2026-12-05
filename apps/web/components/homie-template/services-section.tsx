@@ -3,24 +3,13 @@
 import Image from "next/image"
 import { AudioLines, Keyboard, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
+import { useTranslations } from "next-intl"
 
 const services = [
-  {
-    icon: AudioLines,
-    title: "Écouter la page",
-    description: "Chaque texte se lit à voix haute, à la demande, et reprend là où vous vous êtes arrêté.",
-  },
-  {
-    icon: Keyboard,
-    title: "Naviguer sans souris",
-    description: "Clavier, doigt ou voix : chaque action reste atteignable, avec un repère toujours visible.",
-  },
-  {
-    icon: SlidersHorizontal,
-    title: "Régler l’affichage",
-    description: "Taille du texte, contraste et animations s’ajustent en un geste et restent mémorisés.",
-  },
-]
+  { icon: AudioLines, key: "listen" },
+  { icon: Keyboard, key: "navigate" },
+  { icon: SlidersHorizontal, key: "adjust" },
+] as const
 
 function AnimatedIcon({ Icon, delay = 0 }: { Icon: LucideIcon; delay?: number }) {
   const [isVisible, setIsVisible] = useState(false)
@@ -60,6 +49,7 @@ function AnimatedIcon({ Icon, delay = 0 }: { Icon: LucideIcon; delay?: number })
 }
 
 export function ServicesSection() {
+  const t = useTranslations("services")
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef<HTMLDivElement>(null)
 
@@ -85,7 +75,7 @@ export function ServicesSection() {
     <section id="how-it-works" className="py-32 px-6 pb-24 relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none z-0">
         <span className="font-bold text-center text-[18vw] sm:text-[16vw] md:text-[14vw] lg:text-[12vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          ACCESSIBLE
+          {t("watermark")}
         </span>
       </div>
 
@@ -126,19 +116,13 @@ export function ServicesSection() {
           {/* Text content on top */}
           <div className="relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <div className="order-1 lg:order-1">
-              <p className="text-sm uppercase tracking-[0.2em] text-white/80 font-medium mb-4">Pourquoi Olympe</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-white/80 font-medium mb-4">{t("eyebrow")}</p>
               <h2 className="font-sans md:text-4xl lg:text-5xl font-medium text-white text-balance mb-8 text-5xl">
-                Le numérique laisse encore trop de monde de côté
+                {t("title")}
               </h2>
               <div className="space-y-6 text-white/90 leading-relaxed">
-                <p>
-                  Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail
-                  pour qu’une démarche en ligne devienne un mur.
-                </p>
-                <p>
-                  Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l’aise
-                  avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.
-                </p>
+                <p>{t("problem")}</p>
+                <p>{t("answer")}</p>
               </div>
               <div className="mt-10"></div>
             </div>
@@ -146,9 +130,9 @@ export function ServicesSection() {
         </div>
 
         <div className="text-center mb-20">
-          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Trois façons de lire autrement</h2>
+          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">{t("waysTitle")}</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Écoutez, naviguez et ajustez l’interface comme vous en avez besoin, sans compte et sans réglage compliqué.
+            {t("waysIntro")}
           </p>
         </div>
 
@@ -161,8 +145,8 @@ export function ServicesSection() {
               <div className="mb-6 flex justify-center">
                 <AnimatedIcon Icon={service.icon} delay={index * 0.2} />
               </div>
-              <h3 className="text-xl font-medium mb-3 text-foreground">{service.title}</h3>
-              <p className="text-muted-foreground leading-relaxed text-sm">{service.description}</p>
+              <h3 className="text-xl font-medium mb-3 text-foreground">{t(`items.${service.key}.title`)}</h3>
+              <p className="text-muted-foreground leading-relaxed text-sm">{t(`items.${service.key}.description`)}</p>
             </div>
           ))}
         </div>

@@ -2,55 +2,28 @@
 
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import { useReducedMotionPreference } from "@/lib/preferences"
 
 // Usage scenarios, not quotes: no real person is attributed words they did not say.
+const avatar = "/placeholder.svg?height=48&width=48"
 const testimonials = [
-  {
-    name: "Vue qui baisse",
-    role: "Lecture à voix haute",
-    content: "Le texte s’agrandit, le contraste se renforce, et la page se lit à voix haute quand les yeux fatiguent.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-  {
-    name: "Personne sourde",
-    role: "Sous-titres et langue des signes",
-    content: "Les vidéos sont sous-titrées, et Atlas aide l’entourage à apprendre les premiers signes.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-  {
-    name: "Mobilité réduite",
-    role: "Navigation sans souris",
-    content: "Chaque action se fait au clavier ou à la voix, sans geste précis ni bouton minuscule.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-]
+  { key: "lowVision", avatar },
+  { key: "deaf", avatar },
+  { key: "mobility", avatar },
+] as const
 
 const testimonials2 = [
-  {
-    name: "Peu à l’aise avec l’écrit",
-    role: "Langage simple",
-    content: "Une phrase, une idée : l’assistant reformule un texte compliqué et le lit à voix haute.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-  {
-    name: "Réseau capricieux",
-    role: "Mode léger et hors ligne",
-    content: "Sur une connexion lente, les médias s’allègent et l’essentiel reste disponible sans réseau.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-  {
-    name: "Malgachophone",
-    role: "Trois langues",
-    content: "L’interface passe du français au malgache ou à l’anglais, en un geste ou par une simple demande.",
-    avatar: "/placeholder.svg?height=48&width=48",
-  },
-]
+  { key: "literacy", avatar },
+  { key: "network", avatar },
+  { key: "malagasy", avatar },
+] as const
 
 const duplicatedTestimonials = [...testimonials, ...testimonials, ...testimonials]
 const duplicatedTestimonials2 = [...testimonials2, ...testimonials2, ...testimonials2]
 
 export function TestimonialsSection() {
+  const t = useTranslations("scenarios")
   const [isPaused, setIsPaused] = useState(false)
   const reduceMotion = useReducedMotionPreference()
   const [isInitialized, setIsInitialized] = useState(false)
@@ -126,7 +99,7 @@ export function TestimonialsSection() {
     <section id="testimonials" className="py-32 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-normal leading-tight font-serif">Pensé pour des situations bien réelles</h2>
+          <h2 className="text-4xl md:text-5xl font-normal leading-tight font-serif">{t("title")}</h2>
         </div>
 
         <div className="space-y-6">
@@ -158,12 +131,12 @@ export function TestimonialsSection() {
                       className="w-12 h-12 rounded-full object-cover"
                     />
                     <p className="text-foreground leading-relaxed flex-1 text-lg">
-                      {testimonial.content}
+                      {t(`items.${testimonial.key}.content`)}
                     </p>
                   </div>
                   <div className="mt-auto">
-                    <p className="text-foreground text-sm font-bold">{testimonial.name}</p>
-                    <p className="text-muted-foreground text-xs">{testimonial.role}</p>
+                    <p className="text-foreground text-sm font-bold">{t(`items.${testimonial.key}.name`)}</p>
+                    <p className="text-muted-foreground text-xs">{t(`items.${testimonial.key}.role`)}</p>
                   </div>
                 </div>
               ))}
@@ -198,12 +171,12 @@ export function TestimonialsSection() {
                       className="w-12 h-12 rounded-full object-cover"
                     />
                     <p className="text-lg text-foreground leading-relaxed flex-1">
-                      {testimonial.content}
+                      {t(`items.${testimonial.key}.content`)}
                     </p>
                   </div>
                   <div className="mt-auto">
-                    <p className="text-foreground text-sm font-bold">{testimonial.name}</p>
-                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                    <p className="text-foreground text-sm font-bold">{t(`items.${testimonial.key}.name`)}</p>
+                    <p className="text-sm text-muted-foreground">{t(`items.${testimonial.key}.role`)}</p>
                   </div>
                 </div>
               ))}

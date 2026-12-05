@@ -4,8 +4,12 @@ import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Menu, X, ArrowUpRight, ArrowRight } from "lucide-react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher"
 
 export function Header() {
+  const t = useTranslations("header")
   const [isOpen, setIsOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const isScrolled = true
@@ -58,7 +62,7 @@ export function Header() {
         }`}
       >
         <div className="flex items-center justify-between">
-          <a href="#" onClick={handleLogoClick} className="flex items-center gap-2 cursor-pointer">
+          <a href="#" onClick={handleLogoClick} aria-label={t("home")} className="flex items-center gap-2 cursor-pointer">
             <svg
               className="w-6 h-6 text-foreground transition-colors duration-300"
               viewBox="0 0 24 24"
@@ -84,7 +88,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Comment ça marche
+              {t("nav.howItWorks")}
             </a>
             <a
               href="#features"
@@ -93,7 +97,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Fonctionnalités
+              {t("nav.features")}
             </a>
             <a
               href="#inclusion"
@@ -102,7 +106,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Accessibilité
+              {t("nav.accessibility")}
             </a>
             <a
               href="#testimonials"
@@ -111,7 +115,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Pour qui
+              {t("nav.audience")}
             </a>
             <a
               href="#faq"
@@ -120,10 +124,13 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Questions
+              {t("nav.faq")}
             </a>
           </nav>
 
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <AccessibilitySettings />
           <div className="hidden md:flex items-center gap-1">
             <Link
               href="/login"
@@ -141,7 +148,7 @@ export function Header() {
                   "text-foreground group-hover:text-brand-foreground"
                 }`}
               >
-                Accéder à Olympe
+                {t("cta")}
               </span>
               <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                 <ArrowRight
@@ -161,13 +168,14 @@ export function Header() {
           <button
             className="md:hidden text-foreground transition-colors duration-300"
             ref={menuButtonRef}
-            aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={isOpen ? t("closeMenu") : t("openMenu")}
             aria-expanded={isOpen}
             aria-controls="homie-mobile-menu"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
+          </div>
         </div>
 
         {isOpen && (
@@ -184,7 +192,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Comment ça marche
+              {t("nav.howItWorks")}
             </a>
             <a
               href="#features"
@@ -193,7 +201,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Fonctionnalités
+              {t("nav.features")}
             </a>
             <a
               href="#inclusion"
@@ -202,7 +210,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Accessibilité
+              {t("nav.accessibility")}
             </a>
             <a
               href="#testimonials"
@@ -211,7 +219,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Pour qui
+              {t("nav.audience")}
             </a>
             <a
               href="#faq"
@@ -220,7 +228,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Questions
+              {t("nav.faq")}
             </a>
             <div
               className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
@@ -241,7 +249,7 @@ export function Header() {
                     "text-foreground group-hover:text-brand-foreground"
                   }`}
                 >
-                  Accéder à Olympe
+                  {t("cta")}
                 </span>
                 <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                   <ArrowRight

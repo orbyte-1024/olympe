@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
-export const metadata: Metadata = {
-  title: "Connexion à Olympe",
-  description: "Accédez à votre espace Olympe.",
+import { getTranslations } from "next-intl/server"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth")
+  return { title: t("loginMetaTitle"), description: t("loginIntro") }
 }
 
 export default function LoginPage() {

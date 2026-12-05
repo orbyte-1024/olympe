@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "framer-motion"
+import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 
 const flowerPositions = [
@@ -43,36 +44,39 @@ function randomFlowers(): Flower[] {
 
 const principles = [
   {
-    title: "Perceptible",
-    description:
-      "Les informations restent accessibles sans dépendre d’un seul sens : le texte, le son et les repères visuels se complètent.",
+    key: "perceivable",
     backdrop:
       "radial-gradient(ellipse at 52% 48%, rgba(243, 170, 148, 0.3), transparent 46%), radial-gradient(ellipse at 20% 12%, rgba(213, 201, 226, 0.42), transparent 48%), repeating-radial-gradient(circle at 50% 48%, transparent 0 76px, rgba(213, 201, 226, 0.11) 77px 78px)",
   },
   {
-    title: "Utilisable",
-    description:
-      "Chaque action reste possible au clavier, au toucher et avec les technologies d’assistance.",
+    key: "operable",
     backdrop:
       "radial-gradient(ellipse at 30% 55%, rgba(97, 183, 199, 0.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 92px, rgba(97, 183, 199, 0.1) 93px 94px)",
   },
   {
-    title: "Compréhensible",
-    description:
-      "Les mots, les consignes et les erreurs indiquent clairement ce qui se passe et quoi faire.",
+    key: "understandable",
     backdrop:
       "radial-gradient(ellipse at 68% 42%, rgba(129, 91, 229, 0.24), transparent 38%), repeating-linear-gradient(0deg, transparent 0 78px, rgba(129, 91, 229, 0.1) 79px 80px)",
   },
   {
-    title: "Robuste",
-    description:
-      "L’interface fonctionne avec les appareils, navigateurs et technologies d’assistance courants.",
+    key: "robust",
     backdrop:
       "radial-gradient(circle at 50% 50%, rgba(104, 140, 75, 0.22), transparent 42%), radial-gradient(ellipse at 25% 80%, rgba(243, 170, 148, 0.22), transparent 50%), repeating-linear-gradient(45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px), repeating-linear-gradient(-45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px)",
   },
 ] as const
 
+function usePrinciples() {
+  const t = useTranslations("principles.items")
+  return principles.map((principle) => ({
+    ...principle,
+    title: t(`${principle.key}.title`),
+    description: t(`${principle.key}.description`),
+  }))
+}
+
 function StaticPrinciples() {
+  const t = useTranslations("principles")
+  const principles = usePrinciples()
   return (
     <section aria-labelledby="static-principles-title" className="hidden bg-background px-6 py-24 motion-reduce:block">
       <div className="mx-auto max-w-6xl">
@@ -80,7 +84,7 @@ function StaticPrinciples() {
           id="static-principles-title"
           className="mb-12 max-w-3xl text-4xl font-normal leading-tight text-balance md:text-6xl"
         >
-          Un numérique accessible répond à quatre exigences.
+          {t("staticTitle")}
         </h2>
         <ol className="divide-y divide-border border-y border-border">
           {principles.map(({ title, description, backdrop }, index) => (
@@ -105,6 +109,8 @@ function StaticPrinciples() {
 }
 
 function ScrollPrinciples() {
+  const t = useTranslations("principles")
+  const principles = usePrinciples()
   const sectionRef = useRef<HTMLElement | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [flowers, setFlowers] = useState(initialFlowers)
@@ -137,7 +143,7 @@ function ScrollPrinciples() {
     })
   }
 
-  const activePrinciple = principles[activeIndex] ?? principles[0]
+  const activePrinciple = principles[activeIndex] ?? principles[0]! // four static principles, never empty
 
   return (
     <section ref={sectionRef} className="relative h-[400svh] motion-reduce:hidden">
@@ -158,7 +164,7 @@ function ScrollPrinciples() {
 
         <div className="relative mx-auto h-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           <nav
-            aria-label="Principes d’accessibilité"
+            aria-label={t("navLabel")}
             className="absolute left-6 top-1/2 z-10 hidden w-32 -translate-y-1/2 flex-col justify-center gap-7 lg:flex"
           >
             {principles.map(({ title }, index) => (
@@ -184,7 +190,7 @@ function ScrollPrinciples() {
 
           <div className="pointer-events-none absolute inset-0 z-10">
             <p className="absolute inset-x-6 top-28 text-center text-sm text-muted-foreground">
-              Quatre repères pour un numérique accessible
+              {t("eyebrow")}
             </p>
 
             <AnimatePresence initial={false}>
@@ -238,7 +244,7 @@ function ScrollPrinciples() {
             </div>
 
             <p className="absolute inset-x-6 bottom-8 mx-auto max-w-2xl text-center text-xs leading-relaxed text-muted-foreground sm:bottom-10 sm:text-sm">
-              L’inclusion se vérifie avec les personnes qui utilisent le numérique.
+              {t("footnote")}
             </p>
           </div>
 
@@ -248,7 +254,7 @@ function ScrollPrinciples() {
             </span>
             <div
               role="progressbar"
-              aria-label="Progression des principes"
+              aria-label={t("progressLabel")}
               aria-valuemin={1}
               aria-valuemax={principles.length}
               aria-valuenow={activeIndex + 1}
