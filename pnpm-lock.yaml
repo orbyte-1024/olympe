@@ -291,6 +291,8 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  packages/ai: {}
+
 packages:
 
   2g@1.0.1:
