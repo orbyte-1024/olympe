@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError, type FaqResponse } from '@olympe/contracts';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +12,8 @@ import { API_BASE_URL, api, networkStats } from '@/lib/api';
 import { setLiteSetting, useLiteMode, type LiteSetting } from '@/lib/lite-mode';
 import { useConnection } from '@/lib/network';
 import { telemetry } from '@/lib/telemetry';
+import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
+import { atlasMessage } from '@/lib/atlas-i18n';
 
 const HERO_BACKGROUND = require('../../assets/images/hero-bg.png');
 const ACCENT = '#3c87f7';
@@ -47,7 +50,10 @@ function errorMessage(error: unknown) {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const theme = useTheme();
+  const { settings: atlasSettings } = useAtlasAccessibility();
+  const atlasText = (key: string) => atlasMessage(atlasSettings.locale, key);
   const connection = useConnection();
   const { setting, lite, ready } = useLiteMode(connection);
   const { requests } = useSyncExternalStore(networkStats.subscribe, networkStats.get, networkStats.initial);
@@ -105,6 +111,20 @@ export default function HomeScreen() {
         <Text style={[styles.lead, { color: theme.textSecondary }]}>
           Des réponses simples sur l’application, lisibles même avec une connexion lente.
         </Text>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={atlasText('path.title')}
+          onPress={() => router.push('/atlas')}
+          style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Text style={[styles.atlasEntryTitle, { color: theme.text }]}>
+            {atlasText('path.title')}
+          </Text>
+          <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
+            {atlasText('path.description')}
+          </Text>
+        </Pressable>
 
         {!connection.online && (
           <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
@@ -234,6 +254,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six },
   hero: { height: 160, width: '100%', borderRadius: 20 },
+  atlasEntry: { borderRadius: 18, padding: Spacing.three, gap: Spacing.one },
+  atlasEntryTitle: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  atlasEntryDescription: { fontSize: 14, lineHeight: 20 },
   title: { fontSize: 34, lineHeight: 40, fontWeight: '700' },
   lead: { fontSize: 16, lineHeight: 23 },
   banner: { borderRadius: 14, padding: Spacing.three, gap: Spacing.one },
