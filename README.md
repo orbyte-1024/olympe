@@ -1,8 +1,14 @@
+![Olympe, le numérique lisible par chacun](content/logos/banner.jpg)
+
 # Inclusion Kit
 
 [![CI](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml/badge.svg)](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml)
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
+
+## Brand
+
+The logo, its colours and every icon size are in [`content/logos/`](content/logos/README.md).
 
 ## Database (local development)
 

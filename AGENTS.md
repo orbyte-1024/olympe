@@ -75,4 +75,5 @@ cliffs, wildflowers). Make Atlas part of the same world.
 - One branch per issue, a PR to `main`, and merge only when CI is green.
 - Never commit `.env.local` or any key. Provider keys are server-only. Never put a secret in
   `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*`.
-- Do not create or change the logo, favicons or app icons: the team provides the final logo.
+- The logo is the team's (`content/logos/olympe.webp`). Use `content/logos/` and the
+  `OlympeMark` component; never draw, redraw or recolour a logo. See `content/logos/README.md`.
