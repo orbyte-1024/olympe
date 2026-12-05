@@ -53,7 +53,7 @@ const site = {
       city: "Antananarivo, Madagascar",
       faq: "Questions fréquentes",
       languages: "Français, malgache, anglais",
-      localSettings: "Réglages gardés sur l’appareil",
+      privacy: "Confidentialité",
       noAccount: "Aucun compte obligatoire",
     },
     copyright: "© 2026 Olympe",
@@ -256,6 +256,12 @@ const site = {
     guestAccount: "Session invité",
     signOut: "Se déconnecter",
     addPasskey: "Ajouter une passkey",
+    deleteAccount: "Supprimer mon compte",
+    deleteConfirmBody: "Votre compte, vos sessions, vos passkeys et vos réglages enregistrés seront effacés tout de suite. Cette action est définitive.",
+    deleteConfirm: "Oui, supprimer définitivement",
+    deleteCancel: "Annuler",
+    deleteNeedsFreshSession: "Pour supprimer votre compte, reconnectez-vous puis réessayez.",
+    privacyLink: "Comment nous traitons vos données",
     passkeyAdded: "Passkey ajoutée à votre compte.",
     conversionTitle: "Enregistrer ce compte invité",
     conversionIntro: "Créez un compte ou connectez-vous pour conserver les données associées à cette session.",
@@ -326,6 +332,71 @@ const site = {
     title: "Vous êtes hors ligne",
     body: "Cette page n’a pas encore été ouverte sur cet appareil. Les pages déjà visitées et l’accueil restent disponibles sans réseau ; le reste revient dès que la connexion revient.",
     home: "Retour à l’accueil",
+  },
+  privacy: {
+    metaTitle: "Confidentialité — Olympe",
+    title: "Confidentialité",
+    updated: "Mise à jour le 5 décembre 2026",
+    intro: "Olympe fonctionne sans compte. Cette page explique quelles données passent par le service, pourquoi, combien de temps elles sont gardées et comment les effacer.",
+    back: "Retour à l’accueil",
+    sections: [
+      {
+        title: "Sans compte",
+        items: [
+          "Vos réglages de lecture (taille du texte, contraste, police, palette) et votre progression Atlas restent dans votre navigateur ou votre téléphone.",
+          "Rien d’autre n’est envoyé à nos serveurs, sauf ce que vous demandez vous-même : une question à Hermès, une dictée ou la voix d’accueil (voir plus bas).",
+        ],
+      },
+      {
+        title: "Avec un compte",
+        items: [
+          "Nous gardons votre nom, votre adresse e-mail et votre mot de passe sous une forme chiffrée qui ne peut pas être relue.",
+          "Pour protéger votre compte, chaque session de connexion garde sa date, l’adresse IP et le type de navigateur. Une session expire au bout de 7 jours.",
+          "Si vous ajoutez une passkey, nous gardons uniquement sa clé publique. Avec Google, nous recevons votre nom et votre adresse e-mail.",
+          "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. La progression Atlas reste pour l’instant sur votre appareil.",
+          "Nous ne demandons et ne gardons aucune information sur votre santé ou votre handicap.",
+        ],
+      },
+      {
+        title: "Hermès, dictée et voix",
+        items: [
+          "Le texte envoyé à Hermès est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
+          "L’enregistrement d’une dictée est transmis à Groq pour être transcrit, puis oublié par Olympe.",
+          "La voix d’accueil est produite par ElevenLabs à partir d’un texte fixe.",
+          "Ces services appliquent leurs propres règles. N’y envoyez pas d’informations personnelles sensibles.",
+        ],
+      },
+      {
+        title: "Statistiques d’usage",
+        items: [
+          "L’application envoie des événements anonymes, par exemple « application ouverte » ou « mode léger activé », avec leur date.",
+          "Ils ne contiennent ni identifiant, ni adresse IP, ni texte libre, et sont effacés au bout de 90 jours. En mode léger, l’application mobile n’en envoie pas.",
+        ],
+      },
+      {
+        title: "Hébergement et prestataires",
+        items: [
+          "Le site est hébergé par Vercel et la base de données par Neon, sur des serveurs situés aux États-Unis.",
+          "Les codes de connexion par e-mail sont envoyés par Resend. Ils expirent au bout de 5 minutes et sont gardés sous forme chiffrée.",
+          "Les journaux techniques du serveur notent la page appelée, le résultat et la durée, sans le contenu des demandes. Vercel les garde peu de temps.",
+        ],
+      },
+      {
+        title: "Cookies",
+        items: [
+          "Un cookie de session, illisible par les scripts de la page, vous garde connecté. Un cookie retient la langue choisie.",
+          "Il n’y a aucun cookie publicitaire ni de suivi.",
+        ],
+      },
+      {
+        title: "Vos droits",
+        items: [
+          "Depuis « Mon compte », vous pouvez consulter vos informations et vous déconnecter.",
+          "Le bouton « Supprimer mon compte » efface tout de suite votre compte, vos sessions, vos passkeys et vos réglages enregistrés.",
+          "Ces droits suivent la loi malgache n° 2014-038 sur la protection des données à caractère personnel.",
+        ],
+      },
+    ],
   },
 };
 

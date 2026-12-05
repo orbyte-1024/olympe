@@ -54,7 +54,7 @@ const site: SiteMessages = {
       city: "Antananarivo, Madagascar",
       faq: "Frequently asked questions",
       languages: "French, Malagasy, English",
-      localSettings: "Settings stay on your device",
+      privacy: "Privacy",
       noAccount: "No account required",
     },
     copyright: "© 2026 Olympe",
@@ -257,6 +257,12 @@ const site: SiteMessages = {
     guestAccount: "Guest session",
     signOut: "Sign out",
     addPasskey: "Add a passkey",
+    deleteAccount: "Delete my account",
+    deleteConfirmBody: "Your account, sessions, passkeys and saved settings will be erased right away. This cannot be undone.",
+    deleteConfirm: "Yes, delete it for good",
+    deleteCancel: "Cancel",
+    deleteNeedsFreshSession: "To delete your account, sign in again and retry.",
+    privacyLink: "How we handle your data",
     passkeyAdded: "Passkey added to your account.",
     conversionTitle: "Save this guest account",
     conversionIntro: "Create an account or sign in to keep the data associated with this session.",
@@ -327,6 +333,71 @@ const site: SiteMessages = {
     title: "You’re offline",
     body: "This page hasn’t been opened on this device yet. Pages you already visited and the home page still work without network; the rest comes back with the connection.",
     home: "Back to home",
+  },
+  privacy: {
+    metaTitle: "Privacy — Olympe",
+    title: "Privacy",
+    updated: "Updated on 5 December 2026",
+    intro: "Olympe works without an account. This page explains which data goes through the service, why, how long it is kept and how to erase it.",
+    back: "Back to home",
+    sections: [
+      {
+        title: "Without an account",
+        items: [
+          "Your reading settings (text size, contrast, font, palette) and your Atlas progress stay in your browser or phone.",
+          "Nothing else is sent to our servers, except what you ask for yourself: a question to Hermès, a dictation or the welcome voice (see below).",
+        ],
+      },
+      {
+        title: "With an account",
+        items: [
+          "We keep your name, your email address and your password in an encrypted form that cannot be read back.",
+          "To protect your account, each sign-in session keeps its date, IP address and browser type. A session expires after 7 days.",
+          "If you add a passkey, we keep its public key only. With Google, we receive your name and email address.",
+          "Your reading settings are saved in your account so they follow you across devices. Atlas progress stays on your device for now.",
+          "We never ask for or keep any information about your health or disability.",
+        ],
+      },
+      {
+        title: "Hermès, dictation and voice",
+        items: [
+          "Text sent to Hermès goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
+          "A dictation recording goes to Groq to be transcribed, then Olympe forgets it.",
+          "The welcome voice is produced by ElevenLabs from a fixed text.",
+          "These services apply their own rules. Do not send them sensitive personal information.",
+        ],
+      },
+      {
+        title: "Usage statistics",
+        items: [
+          "The app sends anonymous events, such as “app opened” or “lite mode on”, with their date.",
+          "They hold no identifier, no IP address and no free text, and are erased after 90 days. In lite mode, the mobile app sends none.",
+        ],
+      },
+      {
+        title: "Hosting and providers",
+        items: [
+          "The site is hosted by Vercel and the database by Neon, on servers in the United States.",
+          "Email sign-in codes are sent by Resend. They expire after 5 minutes and are kept encrypted.",
+          "Server logs record the page called, the result and the duration, without the content of requests. Vercel keeps them briefly.",
+        ],
+      },
+      {
+        title: "Cookies",
+        items: [
+          "A session cookie, which page scripts cannot read, keeps you signed in. Another cookie remembers your language.",
+          "There are no advertising or tracking cookies.",
+        ],
+      },
+      {
+        title: "Your rights",
+        items: [
+          "From “My account” you can see your information and sign out.",
+          "The “Delete my account” button erases your account, sessions, passkeys and saved settings right away.",
+          "These rights follow Malagasy Law No. 2014-038 on the protection of personal data.",
+        ],
+      },
+    ],
   },
 };
 

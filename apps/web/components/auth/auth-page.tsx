@@ -418,6 +418,14 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
                   {isRegister ? t("toLogin") : t("toRegister")}
                 </Link>
               </p>
+              <p className="mt-3 text-center text-sm">
+                <Link
+                  href="/privacy"
+                  className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("privacyLink")}
+                </Link>
+              </p>
             </motion.section>
           </AnimatePresence>
         </div>

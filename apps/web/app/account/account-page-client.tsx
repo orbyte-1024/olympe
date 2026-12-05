@@ -22,6 +22,7 @@ export function AccountPageClient({
   const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   async function createAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,6 +76,26 @@ export function AccountPageClient({
         return;
       }
       router.replace("/login");
+      router.refresh();
+    } catch {
+      setFeedback({ kind: "error", text: t("networkError") });
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  async function deleteAccount() {
+    setIsPending(true);
+    setFeedback(null);
+    try {
+      const result = await authClient.deleteUser();
+      if (result.error) {
+        // Deleting needs a recent sign-in, so a stolen old session cannot erase the account.
+        const text = result.error.code === "SESSION_EXPIRED" ? t("deleteNeedsFreshSession") : t("requestFailed");
+        setFeedback({ kind: "error", text });
+        return;
+      }
+      router.replace("/");
       router.refresh();
     } catch {
       setFeedback({ kind: "error", text: t("networkError") });
@@ -182,6 +203,47 @@ export function AccountPageClient({
           >
             {t("signOut")}
           </button>
+        </section>
+
+        <section className="mt-8 border-t border-border pt-7" aria-labelledby="delete-account-title">
+          <h2 id="delete-account-title" className="text-xl font-semibold">{t("deleteAccount")}</h2>
+          {confirmingDelete ? (
+            <>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("deleteConfirmBody")}</p>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => void deleteAccount()}
+                  className="min-h-12 rounded-xl border-2 border-destructive px-4 font-semibold text-destructive hover:bg-destructive/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  {isPending ? t("working") : t("deleteConfirm")}
+                </button>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => setConfirmingDelete(false)}
+                  className="min-h-12 rounded-xl border border-input px-4 font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  {t("deleteCancel")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => setConfirmingDelete(true)}
+              className="mt-4 min-h-12 w-full rounded-xl border border-destructive/60 px-4 font-semibold text-destructive hover:bg-destructive/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+            >
+              {t("deleteAccount")}
+            </button>
+          )}
+          <p className="mt-4 text-sm">
+            <Link href="/privacy" className="text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              {t("privacyLink")}
+            </Link>
+          </p>
         </section>
 
         {feedback && (
