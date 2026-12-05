@@ -151,3 +151,68 @@
   outline: 2px solid var(--foreground);
   outline-offset: 3px;
 }
+
+.assistantForm {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.assistantInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.assistantActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.assistantButton {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--foreground);
+  border-radius: 4px;
+  background: var(--foreground);
+  color: var(--background);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistantButton[type="button"] {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.assistantButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.assistantInput:focus-visible,
+.assistantButton:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.assistantReply:empty {
+  display: none;
+}
+
+.assistantReply {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

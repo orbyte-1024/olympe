@@ -237,6 +237,20 @@ const site = {
   installPage: {
     metaTitle: "Installation Android — Olympe",
   },
+  assistant: {
+    label: "Demander à l’assistant",
+    placeholder: "Ex. : agrandis le texte, lis la page",
+    send: "Envoyer",
+    sending: "Envoi…",
+    stop: "Arrêter la lecture",
+    error: "La demande n’a pas abouti. Réessayez.",
+    rateLimited: "Trop de demandes d’un coup. Réessayez dans une minute.",
+    noSpeech: "La lecture à voix haute n’est pas disponible sur ce navigateur.",
+    done: "C’est fait.",
+    notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
+    unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
+    fallbackDone: "C’est fait. L’assistant complet n’est pas disponible pour le moment, mais cette commande marche toujours.",
+  },
 };
 
 export type SiteMessages = typeof site;

@@ -238,6 +238,20 @@ const site: SiteMessages = {
   installPage: {
     metaTitle: "Android install — Olympe",
   },
+  assistant: {
+    label: "Ask the assistant",
+    placeholder: "E.g. make the text bigger, read this page",
+    send: "Send",
+    sending: "Sending…",
+    stop: "Stop reading",
+    error: "The request didn’t go through. Try again.",
+    rateLimited: "Too many requests at once. Try again in a minute.",
+    noSpeech: "Reading aloud isn’t available in this browser.",
+    done: "Done.",
+    notUnderstood: "I didn’t understand. Try “make the text bigger”, “switch to Malagasy” or “read this page”.",
+    unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
+    fallbackDone: "Done. The full assistant isn’t available right now, but this command always works.",
+  },
 };
 
 export default site;
