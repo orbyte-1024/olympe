@@ -9,6 +9,8 @@ import { accessibilityProfiles, atlasProgress } from "@/db/schema";
 import { sendOtpEmail } from "./auth-email";
 
 const webUrl = process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_WEBAPP_URL ?? "http://localhost:3000";
+const webOrigin = new URL(webUrl).origin;
+const webRpId = new URL(webUrl).hostname;
 
 /**
  * Moves the rows an anonymous learner created onto the account they just signed into.
@@ -71,14 +73,17 @@ export const auth = betterAuth({
         }
       : {},
   // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
-  trustedOrigins: [webUrl, "mobile://"],
+  trustedOrigins: [...new Set([webOrigin, "http://localhost:3000", "mobile://"])],
   plugins: [
     emailOTP({
+      expiresIn: 300,
+      otpLength: 6,
+      storeOTP: "hashed",
       async sendVerificationOTP({ email, otp, type }) {
         await sendOtpEmail({ email, otp, type });
       },
     }),
-    passkey(),
+    passkey({ rpID: webRpId, origin: webOrigin }),
     anonymous({
       async onLinkAccount({ anonymousUser, newUser }) {
         await transferLearnerData(anonymousUser.user.id, newUser.user.id);

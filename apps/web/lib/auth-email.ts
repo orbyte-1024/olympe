@@ -3,10 +3,10 @@ type OtpType = "sign-in" | "email-verification" | "forget-password" | "change-em
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 const SUBJECTS: Record<OtpType, string> = {
-  "sign-in": "Votre code de connexion Olympe",
-  "email-verification": "Confirmez votre adresse e-mail Olympe",
-  "forget-password": "Réinitialisez votre mot de passe Olympe",
-  "change-email": "Votre code de changement d'adresse e-mail Olympe",
+  "sign-in": "Your Olympe sign-in code",
+  "email-verification": "Verify your Olympe email address",
+  "forget-password": "Reset your Olympe password",
+  "change-email": "Your Olympe email change code",
 };
 
 /**
@@ -35,7 +35,7 @@ export async function sendOtpEmail({ email, otp, type }: { email: string; otp: s
       from,
       to: email,
       subject: SUBJECTS[type],
-      text: `Votre code Olympe : ${otp}\n\nIl expire dans quelques minutes. Si vous n'avez rien demandé, ignorez cet e-mail.`,
+      text: `Your Olympe code is ${otp}.\n\nIt expires in five minutes. If you did not request it, you can ignore this email.`,
     }),
   });
 
