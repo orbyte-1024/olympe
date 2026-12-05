@@ -2,28 +2,28 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 const faqs = [
   {
-    question: "Lorem ipsum dolor sit amet?",
-    answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    question: "Faut-il créer un compte pour utiliser Olympe ?",
+    answer: "Non. Vous pouvez tout utiliser en mode invité. Un compte sert seulement à retrouver vos réglages sur un autre appareil.",
   },
   {
-    question: "Consectetur adipiscing elit?",
-    answer: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    question: "Qui a conçu Olympe ?",
+    answer: "Une équipe du hackathon « Inclusion à travers le digital » à Antananarivo, organisé par Red Shalk Inclusion, JCI Antananarivo et In Charge Madagascar.",
   },
   {
-    question: "Sed do eiusmod tempor?",
-    answer: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+    question: "Quelles langues sont disponibles ?",
+    answer: "Le français, le malgache et l’anglais. Vous changez de langue depuis le menu ou en le demandant à l’assistant.",
   },
   {
-    question: "Ut enim ad minim veniam?",
-    answer: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+    question: "L’application fonctionne-t-elle sans internet ?",
+    answer: "Oui pour l’essentiel. Une fois ouverte une première fois, la web app garde ses pages principales hors ligne, et l’application Android sait exécuter les commandes de base sans réseau.",
   },
   {
-    question: "Quis nostrud exercitation?",
-    answer: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    question: "Que deviennent mes réglages et mes données ?",
+    answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre handicap, et aucune de ces informations n’est envoyée à l’assistant.",
   },
   {
-    question: "Duis aute irure dolor?",
-    answer: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    question: "Comment installer l’application sur Android ?",
+    answer: "Scannez le QR code de la page d’installation avec l’appareil photo de votre téléphone, puis ouvrez le fichier APK téléchargé.",
   },
 ]
 
@@ -32,9 +32,9 @@ export function FAQSection() {
     <section id="faq" className="py-32 px-6 pb-80">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Lorem ipsum dolor sit amet</h2>
+          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Questions fréquentes</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Ce qu’il faut savoir avant d’ouvrir Olympe pour la première fois.
           </p>
         </div>
 

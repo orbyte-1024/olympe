@@ -1,11 +1,12 @@
 "use client"
+
+import { useReducedMotionPreference } from "@/lib/preferences"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import { AnimatedText } from "./animated-text"
-import { useReducedMotion } from "framer-motion"
 
 export function HeroSection() {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useReducedMotionPreference()
   const [isVisible, setIsVisible] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
 
@@ -96,7 +97,7 @@ export function HeroSection() {
           className="block text-white font-bold text-[28vw] sm:text-[25vw] md:text-[22vw] lg:text-[20vw] tracking-tighter select-none text-center leading-none"
           style={{ marginBottom: "0" }}
         >
-          LOREM IPSUM
+          OLYMPE
         </span>
       </div>
 
@@ -106,12 +107,12 @@ export function HeroSection() {
             className={`transition-all duration-1000 delay-[800ms] ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"}`}
           >
             <h1 className="font-serif text-[3.5rem] sm:text-[4.5rem] md:text-[5.5rem] lg:text-[6.5rem] xl:text-[7.5rem] 2xl:text-[8.5rem] font-normal leading-tight mb-6 w-full px-4 max-w-6xl mx-auto text-balance">
-              <AnimatedText text="Lorem ipsum dolor sit amet" delay={0.3} />
+              <AnimatedText text="Le numérique, lisible par chacun" delay={0.3} />
             </h1>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-8">
+        <div className="hidden flex-col items-center justify-center gap-8 xl:flex">
           <div className="relative" id="demo">
             <div
               className={`relative w-[234px] md:w-[281px] lg:w-[351px] will-change-transform transition-all duration-[1500ms] ease-out delay-500 ${

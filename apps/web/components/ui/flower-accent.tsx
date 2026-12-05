@@ -1,8 +1,9 @@
 "use client"
 
+import { useReducedMotionPreference } from "@/lib/preferences"
+
 import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
-import { useReducedMotion } from "framer-motion"
 
 const FlowerCanvas = dynamic(() => import("./flower-canvas"), { ssr: false })
 
@@ -14,7 +15,7 @@ export function FlowerAccent({ className = "" }: FlowerAccentProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isNearViewport, setIsNearViewport] = useState(false)
   const [isTabVisible, setIsTabVisible] = useState(true)
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useReducedMotionPreference()
 
   useEffect(() => {
     const container = containerRef.current

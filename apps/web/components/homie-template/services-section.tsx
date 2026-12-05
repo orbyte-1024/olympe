@@ -7,18 +7,18 @@ import { useState, useEffect, useRef } from "react"
 const services = [
   {
     icon: AudioLines,
-    title: "Lorem ipsum",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    title: "Écouter la page",
+    description: "Chaque texte se lit à voix haute, à la demande, et reprend là où vous vous êtes arrêté.",
   },
   {
     icon: Keyboard,
-    title: "Dolor sit amet",
-    description: "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    title: "Naviguer sans souris",
+    description: "Clavier, doigt ou voix : chaque action reste atteignable, avec un repère toujours visible.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Consectetur adipiscing",
-    description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    title: "Régler l’affichage",
+    description: "Taille du texte, contraste et animations s’ajustent en un geste et restent mémorisés.",
   },
 ]
 
@@ -85,7 +85,7 @@ export function ServicesSection() {
     <section id="how-it-works" className="py-32 px-6 pb-24 relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none z-0">
         <span className="font-bold text-center text-[18vw] sm:text-[16vw] md:text-[14vw] lg:text-[12vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          LOREM IPSUM
+          ACCESSIBLE
         </span>
       </div>
 
@@ -126,18 +126,18 @@ export function ServicesSection() {
           {/* Text content on top */}
           <div className="relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <div className="order-1 lg:order-1">
-              <p className="text-sm uppercase tracking-[0.2em] text-white/80 font-medium mb-4">Lorem ipsum</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-white/80 font-medium mb-4">Pourquoi Olympe</p>
               <h2 className="font-sans md:text-4xl lg:text-5xl font-medium text-white text-balance mb-8 text-5xl">
-                Lorem ipsum dolor sit amet
+                Le numérique laisse encore trop de monde de côté
               </h2>
               <div className="space-y-6 text-white/90 leading-relaxed">
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore
-                  et dolore magna aliqua.
+                  Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail
+                  pour qu’une démarche en ligne devienne un mur.
                 </p>
                 <p>
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                  consequat.
+                  Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l’aise
+                  avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.
                 </p>
               </div>
               <div className="mt-10"></div>
@@ -146,9 +146,9 @@ export function ServicesSection() {
         </div>
 
         <div className="text-center mb-20">
-          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Lorem ipsum dolor sit amet</h2>
+          <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Trois façons de lire autrement</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Écoutez, naviguez et ajustez l’interface comme vous en avez besoin, sans compte et sans réglage compliqué.
           </p>
         </div>
 

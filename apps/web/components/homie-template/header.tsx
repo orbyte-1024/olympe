@@ -3,6 +3,7 @@
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Menu, X, ArrowUpRight, ArrowRight } from "lucide-react"
+import Link from "next/link"
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -71,7 +72,7 @@ export function Header() {
             <span
               className="text-lg font-medium tracking-tight text-foreground transition-colors duration-300"
             >
-              Lorem Ipsum
+              Olympe
             </span>
           </a>
 
@@ -83,7 +84,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Lorem
+              Comment ça marche
             </a>
             <a
               href="#features"
@@ -92,7 +93,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Ipsum
+              Fonctionnalités
             </a>
             <a
               href="#inclusion"
@@ -101,7 +102,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Dolor
+              Accessibilité
             </a>
             <a
               href="#testimonials"
@@ -110,7 +111,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Sit
+              Pour qui
             </a>
             <a
               href="#faq"
@@ -119,13 +120,13 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Amet
+              Questions
             </a>
           </nav>
 
           <div className="hidden md:flex items-center gap-1">
-            <a
-              href="#demo"
+            <Link
+              href="/login"
               className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 transition-all duration-300 group overflow-hidden ${
                 "border-border"
               }`}
@@ -140,7 +141,7 @@ export function Header() {
                   "text-foreground group-hover:text-brand-foreground"
                 }`}
               >
-                Lorem Ipsum
+                Accéder à Olympe
               </span>
               <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                 <ArrowRight
@@ -154,7 +155,7 @@ export function Header() {
                   }`}
                 />
               </span>
-            </a>
+            </Link>
           </div>
 
           <button
@@ -183,7 +184,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Lorem
+              Comment ça marche
             </a>
             <a
               href="#features"
@@ -192,7 +193,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Ipsum
+              Fonctionnalités
             </a>
             <a
               href="#inclusion"
@@ -201,7 +202,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Dolor
+              Accessibilité
             </a>
             <a
               href="#testimonials"
@@ -210,7 +211,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Sit
+              Pour qui
             </a>
             <a
               href="#faq"
@@ -219,13 +220,13 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Amet
+              Questions
             </a>
             <div
               className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
             >
-              <a
-                href="#demo"
+              <Link
+                href="/login"
                 className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 w-fit transition-all duration-300 group overflow-hidden ${
                   "border-border"
                 }`}
@@ -240,7 +241,7 @@ export function Header() {
                     "text-foreground group-hover:text-brand-foreground"
                   }`}
                 >
-                  Lorem Ipsum
+                  Accéder à Olympe
                 </span>
                 <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                   <ArrowRight
@@ -254,7 +255,7 @@ export function Header() {
                     }`}
                   />
                 </span>
-              </a>
+              </Link>
             </div>
           </nav>
         )}
