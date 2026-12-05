@@ -62,7 +62,6 @@ const site: SiteMessages = {
     madeAt: "Natao nandritra ny hackathon « Fampidirana amin’ny alalan’ny nomerika »",
   },
   services: {
-    watermark: "HO AN’NY REHETRA",
     eyebrow: "Nahoana ny Olympe",
     title: "Mbola maro loatra ny olona avelan’ny nomerika",
     problem: "Soratra kely loatra, toromarika amin’ny teny vahiny, horonan-tsary tsy misy dikanteny: ampy ho an’ny antsipiriany iray mba hahatonga ny dingana an-tserasera ho rindrina.",
@@ -85,7 +84,6 @@ const site: SiteMessages = {
     },
   },
   features: {
-    watermark: "FIONONANA",
     previewTitle: "Topimaso ny fampiononana",
     largerText: "Hanalehibe ny soratra",
     highContrast: "Fifanohitra avo",

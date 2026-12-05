@@ -14,7 +14,7 @@ export function InclusionSection() {
     <section id="inclusion" className="relative overflow-hidden py-32">
       <FlowerAccent className="hidden -right-4 top-24 h-56 w-56 opacity-90 lg:block" />
       <div className="mx-auto mb-20 max-w-7xl px-6 text-center">
-        <h2 className="mb-6 text-4xl font-normal text-balance md:text-5xl">
+        <h2 className="mb-6 font-serif text-4xl font-normal text-balance md:text-5xl">
           {t("title")}
         </h2>
         <p className="mx-auto max-w-2xl leading-relaxed text-muted-foreground">

@@ -61,7 +61,6 @@ const site: SiteMessages = {
     madeAt: "Built at the “Inclusion through digital” hackathon",
   },
   services: {
-    watermark: "ACCESSIBLE",
     eyebrow: "Why Olympe",
     title: "Digital services still leave too many people behind",
     problem: "Text that is too small, instructions in a foreign language, a video without subtitles: one detail is enough to turn an online task into a wall.",
@@ -84,7 +83,6 @@ const site: SiteMessages = {
     },
   },
   features: {
-    watermark: "COMFORT",
     previewTitle: "Comfort preview",
     largerText: "Larger text",
     highContrast: "High contrast",

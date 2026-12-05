@@ -60,7 +60,6 @@ const site = {
     madeAt: "Conçu au hackathon « Inclusion à travers le digital »",
   },
   services: {
-    watermark: "ACCESSIBLE",
     eyebrow: "Pourquoi Olympe",
     title: "Le numérique laisse encore trop de monde de côté",
     problem: "Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail pour qu’une démarche en ligne devienne un mur.",
@@ -83,7 +82,6 @@ const site = {
     },
   },
   features: {
-    watermark: "CONFORT",
     previewTitle: "Aperçu du confort",
     largerText: "Agrandir le texte",
     highContrast: "Contraste élevé",

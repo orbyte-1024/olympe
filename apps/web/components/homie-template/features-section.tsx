@@ -14,11 +14,6 @@ export function FeaturesSection() {
   return (
     <section id="features" className="py-32 px-6 relative overflow-hidden">
       <FlowerAccent className="hidden -left-8 bottom-4 h-56 w-56 opacity-90 lg:block" />
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-center pointer-events-none z-0">
-        <span className="font-bold text-center text-[20vw] sm:text-[18vw] md:text-[16vw] lg:text-[14vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          {t("watermark")}
-        </span>
-      </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 items-center">

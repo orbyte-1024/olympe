@@ -233,7 +233,7 @@ function ScrollPrinciples() {
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: "easeOut" }}
                 >
-                  <h2 className="text-[clamp(1.75rem,8.5vw,3.5rem)] font-semibold leading-[0.95] tracking-tight text-balance lg:text-[clamp(3.5rem,8vw,8rem)]">
+                  <h2 className="font-serif text-[clamp(1.75rem,8.5vw,3.5rem)] font-normal leading-[0.95] tracking-tight text-balance lg:text-[clamp(3.5rem,8vw,8rem)]">
                     {activePrinciple.title}
                   </h2>
                   <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
