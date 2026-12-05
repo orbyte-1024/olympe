@@ -14,6 +14,7 @@ const site: SiteMessages = {
     home: "Olympe, back to top",
     nav: {
       howItWorks: "How it works",
+      signLanguage: "Sign language",
       features: "Features",
       accessibility: "Accessibility",
       audience: "Who it’s for",
@@ -110,12 +111,12 @@ const site: SiteMessages = {
     intro: "Olympe also supports people who communicate differently, or who don’t always have a network.",
     items: {
       assistant: {
-        title: "Hermès, an assistant that acts",
-        body: "Ask “make the text bigger” or “switch to Malagasy”: Hermès adjusts the interface for you.",
+        title: "An assistant that acts",
+        body: "Ask “make the text bigger” or “switch to Malagasy”: the assistant adjusts the interface for you.",
       },
       atlas: {
         title: "Learn sign language",
-        body: "Atlas offers short lessons: alphabet, greetings, emergencies and everyday phrases.",
+        body: "Short lessons: alphabet, greetings, emergencies and everyday phrases.",
       },
       offline: {
         title: "Works offline",
@@ -159,7 +160,7 @@ const site: SiteMessages = {
       deaf: {
         name: "Deaf person",
         role: "Subtitles and sign language",
-        content: "Videos are subtitled, and Atlas helps family and friends learn their first signs.",
+        content: "Videos are subtitled, and the sign language lessons help family and friends learn their first signs.",
       },
       mobility: {
         name: "Reduced mobility",
@@ -319,7 +320,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Ask Hermès",
+    label: "Ask the assistant",
     placeholder: "E.g. make the text bigger, read this page",
     send: "Send",
     sending: "Sending…",
@@ -329,8 +330,8 @@ const site: SiteMessages = {
     noSpeech: "Reading aloud isn’t available in this browser.",
     done: "Done.",
     notUnderstood: "I didn’t understand. Try “make the text bigger”, “switch to Malagasy” or “read this page”.",
-    unavailable: "Hermès isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
-    fallbackDone: "Done. Hermès isn’t fully available right now, but this command always works.",
+    unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
+    fallbackDone: "Done. The assistant isn’t fully available right now, but this command always works.",
   },
   offlinePage: {
     metaTitle: "Offline — Olympe",
@@ -348,8 +349,8 @@ const site: SiteMessages = {
       {
         title: "Without an account",
         items: [
-          "Your reading settings (text size, contrast, font, palette) and your Atlas progress stay in your browser or phone.",
-          "Nothing else is sent to our servers, except what you ask for yourself: a question to Hermès, a dictation or the welcome voice (see below).",
+          "Your reading settings (text size, contrast, font, palette) and your sign language progress stay in your browser or phone.",
+          "Nothing else is sent to our servers, except what you ask for yourself: a question to the assistant, a dictation or the welcome voice (see below).",
         ],
       },
       {
@@ -358,14 +359,14 @@ const site: SiteMessages = {
           "We keep your name, your email address and your password in an encrypted form that cannot be read back.",
           "To protect your account, each sign-in session keeps its date, IP address and browser type. A session expires after 7 days.",
           "If you add a passkey, we keep its public key only. With Google, we receive your name and email address.",
-          "Your reading settings are saved in your account so they follow you across devices. Atlas progress stays on your device for now.",
+          "Your reading settings are saved in your account so they follow you across devices. Your sign language progress (completed lessons, XP, learned signs) is saved there too.",
           "We never ask for or keep any information about your health or disability.",
         ],
       },
       {
-        title: "Hermès, dictation and voice",
+        title: "Assistant, dictation and voice",
         items: [
-          "Text sent to Hermès goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
+          "Text sent to the assistant goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
           "A dictation recording goes to Groq to be transcribed, then Olympe forgets it.",
           "The welcome voice is produced by ElevenLabs from a fixed text.",
           "These services apply their own rules. Do not send them sensitive personal information.",

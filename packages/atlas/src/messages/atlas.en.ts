@@ -3,7 +3,7 @@ import type { AtlasMessages } from "./atlas.fr";
 // Shared Atlas interface copy for English.
 const atlas: AtlasMessages = {
   meta: {
-    title: "Atlas — Learn sign language",
+    title: "Learn sign language",
     description:
       "An interactive path to learn sign language: lessons, exercises and XP progression.",
   },

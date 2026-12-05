@@ -15,6 +15,7 @@ const site: SiteMessages = {
     home: "Olympe, hiverina any ambony",
     nav: {
       howItWorks: "Ahoana no fiasany",
+      signLanguage: "Fiteny tanana",
       features: "Ireo asany",
       accessibility: "Fidirana ho an’ny rehetra",
       audience: "Ho an’iza",
@@ -111,12 +112,12 @@ const site: SiteMessages = {
     intro: "Manohana ihany koa ny Olympe ireo izay mifandray amin’ny fomba hafa, na tsy manana tambajotra foana.",
     items: {
       assistant: {
-        title: "Hermès, mpanampy izay mihetsika",
-        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: i Hermès no manamboatra ny fampiharana ho anao.",
+        title: "Mpanampy izay mihetsika",
+        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: ny mpanampy no manamboatra ny fampiharana ho anao.",
       },
       atlas: {
         title: "Mianatra ny fiteny tanana",
-        body: "Manolotra lesona fohy ny Atlas: abidia, fiarahabana, vonjy maika ary fehezanteny andavanandro.",
+        body: "Lesona fohy: abidia, fiarahabana, vonjy maika ary fehezanteny andavanandro.",
       },
       offline: {
         title: "Azo ampiasaina tsy misy tambajotra",
@@ -160,7 +161,7 @@ const site: SiteMessages = {
       deaf: {
         name: "Olona marenina",
         role: "Dikanteny sy fiteny tanana",
-        content: "Misy dikanteny ny horonan-tsary, ary manampy ny manodidina hianatra ireo famantarana voalohany ny Atlas.",
+        content: "Misy dikanteny ny horonan-tsary, ary manampy ny manodidina hianatra ireo famantarana voalohany ny lesona fiteny tanana.",
       },
       mobility: {
         name: "Sahirana amin’ny fihetsiketsehana",
@@ -320,7 +321,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Manontania an’i Hermès",
+    label: "Manontania ny mpanampy",
     placeholder: "Ohatra: hanalehibe ny soratra, vakio ny pejy",
     send: "Alefa",
     sending: "Mandefa…",
@@ -330,8 +331,8 @@ const site: SiteMessages = {
     noSpeech: "Tsy misy famakiana mafy amin’ity mpitety tranonkala ity.",
     done: "Vita.",
     notUnderstood: "Tsy azoko. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy ».",
-    unavailable: "Tsy misy i Hermès amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
-    fallbackDone: "Vita. Tsy misy feno i Hermès amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
+    unavailable: "Tsy misy ny mpanampy amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
+    fallbackDone: "Vita. Tsy misy feno ny mpanampy amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
   },
   offlinePage: {
     metaTitle: "Tsy misy tambajotra — Olympe",
@@ -349,8 +350,8 @@ const site: SiteMessages = {
       {
         title: "Tsy misy kaonty",
         items: [
-          "Mijanona ao amin’ny navigateur na finday anao ny fikirana famakianao (haben’ny soratra, fifanoherana, endri-tsoratra, loko) sy ny fandrosoanao amin’i Atlas.",
-          "Tsy misy zavatra hafa alefa any amin’ny mpizara anay, afa-tsy izay angatahinao: fanontaniana amin’i Hermès, fanoratana amin’ny feo na ny feo fandraisana (jereo eto ambany).",
+          "Mijanona ao amin’ny navigateur na finday anao ny fikirana famakianao (haben’ny soratra, fifanoherana, endri-tsoratra, loko) sy ny fandrosoanao amin’ny fiteny tanana.",
+          "Tsy misy zavatra hafa alefa any amin’ny mpizara anay, afa-tsy izay angatahinao: fanontaniana amin’ny mpanampy, fanoratana amin’ny feo na ny feo fandraisana (jereo eto ambany).",
         ],
       },
       {
@@ -359,14 +360,14 @@ const site: SiteMessages = {
           "Tehirizinay ny anaranao, ny adiresy mailakao ary ny tenimiafinao amin’ny endrika voaafina izay tsy azo vakiana intsony.",
           "Mba hiarovana ny kaontinao, ny fidirana tsirairay dia mitahiry ny daty, ny adiresy IP ary ny karazana navigateur. Lany daty aorian’ny 7 andro ny fidirana.",
           "Raha manampy passkey ianao, ny lakile ampahibemaso ihany no tehirizinay. Amin’ny Google, mahazo ny anaranao sy ny adiresy mailakao izahay.",
-          "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Mbola mijanona ao amin’ny fitaovanao aloha ny fandrosoana amin’i Atlas.",
+          "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Voatahiry ao koa ny fandrosoanao amin’ny fiteny tanana (lesona vita, XP, famantarana efa fantatra).",
           "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny fahasembananao izahay.",
         ],
       },
       {
-        title: "Hermès, fanoratana amin’ny feo ary feo",
+        title: "Mpanampy, fanoratana amin’ny feo ary feo",
         items: [
-          "Ny soratra alefanao amin’i Hermès dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
+          "Ny soratra alefanao amin’ny mpanampy dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
           "Ny feo noraketina amin’ny fanoratana dia ampitaina amin’i Groq mba ho soratana, avy eo hadinon’i Olympe.",
           "Ny feo fandraisana dia vokarin’i ElevenLabs avy amin’ny soratra raikitra.",
           "Manana ny fitsipiny manokana ireo tolotra ireo. Aza mandefa angona manokana saro-pady aminy.",
