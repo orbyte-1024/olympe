@@ -2,6 +2,10 @@ import type { SiteMessages } from "./site.fr";
 
 // To be proofread by a native Malagasy speaker before release.
 const site: SiteMessages = {
+  atlasSync: {
+    notSynced: "Mbola tsy voarindra ny fandrosoanao.",
+    rejected: "Nisy hetsika sasany momba ny fandrosoana nolavina.",
+  },
   meta: {
     title: "Olympe — nomerika azon’ny rehetra vakiana",
     description:

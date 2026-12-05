@@ -1,6 +1,10 @@
 import type { SiteMessages } from "./site.fr";
 
 const site: SiteMessages = {
+  atlasSync: {
+    notSynced: "Progress not synced yet.",
+    rejected: "Some progress events were rejected.",
+  },
   meta: {
     title: "Olympe — digital made readable for everyone",
     description:
