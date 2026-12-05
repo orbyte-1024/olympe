@@ -1,6 +1,11 @@
 import { browser } from "wxt/browser";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import { applyComfort, parseComfort, STORAGE_KEY } from "../lib/comfort";
+import { createReader, readableBlocks, type ReaderLang } from "../lib/reader";
+
+export type ContentMessage =
+  | { type: "olympe:read"; lang: ReaderLang }
+  | { type: "olympe:pause" | "olympe:resume" | "olympe:stop" | "olympe:state" | "olympe:selection" };
 
 declare global {
   interface Window {
@@ -24,6 +29,18 @@ export default defineContentScript({
     // Settings live in storage only, so every open tab follows a change made in the popup.
     browser.storage.onChanged.addListener((changes, area) => {
       if (area === "local" && STORAGE_KEY in changes) applyComfort(document, parseComfort(changes[STORAGE_KEY].newValue));
+    });
+
+    const reader = createReader(window.speechSynthesis);
+    // Speech runs in the page, not the popup, so it keeps going once the popup closes.
+    browser.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
+      const selection = window.getSelection()?.toString().trim() ?? "";
+      if (message.type === "olympe:read") reader.play(selection ? [{ text: selection }] : readableBlocks(document), message.lang);
+      else if (message.type === "olympe:pause") reader.pause();
+      else if (message.type === "olympe:resume") reader.resume();
+      else if (message.type === "olympe:stop") reader.stop();
+      // The selection leaves the page only on this explicit request from the popup.
+      sendResponse(message.type === "olympe:selection" ? selection : reader.state);
     });
   },
 });
