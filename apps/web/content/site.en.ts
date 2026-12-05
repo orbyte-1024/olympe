@@ -14,11 +14,9 @@ const site: SiteMessages = {
     home: "Olympe, back to top",
     nav: {
       howItWorks: "How it works",
-      signLanguage: "Sign language",
+      signLanguage: "Learn",
       features: "Features",
       accessibility: "Accessibility",
-      audience: "Who it’s for",
-      faq: "Questions",
     },
     cta: "Open Olympe",
     openMenu: "Open menu",
@@ -38,7 +36,6 @@ const site: SiteMessages = {
     icons: {
       discover: "Discover the app",
       install: "Android install link",
-      faq: "Frequently asked questions",
       webapp: "Open the web app",
     },
     columns: {
@@ -51,13 +48,11 @@ const site: SiteMessages = {
       howItWorks: "How it works",
       features: "Features",
       accessibility: "Accessibility",
-      audience: "Who it’s for",
       webapp: "Open the web app",
       install: "Install on Android",
       comfort: "Reading comfort",
       login: "Open Olympe",
       city: "Antananarivo, Madagascar",
-      faq: "Frequently asked questions",
       languages: "French, Malagasy, English",
       privacy: "Privacy",
       noAccount: "No account required",
@@ -70,7 +65,7 @@ const site: SiteMessages = {
     eyebrow: "Why Olympe",
     title: "Digital services still leave too many people behind",
     problem: "Text that is too small, instructions in a foreign language, a video without subtitles: one detail is enough to turn an online task into a wall.",
-    answer: "Olympe removes these barriers for people who are blind or have low vision, deaf, with reduced mobility or less at ease with reading, even on a modest phone and a fragile connection.",
+    answer: "Olympe removes these barriers for people who are blind or have low vision, who use sign language, with reduced mobility or less at ease with reading, even on a modest phone and a fragile connection.",
     waysTitle: "Three ways to read differently",
     waysIntro: "Listen, navigate and adjust the interface the way you need, with no account and no complicated setup.",
     items: {
@@ -149,41 +144,6 @@ const site: SiteMessages = {
       },
     },
   },
-  scenarios: {
-    title: "Designed for real-life situations",
-    items: {
-      lowVision: {
-        name: "Failing eyesight",
-        role: "Read aloud",
-        content: "Text gets bigger, contrast gets stronger, and the page is read aloud when the eyes get tired.",
-      },
-      deaf: {
-        name: "Deaf person",
-        role: "Subtitles and sign language",
-        content: "Videos are subtitled, and the sign language lessons help family and friends learn their first signs.",
-      },
-      mobility: {
-        name: "Reduced mobility",
-        role: "Navigation without a mouse",
-        content: "Every action works with the keyboard or the voice, with no precise gesture and no tiny button.",
-      },
-      literacy: {
-        name: "Less at ease with reading",
-        role: "Plain language",
-        content: "One sentence, one idea: the assistant rewrites a complicated text and reads it aloud.",
-      },
-      network: {
-        name: "Unreliable network",
-        role: "Lite and offline mode",
-        content: "On a slow connection, media gets lighter and the essentials stay available without a network.",
-      },
-      malagasy: {
-        name: "Malagasy speaker",
-        role: "Three languages",
-        content: "The interface switches between French, Malagasy and English in one tap or with a simple request.",
-      },
-    },
-  },
   faq: {
     title: "Frequently asked questions",
     intro: "What to know before opening Olympe for the first time.",
@@ -208,7 +168,7 @@ const site: SiteMessages = {
       },
       data: {
         question: "What happens to my settings and data?",
-        answer: "Your reading preferences stay on your device. Nothing describes your health or disability, and none of this is sent to the assistant.",
+        answer: "Your reading preferences stay on your device. Nothing describes your health or personal situation, and none of this is sent to the assistant.",
       },
       install: {
         question: "How do I install the app on Android?",
@@ -360,7 +320,7 @@ const site: SiteMessages = {
           "To protect your account, each sign-in session keeps its date, IP address and browser type. A session expires after 7 days.",
           "If you add a passkey, we keep its public key only. With Google, we receive your name and email address.",
           "Your reading settings are saved in your account so they follow you across devices. Your sign language progress (completed lessons, XP, learned signs) is saved there too.",
-          "We never ask for or keep any information about your health or disability.",
+          "We never ask for or keep any information about your health or personal situation.",
         ],
       },
       {

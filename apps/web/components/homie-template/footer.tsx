@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { AtSign, Globe, Link2, Share2 } from "lucide-react"
+import { Globe, Link2, Share2 } from "lucide-react"
 import { OlympeMark } from "@/components/ui/olympe-mark"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
@@ -18,7 +18,6 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
       { key: "howItWorks", href: "#how-it-works" },
       { key: "features", href: "#features" },
       { key: "accessibility", href: "#inclusion" },
-      { key: "audience", href: "#testimonials" },
     ],
   },
   {
@@ -36,7 +35,7 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
   },
   {
     key: "help",
-    links: [{ key: "faq", href: "#faq" }, { key: "languages" }, { key: "privacy", href: "/privacy" }, { key: "noAccount" }],
+    links: [{ key: "languages" }, { key: "privacy", href: "/privacy" }, { key: "noAccount" }],
   },
 ]
 
@@ -77,13 +76,6 @@ export function Footer() {
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
                   <Link2 className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="#faq"
-                  aria-label={t("icons.faq")}
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
-                >
-                  <AtSign className="w-4 h-4" />
                 </Link>
                 <Link
                   href={LINKS.webapp}

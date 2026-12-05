@@ -49,6 +49,14 @@ const messages = {
       deuteranopia: "Deuteranopia",
       tritanopia: "Tritanopia",
       intro: "Safidio ny fikirana hanamora ny famakiana.",
+      profiles: "Mombamomba haingana",
+      profile: {
+        lowVision: "Tsy mahita tsara",
+        dyslexia: "Dyslexie",
+        motion: "Sahirana amin’ny fihetsehana",
+      },
+      signHint: "Hifampiresaka amin’ny fiteny tanana?",
+      signLink: "Mianatra ny fiteny tanana",
     },
     voice: {
       firstVisit:

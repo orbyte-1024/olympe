@@ -13,11 +13,9 @@ const site = {
     home: "Olympe, retour en haut de page",
     nav: {
       howItWorks: "Comment ça marche",
-      signLanguage: "Langue des signes",
+      signLanguage: "Apprendre",
       features: "Fonctionnalités",
       accessibility: "Accessibilité",
-      audience: "Pour qui",
-      faq: "Questions",
     },
     cta: "Accéder à Olympe",
     openMenu: "Ouvrir le menu",
@@ -37,7 +35,6 @@ const site = {
     icons: {
       discover: "Découvrir l’application",
       install: "Lien d’installation Android",
-      faq: "Questions fréquentes",
       webapp: "Ouvrir la web app",
     },
     columns: {
@@ -50,13 +47,11 @@ const site = {
       howItWorks: "Comment ça marche",
       features: "Fonctionnalités",
       accessibility: "Accessibilité",
-      audience: "Pour qui",
       webapp: "Ouvrir la web app",
       install: "Installer sur Android",
       comfort: "Confort de lecture",
       login: "Accéder à Olympe",
       city: "Antananarivo, Madagascar",
-      faq: "Questions fréquentes",
       languages: "Français, malgache, anglais",
       privacy: "Confidentialité",
       noAccount: "Aucun compte obligatoire",
@@ -69,7 +64,7 @@ const site = {
     eyebrow: "Pourquoi Olympe",
     title: "Le numérique laisse encore trop de monde de côté",
     problem: "Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail pour qu’une démarche en ligne devienne un mur.",
-    answer: "Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l’aise avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.",
+    answer: "Olympe lève ces obstacles pour les personnes qui voient mal, qui communiquent en langue des signes, qui se déplacent difficilement ou qui sont peu à l’aise avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.",
     waysTitle: "Trois façons de lire autrement",
     waysIntro: "Écoutez, naviguez et ajustez l’interface comme vous en avez besoin, sans compte et sans réglage compliqué.",
     items: {
@@ -148,41 +143,6 @@ const site = {
       },
     },
   },
-  scenarios: {
-    title: "Pensé pour des situations bien réelles",
-    items: {
-      lowVision: {
-        name: "Vue qui baisse",
-        role: "Lecture à voix haute",
-        content: "Le texte s’agrandit, le contraste se renforce, et la page se lit à voix haute quand les yeux fatiguent.",
-      },
-      deaf: {
-        name: "Personne sourde",
-        role: "Sous-titres et langue des signes",
-        content: "Les vidéos sont sous-titrées, et les leçons de langue des signes aident l’entourage à apprendre les premiers signes.",
-      },
-      mobility: {
-        name: "Mobilité réduite",
-        role: "Navigation sans souris",
-        content: "Chaque action se fait au clavier ou à la voix, sans geste précis ni bouton minuscule.",
-      },
-      literacy: {
-        name: "Peu à l’aise avec l’écrit",
-        role: "Langage simple",
-        content: "Une phrase, une idée : l’assistant reformule un texte compliqué et le lit à voix haute.",
-      },
-      network: {
-        name: "Réseau capricieux",
-        role: "Mode léger et hors ligne",
-        content: "Sur une connexion lente, les médias s’allègent et l’essentiel reste disponible sans réseau.",
-      },
-      malagasy: {
-        name: "Malgachophone",
-        role: "Trois langues",
-        content: "L’interface passe du français au malgache ou à l’anglais, en un geste ou par une simple demande.",
-      },
-    },
-  },
   faq: {
     title: "Questions fréquentes",
     intro: "Ce qu’il faut savoir avant d’ouvrir Olympe pour la première fois.",
@@ -207,7 +167,7 @@ const site = {
       },
       data: {
         question: "Que deviennent mes réglages et mes données ?",
-        answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre handicap, et aucune de ces informations n’est envoyée à l’assistant.",
+        answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre situation personnelle, et aucune de ces informations n’est envoyée à l’assistant.",
       },
       install: {
         question: "Comment installer l’application sur Android ?",
@@ -359,7 +319,7 @@ const site = {
           "Pour protéger votre compte, chaque session de connexion garde sa date, l’adresse IP et le type de navigateur. Une session expire au bout de 7 jours.",
           "Si vous ajoutez une passkey, nous gardons uniquement sa clé publique. Avec Google, nous recevons votre nom et votre adresse e-mail.",
           "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. Votre progression en langue des signes (leçons terminées, XP, signes appris) y est aussi enregistrée.",
-          "Nous ne demandons et ne gardons aucune information sur votre santé ou votre handicap.",
+          "Nous ne demandons et ne gardons aucune information sur votre santé ou votre situation personnelle.",
         ],
       },
       {

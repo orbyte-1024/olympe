@@ -137,6 +137,13 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           Olympe
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/settings')}
+          style={[styles.secondaryButton, styles.settingsButton, { borderColor: theme.backgroundSelected }]}
+        >
+          <Text style={[styles.segmentText, { color: theme.text }]}>Confort de lecture</Text>
+        </Pressable>
         <Text style={[styles.lead, readable(16), { color: theme.textSecondary }]}>{LEAD}</Text>
 
         <Pressable
@@ -362,6 +369,7 @@ const styles = StyleSheet.create({
   errorBox: { gap: Spacing.two },
   button: { minHeight: 48, borderRadius: 16, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: Spacing.four },
   buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
+  settingsButton: { alignSelf: 'flex-start', paddingHorizontal: Spacing.three },
   secondaryButton: { minHeight: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   search: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: Spacing.three, fontSize: 16 },
   faqItem: { borderBottomWidth: 1 },
