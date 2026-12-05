@@ -12,21 +12,22 @@ type Env = Record<string, string | undefined>;
 
 // Fallback order. All four expose an OpenAI-compatible chat completions endpoint.
 // Models are overridable per provider (<ID>_MODEL) since free-tier catalogues change often.
+// Defaults checked on 2026-12-05: each answers a tool call; Gemini uses its -latest alias.
 const DEFAULTS = [
-  { id: "groq", env: "GROQ", baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+  { id: "groq", env: "GROQ", baseUrl: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b" },
   {
     id: "gemini",
     env: "GEMINI",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "gemini-2.5-flash",
+    model: "gemini-flash-lite-latest",
   },
   {
     id: "openrouter",
     env: "OPENROUTER",
     baseUrl: "https://openrouter.ai/api/v1",
-    model: "meta-llama/llama-3.3-70b-instruct:free",
+    model: "nvidia/nemotron-3.5-lightning:free",
   },
-  { id: "nvidia", env: "NVIDIA", baseUrl: "https://integrate.api.nvidia.com/v1", model: "meta/llama-3.3-70b-instruct" },
+  { id: "nvidia", env: "NVIDIA", baseUrl: "https://integrate.api.nvidia.com/v1", model: "nvidia/nemotron-3.5-lightning-30b-a3b" },
 ] as const;
 
 /** Providers with at least one key in <ID>_API_KEYS, in fallback order. */
