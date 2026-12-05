@@ -23,3 +23,4 @@ export const atlasCurriculum: AtlasCurriculum =
   atlasCurriculumSchema.parse(rawCurriculum);
 
 export { DEMO_SIGN_LANGUAGE, seedExercises, seedLessons, seedSigns, seedTracks };
+export { malagasyWikisigns } from "./malagasy-wikisigns";
