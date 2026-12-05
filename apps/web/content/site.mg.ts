@@ -369,6 +369,7 @@ const site: SiteMessages = {
         items: [
           "Ny soratra alefanao amin’ny mpanampy dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
           "Ny feo noraketina amin’ny fanoratana dia ampitaina amin’i Groq mba ho soratana, avy eo hadinon’i Olympe.",
+          "Ny dikanteny mivantana ao amin’ny fampiharana finday dia mandefa ny feo amin’ny ampahany segondra vitsivitsy, amin’ny fomba mitovy. Rehefa voasintona ny fanoratana tsy misy tambajotra, tsy misy na inona na inona miala amin’ny finday. Ampahafantaro ny olona eo akaiky alohan’ny hanoratanao ny teniny.",
           "Ny feo fandraisana dia vokarin’i ElevenLabs avy amin’ny soratra raikitra.",
           "Manana ny fitsipiny manokana ireo tolotra ireo. Aza mandefa angona manokana saro-pady aminy.",
         ],
