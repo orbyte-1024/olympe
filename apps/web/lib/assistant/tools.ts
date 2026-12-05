@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { AiTool, AiToolCall } from "@inclusion-kit/ai";
 import site from "../../content/site.fr";
 import { LOCALES } from "../locale";
-import type { AssistantAction } from "./contract";
+import type { AssistantAction } from "@olympe/contracts";
 
 type FaqKeys = keyof typeof site.faq.items;
 export const FAQ_KEYS = Object.keys(site.faq.items) as [FaqKeys, ...FaqKeys[]];
