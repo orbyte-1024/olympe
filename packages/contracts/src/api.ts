@@ -31,3 +31,24 @@ export const assistantResponseSchema = z.object({
 export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export type AssistantAction = z.infer<typeof assistantActionSchema>;
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;
+
+export const faqResponseSchema = z.object({
+  locale: localeSchema,
+  items: z.array(z.object({ key: z.string(), question: z.string(), answer: z.string() })),
+});
+export type FaqResponse = z.infer<typeof faqResponseSchema>;
+
+// Telemetry carries product events only: no free text, no identifiers, no health data.
+export const telemetryEventSchema = z
+  .object({
+    name: z.string().regex(/^[a-z][a-z0-9_.]{0,47}$/),
+    at: z.number().int().positive(),
+    props: z.record(z.string().max(40), z.union([z.string().max(80), z.number(), z.boolean()])).optional(),
+  })
+  .strict()
+  .refine((event) => Object.keys(event.props ?? {}).length <= 10, "too many props");
+
+export const telemetryBatchSchema = z.object({ events: z.array(telemetryEventSchema).min(1).max(50) }).strict();
+export const telemetryResponseSchema = z.object({ accepted: z.number().int().nonnegative() });
+
+export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
