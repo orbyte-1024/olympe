@@ -119,6 +119,31 @@ const site: SiteMessages = {
       },
     },
   },
+  principles: {
+    staticTitle: "Accessible digital services meet four requirements.",
+    eyebrow: "Four principles for accessible digital services",
+    footnote: "Inclusion is tested with the people who actually use digital services.",
+    navLabel: "Accessibility principles",
+    progressLabel: "Principles progress",
+    items: {
+      perceivable: {
+        title: "Perceivable",
+        description: "Information stays available without relying on a single sense: text, sound and visual cues complement each other.",
+      },
+      operable: {
+        title: "Operable",
+        description: "Every action works with a keyboard, by touch and with assistive technologies.",
+      },
+      understandable: {
+        title: "Understandable",
+        description: "Words, instructions and errors clearly say what is happening and what to do.",
+      },
+      robust: {
+        title: "Robust",
+        description: "The interface works with common devices, browsers and assistive technologies.",
+      },
+    },
+  },
 };
 
 export default site;

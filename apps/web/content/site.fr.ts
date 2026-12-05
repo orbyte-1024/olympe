@@ -118,6 +118,31 @@ const site = {
       },
     },
   },
+  principles: {
+    staticTitle: "Un numérique accessible répond à quatre exigences.",
+    eyebrow: "Quatre repères pour un numérique accessible",
+    footnote: "L’inclusion se vérifie avec les personnes qui utilisent le numérique.",
+    navLabel: "Principes d’accessibilité",
+    progressLabel: "Progression des principes",
+    items: {
+      perceivable: {
+        title: "Perceptible",
+        description: "Les informations restent accessibles sans dépendre d’un seul sens : le texte, le son et les repères visuels se complètent.",
+      },
+      operable: {
+        title: "Utilisable",
+        description: "Chaque action reste possible au clavier, au toucher et avec les technologies d’assistance.",
+      },
+      understandable: {
+        title: "Compréhensible",
+        description: "Les mots, les consignes et les erreurs indiquent clairement ce qui se passe et quoi faire.",
+      },
+      robust: {
+        title: "Robuste",
+        description: "L’interface fonctionne avec les appareils, navigateurs et technologies d’assistance courants.",
+      },
+    },
+  },
 };
 
 export type SiteMessages = typeof site;

@@ -120,6 +120,31 @@ const site: SiteMessages = {
       },
     },
   },
+  principles: {
+    staticTitle: "Fepetra efatra no tokony hamaliana ho an’ny nomerika azon’ny rehetra idirana.",
+    eyebrow: "Toro-marika efatra ho an’ny nomerika azon’ny rehetra idirana",
+    footnote: "Miaraka amin’ireo olona mampiasa ny nomerika no anamarinana ny fampidirana.",
+    navLabel: "Fitsipiky ny fidirana ho an’ny rehetra",
+    progressLabel: "Fandrosoan’ireo fitsipika",
+    items: {
+      perceivable: {
+        title: "Tsapa",
+        description: "Mijanona azo raisina ny vaovao tsy miankina amin’ny saina iray ihany: mifameno ny soratra, ny feo ary ny marika hita maso.",
+      },
+      operable: {
+        title: "Azo ampiasaina",
+        description: "Azo atao amin’ny kitendry, amin’ny fikasihana ary amin’ny teknolojia fanampiana ny asa rehetra.",
+      },
+      understandable: {
+        title: "Takatra",
+        description: "Milaza mazava izay mitranga sy izay tokony hatao ny teny, ny toromarika ary ny hadisoana.",
+      },
+      robust: {
+        title: "Matanjaka",
+        description: "Mandeha amin’ny fitaovana, mpitety tranonkala ary teknolojia fanampiana mahazatra ny fampiharana.",
+      },
+    },
+  },
 };
 
 export default site;
