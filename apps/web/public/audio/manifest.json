@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "tracks": {
+    "fr": {
+      "locale": "fr",
+      "audioPath": "/audio/welcome-fr.mp3",
+      "durationMs": 18000,
+      "sizeBytes": 0,
+      "sha256": "",
+      "cues": [
+        {
+          "startMs": 0,
+          "endMs": 2600,
+          "text": "Bienvenue dans Inclusion Kit."
+        },
+        {
+          "startMs": 2600,
+          "endMs": 9200,
+          "text": "Une application qui lit à voix haute, sous-titre les vidéos et adapte son affichage."
+        },
+        {
+          "startMs": 9200,
+          "endMs": 14800,
+          "text": "Le panneau de confort agrandit le texte, renforce les contrastes et réduit les animations."
+        },
+        {
+          "startMs": 14800,
+          "endMs": 18000,
+          "text": "Bonne visite, à votre rythme."
+        }
+      ],
+      "transcript": "Bienvenue dans Inclusion Kit. Une application qui lit à voix haute, sous-titre les vidéos et adapte son affichage. Le panneau de confort agrandit le texte, renforce les contrastes et réduit les animations. Bonne visite, à votre rythme."
+    },
+    "mg": {
+      "locale": "mg",
+      "audioPath": "/audio/welcome-mg.mp3",
+      "durationMs": 18500,
+      "sizeBytes": 0,
+      "sha256": "",
+      "cues": [
+        {
+          "startMs": 0,
+          "endMs": 2800,
+          "text": "Tongasoa eto amin'ny Inclusion Kit."
+        },
+        {
+          "startMs": 2800,
+          "endMs": 9800,
+          "text": "Rindranasa mamaky mafy, manome dikanteny amin'ny video ary mampifanaraka ny endriny."
+        },
+        {
+          "startMs": 9800,
+          "endMs": 15400,
+          "text": "Ny tontolon'ny fahazoana mamaky dia mampalehibe ny soratra sy mampitombo ny fifanoherana."
+        },
+        {
+          "startMs": 15400,
+          "endMs": 18500,
+          "text": "Mirary fitsangatsanganana tsara, araka ny hafainganam-pandehanao."
+        }
+      ],
+      "transcript": "Tongasoa eto amin'ny Inclusion Kit. Rindranasa mamaky mafy, manome dikanteny amin'ny video ary mampifanaraka ny endriny. Ny tontolon'ny fahazoana mamaky dia mampalehibe ny soratra sy mampitombo ny fifanoherana. Mirary fitsangatsanganana tsara, araka ny hafainganam-pandehanao."
+    },
+    "en": {
+      "locale": "en",
+      "audioPath": "/audio/welcome-en.mp3",
+      "durationMs": 18000,
+      "sizeBytes": 0,
+      "sha256": "",
+      "cues": [
+        {
+          "startMs": 0,
+          "endMs": 2600,
+          "text": "Welcome to Inclusion Kit."
+        },
+        {
+          "startMs": 2600,
+          "endMs": 9200,
+          "text": "An app that reads aloud, captions videos, and adapts its display to every reader."
+        },
+        {
+          "startMs": 9200,
+          "endMs": 14800,
+          "text": "The reading comfort panel enlarges text, strengthens contrast, and reduces motion."
+        },
+        {
+          "startMs": 14800,
+          "endMs": 18000,
+          "text": "Enjoy the tour at your own pace."
+        }
+      ],
+      "transcript": "Welcome to Inclusion Kit. An app that reads aloud, captions videos, and adapts its display to every reader. The reading comfort panel enlarges text, strengthens contrast, and reduces motion. Enjoy the tour at your own pace."
+    }
+  }
+}

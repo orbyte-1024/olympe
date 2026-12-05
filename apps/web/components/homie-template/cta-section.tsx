@@ -29,7 +29,7 @@ export function CTASection() {
               </span>
             </Link>
 
-            <a href="/install" className="relative flex items-center justify-center gap-0 border border-border rounded-full pl-6 pr-1.5 py-1.5 transition-all duration-300 group overflow-hidden">
+            <a href="/download" className="relative flex items-center justify-center gap-0 border border-border rounded-full pl-6 pr-1.5 py-1.5 transition-all duration-300 group overflow-hidden">
               <span className="absolute inset-0 bg-brand rounded-full scale-x-0 origin-right group-hover:scale-x-100 transition-transform duration-300" />
               <span className="text-sm text-foreground group-hover:text-brand-foreground pr-4 relative z-10 transition-colors duration-300">
                 {t("secondary")}

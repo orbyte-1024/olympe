@@ -9,3 +9,7 @@ next-env.d.ts
 .DS_Store
 
 .install.log
+
+# Built by serwist after next build
+public/sw.js
+public/sw.js.map

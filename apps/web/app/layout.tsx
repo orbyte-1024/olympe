@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Atkinson_Hyperlegible, Geist_Mono, Inter, Playfair_Display } from "next/font/google";
 import { AtlasProgressHydrator } from "@/components/atlas/atlas-progress-hydrator";
+import { SerwistProvider } from "@serwist/next/react";
 import { PreferencesRoot } from "@/components/preferences-root";
 import { PREFERENCES_SCRIPT } from "@/lib/preferences-script";
 import "./globals.css";
@@ -42,12 +43,19 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
-        <NextIntlClientProvider>
-          <PreferencesRoot>
-            <AtlasProgressHydrator />
-            {children}
-          </PreferencesRoot>
-        </NextIntlClientProvider>
+        {/* No service worker in development: it would serve stale pages while editing. */}
+        <SerwistProvider
+          swUrl="/sw.js"
+          disable={process.env.NODE_ENV === "development"}
+          reloadOnOnline={false}
+        >
+          <NextIntlClientProvider>
+            <PreferencesRoot>
+              <AtlasProgressHydrator />
+              {children}
+            </PreferencesRoot>
+          </NextIntlClientProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

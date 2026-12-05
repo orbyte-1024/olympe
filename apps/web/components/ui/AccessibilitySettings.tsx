@@ -4,6 +4,9 @@ import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
+import { AssistantForm } from "./AssistantForm";
+import { VoiceDictation } from "@/components/voice/VoiceDictation";
+import { setProfileNotes, useProfileNotes } from "@/lib/profile-notes";
 import { setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
 function parseTextSize(value: string): TextSize | null {
@@ -32,7 +35,9 @@ export function openComfortPanel() {
 
 export function AccessibilitySettings() {
   const t = useTranslations("hero.comfort");
+  const tNotes = useTranslations("profileNotes");
   const preferences = usePreferences();
+  const notes = useProfileNotes();
   const settingsRef = useRef<HTMLDetailsElement>(null);
 
   return (
@@ -115,6 +120,25 @@ export function AccessibilitySettings() {
             <span>{t("dyslexia")}</span>
           </label>
         </div>
+        <div className={styles.dictation}>
+          <label className={styles.settingsField} htmlFor="profile-notes">
+            <span>{tNotes("label")}</span>
+            <textarea
+              id="profile-notes"
+              className={styles.assistantInput}
+              rows={3}
+              maxLength={500}
+              value={notes}
+              aria-describedby="profile-notes-hint"
+              onChange={(event) => setProfileNotes(event.currentTarget.value)}
+            />
+          </label>
+          <p id="profile-notes-hint" className={styles.assistantReply}>
+            {tNotes("hint")}
+          </p>
+          <VoiceDictation inputId="profile-notes" value={notes} onChange={setProfileNotes} maxLength={500} />
+        </div>
+        <AssistantForm />
       </div>
     </details>
   );
