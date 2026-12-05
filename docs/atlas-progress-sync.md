@@ -66,8 +66,7 @@ Request body: `atlasProgressSyncBatchSchema`
       "occurredAt": "2026-12-05T12:00:00.000Z",
       "type": "lesson_completed",
       "lessonId": "lesson-greetings-1",
-      "completedAt": "2026-12-05",
-      "xpGained": 45
+      "completedAt": "2026-12-05"
     },
     {
       "eventId": "d9fd7860-8ff3-4521-a930-675cd8f7e265",
@@ -97,7 +96,7 @@ batch. The three event variants are:
 
 | `type` | Required event-specific fields |
 | --- | --- |
-| `lesson_completed` | `lessonId`, `completedAt` (ISO day), `xpGained` (non-negative integer) |
+| `lesson_completed` | `lessonId`, `completedAt` (ISO day) |
 | `exercise_answered` | `lessonId`, `exerciseId`, `answerId`, `correct` |
 | `xp_earned` | `lessonId`, `amount` (non-negative integer) |
 

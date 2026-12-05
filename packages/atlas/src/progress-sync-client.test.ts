@@ -26,7 +26,6 @@ const event: NewAtlasProgressSyncEvent = {
   type: "lesson_completed",
   lessonId: "greetings-1",
   completedAt: "2026-12-05",
-  xpGained: 25,
 };
 
 class MemoryStorage implements AtlasProgressQueueStorage {

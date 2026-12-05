@@ -18,7 +18,6 @@ const validEvents = [
     type: "lesson_completed",
     lessonId: "greetings-1",
     completedAt: "2026-12-05",
-    xpGained: 25,
   },
   {
     eventId: "d9fd7860-8ff3-4521-a930-675cd8f7e265",
@@ -69,7 +68,7 @@ describe("Atlas progress sync contracts", () => {
     expect(
       atlasProgressSyncBatchSchema.safeParse({
         baseVersion: 0,
-        events: [{ ...validEvents[0], xpGained: -1 }],
+        events: [{ ...validEvents[2], amount: -1 }],
       }).success,
     ).toBe(false);
     expect(

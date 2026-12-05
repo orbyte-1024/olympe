@@ -15,7 +15,6 @@ export const atlasProgressSyncEventSchema = z.discriminatedUnion("type", [
       type: z.literal("lesson_completed"),
       lessonId: z.string().min(1),
       completedAt: isoDaySchema,
-      xpGained: z.number().int().min(0),
     })
     .strict(),
   z
