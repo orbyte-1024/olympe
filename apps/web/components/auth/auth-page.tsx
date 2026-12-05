@@ -1,14 +1,16 @@
 "use client"
 
+import { useReducedMotionPreference } from "@/lib/preferences"
+
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 
 type AuthMode = "login" | "register"
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const isRegister = mode === "register"
-  const prefersReducedMotion = useReducedMotion() === true
+  const prefersReducedMotion = useReducedMotionPreference()
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")

@@ -1,11 +1,12 @@
 "use client"
+
+import { useReducedMotionPreference } from "@/lib/preferences"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import { AnimatedText } from "./animated-text"
-import { useReducedMotion } from "framer-motion"
 
 export function HeroSection() {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useReducedMotionPreference()
   const [isVisible, setIsVisible] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
 

@@ -1,10 +1,11 @@
 "use client"
 
+import { useReducedMotionPreference } from "@/lib/preferences"
+
 import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
 } from "framer-motion"
 import { useRef, useState } from "react"
@@ -108,7 +109,7 @@ function ScrollPrinciples() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [flowers, setFlowers] = useState(initialFlowers)
   const activeIndexRef = useRef(0)
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useReducedMotionPreference()
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],

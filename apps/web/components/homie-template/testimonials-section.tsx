@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
+import { useReducedMotionPreference } from "@/lib/preferences"
 
 // Usage scenarios, not quotes: no real person is attributed words they did not say.
 const testimonials = [
@@ -51,6 +52,7 @@ const duplicatedTestimonials2 = [...testimonials2, ...testimonials2, ...testimon
 
 export function TestimonialsSection() {
   const [isPaused, setIsPaused] = useState(false)
+  const reduceMotion = useReducedMotionPreference()
   const [isInitialized, setIsInitialized] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollRef2 = useRef<HTMLDivElement>(null)
@@ -66,7 +68,7 @@ export function TestimonialsSection() {
   }, [])
 
   useEffect(() => {
-    if (isPaused || !isInitialized || !scrollRef.current) return
+    if (reduceMotion || isPaused || !isInitialized || !scrollRef.current) return
 
     const scrollContainer = scrollRef.current
     let animationFrameId: number
@@ -91,10 +93,10 @@ export function TestimonialsSection() {
       isActive = false
       cancelAnimationFrame(animationFrameId)
     }
-  }, [isPaused, isInitialized])
+  }, [reduceMotion, isPaused, isInitialized])
 
   useEffect(() => {
-    if (isPaused || !isInitialized || !scrollRef2.current) return
+    if (reduceMotion || isPaused || !isInitialized || !scrollRef2.current) return
 
     const scrollContainer = scrollRef2.current
     let animationFrameId: number
@@ -118,7 +120,7 @@ export function TestimonialsSection() {
       isActive = false
       cancelAnimationFrame(animationFrameId)
     }
-  }, [isPaused, isInitialized])
+  }, [reduceMotion, isPaused, isInitialized])
 
   return (
     <section id="testimonials" className="py-32 px-6">
