@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
 import { setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
@@ -30,6 +31,7 @@ export function openComfortPanel() {
 }
 
 export function AccessibilitySettings() {
+  const t = useTranslations("hero.comfort");
   const preferences = usePreferences();
   const settingsRef = useRef<HTMLDetailsElement>(null);
 
@@ -38,7 +40,7 @@ export function AccessibilitySettings() {
       ref={settingsRef}
       className={styles.settingsBar}
       data-settings-bar="true"
-      aria-label="Réglages d’accessibilité"
+      aria-label={t("open")}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !settingsRef.current?.open) return;
         event.preventDefault();
@@ -46,15 +48,15 @@ export function AccessibilitySettings() {
         settingsRef.current.querySelector("summary")?.focus();
       }}
     >
-      <summary className={styles.settingsSummary} aria-label="Réglages d’accessibilité">
+      <summary className={styles.settingsSummary} aria-label={t("open")}>
         <SlidersHorizontal aria-hidden="true" size={18} />
-        <span className={styles.visuallyHidden}>Réglages d’accessibilité</span>
+        <span className={styles.visuallyHidden}>{t("open")}</span>
       </summary>
       <div className={styles.settingsInner}>
-        <p className={styles.settingsTitle}>Réglages d’accessibilité</p>
+        <p className={styles.settingsTitle}>{t("open")}</p>
         <div className={styles.settingsControls}>
           <label className={styles.settingsField} htmlFor="accessibility-palette">
-            <span>Palette daltonisme</span>
+            <span>{t("palette")}</span>
             <select
               id="accessibility-palette"
               value={preferences.palette}
@@ -63,15 +65,15 @@ export function AccessibilitySettings() {
                 if (palette) setPreferences({ palette });
               }}
             >
-              <option value="neutral">Standard</option>
-              <option value="protanopia">Protanopie</option>
-              <option value="deuteranopia">Deutéranopie</option>
-              <option value="tritanopia">Tritanopie</option>
+              <option value="neutral">{t("neutral")}</option>
+              <option value="protanopia">{t("protanopia")}</option>
+              <option value="deuteranopia">{t("deuteranopia")}</option>
+              <option value="tritanopia">{t("tritanopia")}</option>
             </select>
           </label>
 
           <label className={styles.settingsField} htmlFor="accessibility-text-size">
-            <span>Taille du texte</span>
+            <span>{t("textSize")}</span>
             <select
               id="accessibility-text-size"
               value={preferences.textSize}
@@ -80,9 +82,9 @@ export function AccessibilitySettings() {
                 if (textSize) setPreferences({ textSize });
               }}
             >
-              <option value="s">Petite</option>
-              <option value="m">Normale</option>
-              <option value="l">Grande</option>
+              <option value="s">{t("small")}</option>
+              <option value="m">{t("regular")}</option>
+              <option value="l">{t("large")}</option>
             </select>
           </label>
 
@@ -92,7 +94,7 @@ export function AccessibilitySettings() {
               checked={preferences.contrast}
               onChange={(event) => setPreferences({ contrast: event.currentTarget.checked })}
             />
-            <span>Contraste élevé</span>
+            <span>{t("contrast")}</span>
           </label>
 
           <label className={styles.contrastSetting}>
@@ -101,7 +103,7 @@ export function AccessibilitySettings() {
               checked={preferences.reduceMotion}
               onChange={(event) => setPreferences({ reduceMotion: event.currentTarget.checked })}
             />
-            <span>Réduire les animations</span>
+            <span>{t("reducedMotion")}</span>
           </label>
 
           <label className={styles.contrastSetting}>
@@ -110,7 +112,7 @@ export function AccessibilitySettings() {
               checked={preferences.dyslexiaFont}
               onChange={(event) => setPreferences({ dyslexiaFont: event.currentTarget.checked })}
             />
-            <span>Police adaptée à la dyslexie</span>
+            <span>{t("dyslexia")}</span>
           </label>
         </div>
       </div>

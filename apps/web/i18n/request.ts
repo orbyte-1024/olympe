@@ -3,9 +3,16 @@ import { getRequestConfig } from "next-intl/server";
 import en from "@/content/hero.en";
 import fr from "@/content/hero.fr";
 import mg from "@/content/hero.mg";
+import siteEn from "@/content/site.en";
+import siteFr from "@/content/site.fr";
+import siteMg from "@/content/site.mg";
 import { LOCALE_COOKIE, isLocale, negotiateLocale } from "@/lib/locale";
 
-const translations = { fr, mg, en } as const;
+const translations = {
+  fr: { ...fr, ...siteFr },
+  mg: { ...mg, ...siteMg },
+  en: { ...en, ...siteEn },
+};
 
 // Locale order: explicit route segment (sketch variant), saved choice, browser language, French.
 export default getRequestConfig(async ({ requestLocale }) => {
