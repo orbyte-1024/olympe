@@ -239,6 +239,14 @@ const site: SiteMessages = {
     registerMetaDescription: "Foròny ny kaontinao Olympe.",
   },
   installPage: {
+    title: "Apetraho amin’ny Android ny Olympe",
+    intro: "Skaneo amin’ny fakan-tsarin’ny finday ity kaody ity, na tsindrio ny bokotra raha efa ao amin’ny finday ianao.",
+    qrLabel: "Kaody QR manokatra ny fampidinana ny fampiharana Android",
+    button: "Ampidino ny fampiharana (APK)",
+    stepsTitle: "Aorian’ny fampidinana",
+    steps: ["Sokafy ilay rakitra nampidinina.", "Raha manontany ny Android, avelao ny fametrahana avy amin’ity loharano ity.", "Sokafy ny Olympe: mandeha na tsy misy tambajotra aza ny ilaina indrindra."],
+    unavailable: "Mbola tsy navoaka ny fampiharana Android. Mandritra izany, manao toy izany ihany ao amin’ny mpitety tranonkala ny dikan-teny web.",
+    back: "Hiverina any amin’ny fandraisana",
     metaTitle: "Fametrahana Android — Olympe",
   },
   profileNotes: {

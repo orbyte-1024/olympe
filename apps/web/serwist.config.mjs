@@ -14,5 +14,5 @@ export default serwist({
   // The offline page and the main pages are ready before the first time the network drops.
   // Photos, video and audio are cached on first use instead: precaching them costs megabytes on mobile data.
   globIgnores: ["public/images/**", "public/videos/**", "public/audio/**"],
-  additionalPrecacheEntries: ["/~offline", "/"].map((url) => ({ url, revision })),
+  additionalPrecacheEntries: ["/~offline", "/", "/download"].map((url) => ({ url, revision })),
 });

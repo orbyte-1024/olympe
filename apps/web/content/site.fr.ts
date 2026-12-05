@@ -237,6 +237,14 @@ const site = {
     registerMetaDescription: "Créez votre compte Olympe.",
   },
   installPage: {
+    title: "Installer Olympe sur Android",
+    intro: "Scannez ce code avec l’appareil photo du téléphone, ou touchez le bouton si vous êtes déjà sur le téléphone.",
+    qrLabel: "Code QR qui ouvre le téléchargement de l’application Android",
+    button: "Télécharger l’application (APK)",
+    stepsTitle: "Après le téléchargement",
+    steps: ["Ouvrez le fichier téléchargé.", "Si Android le demande, autorisez l’installation depuis cette source.", "Ouvrez Olympe : l’essentiel marche aussi sans réseau."],
+    unavailable: "L’application Android n’est pas encore publiée. En attendant, la version web fait la même chose dans le navigateur.",
+    back: "Retour à l’accueil",
     metaTitle: "Installation Android — Olympe",
   },
   profileNotes: {

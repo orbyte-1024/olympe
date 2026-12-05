@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript sources.
   transpilePackages: ["@inclusion-kit/ai", "@olympe/contracts"],
   output: "standalone",
+  // Old links and printed material used /install.
+  async redirects() {
+    return [{ source: "/install", destination: "/download", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

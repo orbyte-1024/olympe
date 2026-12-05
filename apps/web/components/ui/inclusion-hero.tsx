@@ -379,7 +379,7 @@ export default function InclusionHero({
   );
   const resolvedBlurb = blurb ?? t("blurb");
   const resolvedPrimaryCta = primaryCta ?? { label: t("primaryCta"), href: "/" };
-  const resolvedSecondaryCta = secondaryCta ?? { label: t("secondaryCta"), href: "/install" };
+  const resolvedSecondaryCta = secondaryCta ?? { label: t("secondaryCta"), href: "/download" };
   const resolvedSections = sections ?? [
     { id: "format", label: t("nav.format") },
     { id: "organizers", label: t("nav.organizers") },

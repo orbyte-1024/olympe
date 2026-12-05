@@ -238,6 +238,14 @@ const site: SiteMessages = {
     registerMetaDescription: "Create your Olympe account.",
   },
   installPage: {
+    title: "Install Olympe on Android",
+    intro: "Scan this code with the phone’s camera, or tap the button if you’re already on the phone.",
+    qrLabel: "QR code that opens the Android app download",
+    button: "Download the app (APK)",
+    stepsTitle: "After the download",
+    steps: ["Open the downloaded file.", "If Android asks, allow installs from this source.", "Open Olympe: the essentials work without network too."],
+    unavailable: "The Android app isn’t published yet. Meanwhile, the web version does the same in the browser.",
+    back: "Back to home",
     metaTitle: "Android install — Olympe",
   },
   profileNotes: {

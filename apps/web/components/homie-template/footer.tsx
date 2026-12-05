@@ -24,7 +24,7 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
     key: "app",
     links: [
       { key: "webapp", href: LINKS.webapp },
-      { key: "install", href: "/install" },
+      { key: "install", href: "/download" },
       { key: "comfort", href: "#features" },
       { key: "login", href: "/login" },
     ],
@@ -80,7 +80,7 @@ export function Footer() {
                   <Share2 className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/install"
+                  href="/download"
                   aria-label={t("icons.install")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
