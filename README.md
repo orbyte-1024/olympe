@@ -64,28 +64,6 @@ and in the Vercel project settings in production:
 - `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
   full-chain failure.
 
-## AI providers (server-only)
-
-`packages/ai` exposes one `generate()` used by the web server (`apps/web/lib/ai.ts`).
-It tries Groq, then Gemini, then OpenRouter, then NVIDIA, and moves to the next one on
-`429`, `5xx`, timeouts and network errors. Set the keys in `apps/web/.env.local` locally
-and in the Vercel project settings in production:
-
-| Variable | Where to get it |
-| --- | --- |
-| `GROQ_API_KEYS` | console.groq.com → API Keys |
-| `GEMINI_API_KEYS` | aistudio.google.com → Get API key |
-| `OPENROUTER_API_KEYS` | openrouter.ai → Settings → Keys |
-| `NVIDIA_API_KEYS` | build.nvidia.com → Get API Key |
-
-- Several keys per provider, comma-separated, rotate; a key that failed sits out for a
-  cooldown (60 s after a `429`) before being reused.
-- `<PROVIDER>_MODEL` overrides a default model when a provider retires it.
-- Logs are one JSON line per attempt (`ai.attempt`: provider, attempt, latency, reason),
-  never the prompt, the answer or a key.
-- `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
-  full-chain failure.
-
 ## Accessibility assistant (web)
 
 The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
@@ -210,6 +188,56 @@ await ai.generate({ messages: context.messages, tools: context.tools, maxTokens:
 - **Update the event FAQ on the day.** Edit `EVENT_FAQ` in `event-faq.ts`: short English
   facts, no personal data. Then run `pnpm --filter @inclusion-kit/ai exec vitest run -u` to refresh
   the prompt snapshot, review the diff, and bump `PROMPT_VERSION`.
+
+## Deployment (Vercel), offline mode and Android download
+
+### Vercel project
+
+1. Import the repository in Vercel and set **Root Directory** to `apps/web`. Vercel detects
+   Next.js and the pnpm workspace, installs from the repository root and runs `pnpm build`
+   (`next build && serwist build`). Keep "Include files outside the root directory" on:
+   the app imports `packages/*`.
+2. Production deploys come from `main`; every pull request gets a preview deploy.
+3. Set the environment variables in Settings → Environment Variables. Never commit them and
+   never paste them in issues or chats.
+
+| Variable | Scope | Notes |
+| --- | --- | --- |
+| `GROQ_API_KEYS`, `GEMINI_API_KEYS`, `OPENROUTER_API_KEYS`, `NVIDIA_API_KEYS` | Production, Preview | Server-only. At least one. Preview can use separate, low-quota keys. |
+| `ELEVENLABS_API_KEYS`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` | Production, Preview | Optional welcome voice. |
+| `NEXT_PUBLIC_WEBAPP_URL` | Production | The production URL, e.g. `https://olympe.vercel.app`. Inlined at build time: redeploy after changing it. The QR code on `/download` uses it, so a code printed from a preview still opens production. |
+| `APK_URL` | Production, Preview | Current APK file, https. See below. |
+
+The web app sends security headers (HSTS, a base CSP, no framing, microphone for this
+origin only) from `apps/web/next.config.ts`.
+
+### Offline mode (PWA)
+
+Serwist builds `public/sw.js` after `next build` (`apps/web/serwist.config.mjs`,
+`apps/web/app/sw.ts`). It precaches the app shell, `/`, `/download` and an offline page,
+with the deploy's commit as revision, so a new deploy replaces only what changed and
+old caches are deleted. Pages load network-first with the last visited copy as backup;
+images, audio and video are cached the first time they are used; an unvisited page opens
+the translated `/~offline` page. The worker is off in `next dev`: test it with
+`pnpm --filter web build && pnpm --filter web start`, then DevTools → Application.
+
+### Android download and APK releases
+
+`/download` shows a QR code and a button. Both point to `/apk` on this site, which
+redirects (302, not cached) to `APK_URL`. **A printed QR code never changes**: to ship a
+new APK, replace the file or change `APK_URL`, not the code.
+
+Release steps:
+
+1. Build the APK: `cd apps/mobile && npx eas-cli@latest build --platform android --profile preview`
+   (the `preview` profile produces an installable `.apk`). Download it from the build page.
+2. Upload it to storage that serves a fixed https URL, always under the same name
+   `olympe.apk`. The repository is private, so its GitHub releases are not public. Use, for
+   example, a Vercel Blob store (upload with "overwrite" and no random suffix), or a
+   release of a public repository (`https://github.com/<owner>/<repo>/releases/latest/download/olympe.apk`).
+3. First release only: set `APK_URL` to that URL in Vercel and redeploy. Later releases
+   just replace the file.
+4. Check from a phone: scan the QR code on `/download`; the download must start.
 
 ## CI/CD Pipeline
 
