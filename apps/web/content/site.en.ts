@@ -368,6 +368,7 @@ const site: SiteMessages = {
         items: [
           "Text sent to the assistant goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
           "A dictation recording goes to Groq to be transcribed, then Olympe forgets it.",
+          "Live captions in the mobile app send the audio the same way, in slices of a few seconds. Once offline transcription is downloaded, nothing leaves the phone. Tell the people around you before transcribing them.",
           "The welcome voice is produced by ElevenLabs from a fixed text.",
           "These services apply their own rules. Do not send them sensitive personal information.",
         ],

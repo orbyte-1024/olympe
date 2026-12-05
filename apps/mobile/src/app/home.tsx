@@ -141,6 +141,17 @@ export default function HomeScreen() {
 
         <Pressable
           accessibilityRole="button"
+          onPress={() => router.push('/captions')}
+          style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Text style={[styles.atlasEntryTitle, { color: theme.text }]}>Sous-titres en direct</Text>
+          <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
+            Lisez ce que disent les personnes autour de vous, et faites dire vos phrases au téléphone.
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={atlasText('path.title')}
           onPress={() => router.push('/atlas')}
           style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}

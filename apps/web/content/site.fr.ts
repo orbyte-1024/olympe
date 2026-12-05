@@ -367,6 +367,7 @@ const site = {
         items: [
           "Le texte envoyé à l’assistant est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
           "L’enregistrement d’une dictée est transmis à Groq pour être transcrit, puis oublié par Olympe.",
+          "Les sous-titres en direct de l’application mobile envoient l’audio par extraits de quelques secondes, de la même façon. Une fois la transcription hors ligne téléchargée, rien ne quitte le téléphone. Prévenez les personnes présentes avant de les transcrire.",
           "La voix d’accueil est produite par ElevenLabs à partir d’un texte fixe.",
           "Ces services appliquent leurs propres règles. N’y envoyez pas d’informations personnelles sensibles.",
         ],
