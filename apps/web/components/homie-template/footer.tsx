@@ -1,46 +1,46 @@
 import Link from "next/link"
 import { AtSign, Globe, Link2, Share2 } from "lucide-react"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
+import type { SiteMessages } from "@/content/site.fr"
 import { LINKS } from "@/lib/links"
 
-type FooterLink = { label: string; href?: string }
+type LinkKey = keyof SiteMessages["footer"]["links"]
+type FooterLink = { key: LinkKey; href?: string }
+type ColumnKey = "discover" | "app" | "event" | "help"
 
-// Entries without href are plain facts, not dead links.
-const footerLinks: Record<"discover" | "app" | "event" | "help", FooterLink[]> = {
-  discover: [
-    { label: "Comment ça marche", href: "#how-it-works" },
-    { label: "Fonctionnalités", href: "#features" },
-    { label: "Accessibilité", href: "#inclusion" },
-    { label: "Pour qui", href: "#testimonials" },
-  ],
-  app: [
-    { label: "Ouvrir la web app", href: LINKS.webapp },
-    { label: "Installer sur Android", href: "/install" },
-    { label: "Confort de lecture", href: "#features" },
-    { label: "Accéder à Olympe", href: "/login" },
-  ],
-  event: [
-    { label: "Red Shalk Inclusion" },
-    { label: "JCI Antananarivo" },
-    { label: "In Charge Madagascar" },
-    { label: "Antananarivo, Madagascar" },
-  ],
-  help: [
-    { label: "Questions fréquentes", href: "#faq" },
-    { label: "Français, malgache, anglais" },
-    { label: "Réglages gardés sur l’appareil" },
-    { label: "Aucun compte obligatoire" },
-  ],
-}
-
-const columns = [
-  { title: "Découvrir", links: footerLinks.discover },
-  { title: "Application", links: footerLinks.app },
-  { title: "Hackathon", links: footerLinks.event },
-  { title: "Aide", links: footerLinks.help },
+// Entries without href are plain facts, not dead links. Organisers are proper names.
+const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = [
+  {
+    key: "discover",
+    links: [
+      { key: "howItWorks", href: "#how-it-works" },
+      { key: "features", href: "#features" },
+      { key: "accessibility", href: "#inclusion" },
+      { key: "audience", href: "#testimonials" },
+    ],
+  },
+  {
+    key: "app",
+    links: [
+      { key: "webapp", href: LINKS.webapp },
+      { key: "install", href: "/install" },
+      { key: "comfort", href: "#features" },
+      { key: "login", href: "/login" },
+    ],
+  },
+  {
+    key: "event",
+    links: [{ name: "Red Shalk Inclusion" }, { name: "JCI Antananarivo" }, { name: "In Charge Madagascar" }, { key: "city" }],
+  },
+  {
+    key: "help",
+    links: [{ key: "faq", href: "#faq" }, { key: "languages" }, { key: "localSettings" }, { key: "noAccount" }],
+  },
 ]
 
 export function Footer() {
+  const t = useTranslations("footer")
   return (
     <div className="relative">
       <div className="absolute -top-[20vw] left-0 right-0 w-full h-[50vw] z-0 overflow-hidden">
@@ -70,32 +70,32 @@ export function Footer() {
                 </svg>
                 <span className="text-base font-medium text-foreground">Olympe</span>
               </Link>
-              <p className="text-sm text-muted-foreground mb-6">Le numérique, lisible par chacun.</p>
+              <p className="text-sm text-muted-foreground mb-6">{t("tagline")}</p>
               <div className="flex gap-4">
                 <Link
                   href="#how-it-works"
-                  aria-label="Découvrir l’application"
+                  aria-label={t("icons.discover")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
                   <Share2 className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/install"
-                  aria-label="Lien d’installation Android"
+                  aria-label={t("icons.install")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
                   <Link2 className="w-4 h-4" />
                 </Link>
                 <Link
                   href="#faq"
-                  aria-label="Questions fréquentes"
+                  aria-label={t("icons.faq")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
                   <AtSign className="w-4 h-4" />
                 </Link>
                 <Link
                   href={LINKS.webapp}
-                  aria-label="Ouvrir la web app"
+                  aria-label={t("icons.webapp")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
                 >
                   <Globe className="w-4 h-4" />
@@ -104,31 +104,34 @@ export function Footer() {
             </div>
 
             {columns.map((column) => (
-              <div key={column.title}>
-                <h4 className="text-sm font-medium text-foreground mb-4 uppercase tracking-wider">{column.title}</h4>
+              <div key={column.key}>
+                <h4 className="text-sm font-medium text-foreground mb-4 uppercase tracking-wider">{t(`columns.${column.key}`)}</h4>
                 <ul className="space-y-3">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      {link.href ? (
-                        <Link
-                          href={link.href}
-                          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">{link.label}</span>
-                      )}
-                    </li>
-                  ))}
+                  {column.links.map((link) => {
+                    const label = "name" in link ? link.name : t(`links.${link.key}`)
+                    return (
+                      <li key={label}>
+                        {"href" in link && link.href ? (
+                          <Link
+                            href={link.href}
+                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            {label}
+                          </Link>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">{label}</span>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}
           </div>
 
           <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-muted-foreground">© 2026 Olympe</p>
-            <p className="text-xs text-muted-foreground">Conçu au hackathon « Inclusion à travers le digital »</p>
+            <p className="text-xs text-muted-foreground">{t("copyright")}</p>
+            <p className="text-xs text-muted-foreground">{t("madeAt")}</p>
           </div>
         </div>
       </footer>
