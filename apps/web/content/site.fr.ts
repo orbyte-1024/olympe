@@ -278,6 +278,12 @@ const site = {
     unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
     fallbackDone: "C’est fait. L’assistant complet n’est pas disponible pour le moment, mais cette commande marche toujours.",
   },
+  offlinePage: {
+    metaTitle: "Hors ligne — Olympe",
+    title: "Vous êtes hors ligne",
+    body: "Cette page n’a pas encore été ouverte sur cet appareil. Les pages déjà visitées et l’accueil restent disponibles sans réseau ; le reste revient dès que la connexion revient.",
+    home: "Retour à l’accueil",
+  },
 };
 
 export type SiteMessages = typeof site;

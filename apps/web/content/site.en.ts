@@ -279,6 +279,12 @@ const site: SiteMessages = {
     unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
     fallbackDone: "Done. The full assistant isn’t available right now, but this command always works.",
   },
+  offlinePage: {
+    metaTitle: "Offline — Olympe",
+    title: "You’re offline",
+    body: "This page hasn’t been opened on this device yet. Pages you already visited and the home page still work without network; the rest comes back with the connection.",
+    home: "Back to home",
+  },
 };
 
 export default site;

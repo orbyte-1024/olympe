@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && serwist build serwist.config.mjs",
     "start": "next start",
     "lint": "eslint",
     "measure:sky": "node scripts/measure-sky.mjs",
@@ -19,9 +19,9 @@
     "@gsap/react": "2.1.2",
     "@inclusion-kit/ai": "workspace:*",
     "@neondatabase/serverless": "^1.2.1",
-    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@olympe/atlas": "workspace:*",
     "@olympe/contracts": "workspace:*",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@radix-ui/react-accordion": "1.2.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
@@ -48,6 +48,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@serwist/cli": "9.6.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
@@ -55,6 +56,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "playwright": "^1.65.2",

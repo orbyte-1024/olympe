@@ -280,6 +280,12 @@ const site: SiteMessages = {
     unavailable: "Tsy misy ny mpanampy amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
     fallbackDone: "Vita. Tsy misy ny mpanampy feno amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
   },
+  offlinePage: {
+    metaTitle: "Tsy misy tambajotra — Olympe",
+    title: "Tsy misy tambajotra ianao",
+    body: "Mbola tsy nosokafana tamin’ity fitaovana ity ity pejy ity. Mbola azo ampiasaina tsy misy tambajotra ny pejy efa notsidihina sy ny fandraisana; miverina ny ambiny rehefa tafaverina ny fifandraisana.",
+    home: "Hiverina any amin’ny fandraisana",
+  },
 };
 
 export default site;
