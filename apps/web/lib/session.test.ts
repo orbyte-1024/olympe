@@ -3,15 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => new Headers({ "x-test": "request" })),
 }));
+const getSessionMock = vi.hoisted(() => vi.fn());
 vi.mock("./auth", () => ({
-  auth: { api: { getSession: vi.fn() } },
+  getAuth: () => ({ api: { getSession: getSessionMock } }),
 }));
 
 import { headers } from "next/headers";
-import { auth } from "./auth";
 import { getSession, requireSession, UnauthorizedError } from "./session";
-
-const getSessionMock = vi.mocked(auth.api.getSession);
 
 afterEach(() => {
   vi.resetAllMocks();

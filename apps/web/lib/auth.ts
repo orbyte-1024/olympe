@@ -59,38 +59,50 @@ async function transferLearnerData(anonymousId: string, userId: string) {
   });
 }
 
-export const auth = betterAuth({
-  baseURL: webUrl,
-  database: drizzleAdapter(db(), { provider: "pg", usePlural: true }),
-  emailAndPassword: { enabled: true },
-  socialProviders:
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-      ? {
-          google: {
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          },
-        }
-      : {},
-  // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
-  trustedOrigins: [...new Set([webOrigin, "http://localhost:3000", "mobile://"])],
-  plugins: [
-    emailOTP({
-      expiresIn: 300,
-      otpLength: 6,
-      storeOTP: "hashed",
-      async sendVerificationOTP({ email, otp, type }) {
-        await sendOtpEmail({ email, otp, type });
-      },
-    }),
-    passkey({ rpID: webRpId, origin: webOrigin }),
-    anonymous({
-      async onLinkAccount({ anonymousUser, newUser }) {
-        await transferLearnerData(anonymousUser.user.id, newUser.user.id);
-      },
-    }),
-    nextCookies(),
-  ],
-});
+function createAuth() {
+  return betterAuth({
+    baseURL: webUrl,
+    database: drizzleAdapter(db(), { provider: "pg", usePlural: true }),
+    emailAndPassword: { enabled: true },
+    socialProviders:
+      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: process.env.GOOGLE_CLIENT_ID,
+              clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            },
+          }
+        : {},
+    // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
+    trustedOrigins: [...new Set([webOrigin, "http://localhost:3000", "mobile://"])],
+    plugins: [
+      emailOTP({
+        expiresIn: 300,
+        otpLength: 6,
+        storeOTP: "hashed",
+        async sendVerificationOTP({ email, otp, type }) {
+          await sendOtpEmail({ email, otp, type });
+        },
+      }),
+      passkey({ rpID: webRpId, origin: webOrigin }),
+      anonymous({
+        async onLinkAccount({ anonymousUser, newUser }) {
+          await transferLearnerData(anonymousUser.user.id, newUser.user.id);
+        },
+      }),
+      nextCookies(),
+    ],
+  });
+}
 
-export type AuthSession = Awaited<ReturnType<typeof auth.api.getSession>>;
+type AuthInstance = ReturnType<typeof createAuth>;
+
+let authInstance: AuthInstance | undefined;
+
+/** Initialize Better Auth only when a request needs it, not while Next.js builds routes. */
+export function getAuth(): AuthInstance {
+  authInstance ??= createAuth();
+  return authInstance;
+}
+
+export type AuthSession = Awaited<ReturnType<AuthInstance["api"]["getSession"]>>;

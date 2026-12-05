@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { auth, type AuthSession } from "./auth";
+import { getAuth, type AuthSession } from "./auth";
 
 /** Typed failure for server code that must reject anonymous or expired sessions. */
 export class UnauthorizedError extends Error {
@@ -12,7 +12,7 @@ export class UnauthorizedError extends Error {
 }
 
 export async function getSession(): Promise<AuthSession> {
-  return auth.api.getSession({ headers: await headers() });
+  return getAuth().api.getSession({ headers: await headers() });
 }
 
 /** Returns the session or throws `UnauthorizedError`, never redirects. */
