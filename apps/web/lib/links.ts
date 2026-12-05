@@ -2,5 +2,6 @@
 // Le dièse de repli garde le lien focusable au clavier tant que la valeur manque.
 export const LINKS = {
   webapp: process.env.NEXT_PUBLIC_WEBAPP_URL ?? "#",
-  apk: process.env.NEXT_PUBLIC_APK_URL ?? "#",
+  // The download page holds the QR code and the stable /apk link.
+  apk: "/download",
 } as const;

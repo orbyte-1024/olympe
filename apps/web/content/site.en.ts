@@ -238,6 +238,14 @@ const site: SiteMessages = {
     registerMetaDescription: "Create your Olympe account.",
   },
   installPage: {
+    title: "Install Olympe on Android",
+    intro: "Scan this code with the phone’s camera, or tap the button if you’re already on the phone.",
+    qrLabel: "QR code that opens the Android app download",
+    button: "Download the app (APK)",
+    stepsTitle: "After the download",
+    steps: ["Open the downloaded file.", "If Android asks, allow installs from this source.", "Open Olympe: the essentials work without network too."],
+    unavailable: "The Android app isn’t published yet. Meanwhile, the web version does the same in the browser.",
+    back: "Back to home",
     metaTitle: "Android install — Olympe",
   },
   profileNotes: {
@@ -278,6 +286,12 @@ const site: SiteMessages = {
     notUnderstood: "I didn’t understand. Try “make the text bigger”, “switch to Malagasy” or “read this page”.",
     unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
     fallbackDone: "Done. The full assistant isn’t available right now, but this command always works.",
+  },
+  offlinePage: {
+    metaTitle: "Offline — Olympe",
+    title: "You’re offline",
+    body: "This page hasn’t been opened on this device yet. Pages you already visited and the home page still work without network; the rest comes back with the connection.",
+    home: "Back to home",
   },
 };
 

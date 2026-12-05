@@ -97,28 +97,6 @@ and in the Vercel project settings in production:
 - `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
   full-chain failure.
 
-## AI providers (server-only)
-
-`packages/ai` exposes one `generate()` used by the web server (`apps/web/lib/ai.ts`).
-It tries Groq, then Gemini, then OpenRouter, then NVIDIA, and moves to the next one on
-`429`, `5xx`, timeouts and network errors. Set the keys in `apps/web/.env.local` locally
-and in the Vercel project settings in production:
-
-| Variable | Where to get it |
-| --- | --- |
-| `GROQ_API_KEYS` | console.groq.com → API Keys |
-| `GEMINI_API_KEYS` | aistudio.google.com → Get API key |
-| `OPENROUTER_API_KEYS` | openrouter.ai → Settings → Keys |
-| `NVIDIA_API_KEYS` | build.nvidia.com → Get API Key |
-
-- Several keys per provider, comma-separated, rotate; a key that failed sits out for a
-  cooldown (60 s after a `429`) before being reused.
-- `<PROVIDER>_MODEL` overrides a default model when a provider retires it.
-- Logs are one JSON line per attempt (`ai.attempt`: provider, attempt, latency, reason),
-  never the prompt, the answer or a key.
-- `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
-  full-chain failure.
-
 ## Accessibility assistant (web)
 
 The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
@@ -212,6 +190,52 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 
 `pnpm --filter mobile test` covers the telemetry queue and the dictation lifecycle; `typecheck` and `lint` run in CI.
 
+## Browser extension
+
+`apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
+any website: text size (normal, large, extra large), contrast (standard, high contrast,
+soft sepia), a readable font, reduced motion, read-aloud and "Simplify selection". The
+popup is available in French, Malagasy and English and works fully from the keyboard.
+
+### Build and load it
+
+1. `pnpm install`, then `pnpm --filter extension build`. To make simplification call a
+   deployed app by default, set `WXT_WEBAPP_URL` (e.g. the Vercel URL) before building.
+   Without it, the default is `http://localhost:3000`, and users can change it under
+   **Settings** in the popup.
+2. In Chrome, Edge or Brave, open `chrome://extensions` (`edge://extensions`,
+   `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose
+   `apps/extension/.output/chrome-mv3`.
+3. Open any website, click the Olympe icon and pick your settings. For simplification, run
+   the web app (`pnpm --filter web dev`), select a passage and click **Simplify
+   selection**.
+
+For live reload while developing, run `pnpm --filter extension dev`. For the stores,
+`pnpm --filter extension zip` (or `zip:firefox`) writes the archive to
+`apps/extension/.output/`.
+
+### Permissions and privacy
+
+| Permission | Why |
+| --- | --- |
+| `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
+| `storage` | Keep your settings, language and app address on this device (`storage.local`). |
+| Optional: the Olympe app origin | Asked the first time you click **Simplify selection**, so the popup can call `/api/assistant`. |
+| Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
+
+- The extension holds no API key: simplification goes through the Olympe web API, which
+  keeps the AI keys on the server.
+- Page content never leaves the browser on its own. Only the passage you select (up to 900
+  characters) is sent, and only when you click **Simplify selection**. The result shows in
+  the popup and the page is not changed.
+- If the app cannot be reached, the popup shows a shorter excerpt made on the device.
+- Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
+- Browser pages such as `chrome://` pages and the web store do not accept extensions. The
+  popup says so and keeps the settings for other sites.
+
+`pnpm --filter extension test` covers the style engine, the read-aloud queue and the
+simplification client with its offline fallback.
+
 ## Accessible prompts (`@inclusion-kit/ai`)
 
 Every model call is assembled by `buildAccessiblePromptContext` (`packages/ai/src/prompts`),
@@ -243,6 +267,56 @@ await ai.generate({ messages: context.messages, tools: context.tools, maxTokens:
 - **Update the event FAQ on the day.** Edit `EVENT_FAQ` in `event-faq.ts`: short English
   facts, no personal data. Then run `pnpm --filter @inclusion-kit/ai exec vitest run -u` to refresh
   the prompt snapshot, review the diff, and bump `PROMPT_VERSION`.
+
+## Deployment (Vercel), offline mode and Android download
+
+### Vercel project
+
+1. Import the repository in Vercel and set **Root Directory** to `apps/web`. Vercel detects
+   Next.js and the pnpm workspace, installs from the repository root and runs `pnpm build`
+   (`next build && serwist build`). Keep "Include files outside the root directory" on:
+   the app imports `packages/*`.
+2. Production deploys come from `main`; every pull request gets a preview deploy.
+3. Set the environment variables in Settings → Environment Variables. Never commit them and
+   never paste them in issues or chats.
+
+| Variable | Scope | Notes |
+| --- | --- | --- |
+| `GROQ_API_KEYS`, `GEMINI_API_KEYS`, `OPENROUTER_API_KEYS`, `NVIDIA_API_KEYS` | Production, Preview | Server-only. At least one. Preview can use separate, low-quota keys. |
+| `ELEVENLABS_API_KEYS`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` | Production, Preview | Optional welcome voice. |
+| `NEXT_PUBLIC_WEBAPP_URL` | Production | The production URL, e.g. `https://olympe.vercel.app`. Inlined at build time: redeploy after changing it. The QR code on `/download` uses it, so a code printed from a preview still opens production. |
+| `APK_URL` | Production, Preview | Current APK file, https. See below. |
+
+The web app sends security headers (HSTS, a base CSP, no framing, microphone for this
+origin only) from `apps/web/next.config.ts`.
+
+### Offline mode (PWA)
+
+Serwist builds `public/sw.js` after `next build` (`apps/web/serwist.config.mjs`,
+`apps/web/app/sw.ts`). It precaches the app shell, `/`, `/download` and an offline page,
+with the deploy's commit as revision, so a new deploy replaces only what changed and
+old caches are deleted. Pages load network-first with the last visited copy as backup;
+images, audio and video are cached the first time they are used; an unvisited page opens
+the translated `/~offline` page. The worker is off in `next dev`: test it with
+`pnpm --filter web build && pnpm --filter web start`, then DevTools → Application.
+
+### Android download and APK releases
+
+`/download` shows a QR code and a button. Both point to `/apk` on this site, which
+redirects (302, not cached) to `APK_URL`. **A printed QR code never changes**: to ship a
+new APK, replace the file or change `APK_URL`, not the code.
+
+Release steps:
+
+1. Build the APK: `cd apps/mobile && npx eas-cli@latest build --platform android --profile preview`
+   (the `preview` profile produces an installable `.apk`). Download it from the build page.
+2. Upload it to storage that serves a fixed https URL, always under the same name
+   `olympe.apk`. The repository is private, so its GitHub releases are not public. Use, for
+   example, a Vercel Blob store (upload with "overwrite" and no random suffix), or a
+   release of a public repository (`https://github.com/<owner>/<repo>/releases/latest/download/olympe.apk`).
+3. First release only: set `APK_URL` to that URL in Vercel and redeploy. Later releases
+   just replace the file.
+4. Check from a phone: scan the QR code on `/download`; the download must start.
 
 ## CI/CD Pipeline
 
