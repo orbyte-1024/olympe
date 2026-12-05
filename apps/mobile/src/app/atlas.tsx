@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AccessibilityInfo,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,6 +28,7 @@ import type {
 } from '@olympe/contracts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
+import { getAtlasStepAnnouncement } from '@/lib/atlas-announcements';
 import {
   downloadAtlasLesson,
   getAtlasLessonCacheState,
@@ -81,6 +83,16 @@ export default function AtlasScreen() {
   const lesson = session
     ? atlasCurriculum.lessons.find((item) => item.id === session.lessonId)
     : undefined;
+  const stepAnnouncement =
+    session !== null && lesson !== undefined
+      ? getAtlasStepAnnouncement(
+          session,
+          lesson,
+          settings.locale,
+          retryAttempt,
+          matchFeedback,
+        )
+      : null;
   const lessonExercises = useMemo(
     () =>
       lesson?.exerciseIds
@@ -112,6 +124,12 @@ export default function AtlasScreen() {
             isLessonUnlocked(atlasCurriculum, progress.progress, item),
         )?.id
       : undefined;
+
+  useEffect(() => {
+    if (progress.ready && stepAnnouncement !== null) {
+      AccessibilityInfo.announceForAccessibility(stepAnnouncement);
+    }
+  }, [progress.ready, stepAnnouncement]);
 
   useEffect(() => {
     void refreshAtlasCache().catch((error: unknown) => {
@@ -489,7 +507,13 @@ export default function AtlasScreen() {
                 total: activeLesson.signIds.length,
               })}
             </Text>
-            <Text style={textStyle(19)}>{sign.translations[settings.locale]}</Text>
+            <Text
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              style={textStyle(19)}
+            >
+              {sign.translations[settings.locale]}
+            </Text>
             {!revealed ? (
               button(t('lesson.study'), () => atlasProgressActions.revealSign(sign.id))
             ) : (
@@ -557,7 +581,11 @@ export default function AtlasScreen() {
 
     return (
       <>
-        <Text style={textStyle(14, theme.textSecondary)}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={textStyle(14, theme.textSecondary)}
+        >
           {exercise.prompt[settings.locale]}
         </Text>
         {isWordToSign ? (
@@ -683,7 +711,11 @@ export default function AtlasScreen() {
       (storedAnswer !== undefined && !retrying) || matchRetryCorrect === true;
     return (
       <>
-        <Text style={textStyle(14, theme.textSecondary)}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={textStyle(14, theme.textSecondary)}
+        >
           {exercise.prompt[settings.locale]}
         </Text>
         <Text style={textStyle(13, theme.textSecondary)}>
@@ -846,7 +878,11 @@ export default function AtlasScreen() {
     const completion = progress.lastCompletion;
     return card(
       <>
-        <Text accessibilityRole="header" style={[textStyle(25), styles.cardTitle]}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={[textStyle(25), styles.cardTitle]}
+        >
           {t('summary.title')}
         </Text>
         {completion && (
