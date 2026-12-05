@@ -5,10 +5,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import styles from "@/app/landing-sections.module.css";
-import { assistantResponseSchema, type AssistantAction } from "@olympe/contracts";
+import { ApiError, createApiClient, type AssistantAction } from "@olympe/contracts";
 import type { Locale } from "@/lib/locale";
 import { getPreferences, setPreferences, TEXT_SIZES } from "@/lib/preferences";
 import { setLocaleCookie } from "./LanguageSwitcher";
+
+// Same origin, one attempt: the user is waiting and can resend.
+const api = createApiClient({ baseUrl: "", retries: 0, timeoutMs: 20_000 });
 
 const SPEECH_LANG: Record<Locale, string> = { fr: "fr-FR", en: "en-US", mg: "mg-MG" };
 
@@ -92,24 +95,15 @@ export function AssistantForm() {
     setBusy(true);
     setReply("");
     try {
-      const response = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text.slice(0, 1000), locale }),
-      });
-      if (response.status === 429) {
-        setReply(t("rateLimited"));
-        return;
-      }
-      const parsed = assistantResponseSchema.safeParse(await response.json().catch(() => null));
-      if (!response.ok || !parsed.success) {
-        setReply(t("error"));
-        return;
-      }
-      const note = dispatch(parsed.data.actions);
-      setReply([parsed.data.reply, note].filter(Boolean).join(" "));
+      const response = await api.assistant({ message: text.slice(0, 1000), locale });
+      const note = dispatch(response.actions);
+      setReply([response.reply, note].filter(Boolean).join(" "));
       setMessage("");
-    } catch {
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.kind !== "offline") {
+        setReply(error instanceof ApiError && error.kind === "rate_limited" ? t("rateLimited") : t("error"));
+        return;
+      }
       // Offline: the same deterministic commands as the server fallback, run here.
       const actions = parseCommands(text);
       const note = dispatch(actions);
