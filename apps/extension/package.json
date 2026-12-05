@@ -1,5 +1,5 @@
 {
-  "name": "wxt-react-starter",
+  "name": "extension",
   "version": "0.0.0",
   "private": true,
   "description": "manifest.json description",
@@ -12,7 +12,10 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests configured for extension\""
   },
   "dependencies": {
     "react": "^19.2.4",
