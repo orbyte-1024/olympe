@@ -1,3 +1,5 @@
+![Olympe — le numérique, lisible par chacun](brand/banner.png)
+
 # Inclusion Kit
 
 [![CI](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml/badge.svg)](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml)
