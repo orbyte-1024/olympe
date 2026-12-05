@@ -6,12 +6,12 @@ import { useState } from "react"
 import { FlowerAccent } from "@/components/ui/flower-accent"
 
 const features = [
-  "Lorem ipsum",
-  "Dolor sit amet",
-  "Consectetur adipiscing",
-  "Sed do eiusmod",
-  "Tempor incididunt",
-  "Ut labore et dolore",
+  "Trois tailles de texte",
+  "Contraste élevé",
+  "Police adaptée à la dyslexie",
+  "Animations réduites",
+  "Lecture à voix haute",
+  "Français, malgache et anglais",
 ]
 
 export function FeaturesSection() {
@@ -23,7 +23,7 @@ export function FeaturesSection() {
       <FlowerAccent className="hidden -left-8 bottom-4 h-56 w-56 opacity-90 lg:block" />
       <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-center pointer-events-none z-0">
         <span className="font-bold text-center text-[20vw] sm:text-[18vw] md:text-[16vw] lg:text-[14vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          LOREM
+          CONFORT
         </span>
       </div>
 
@@ -36,11 +36,11 @@ export function FeaturesSection() {
               }`}
             >
               <div className="mb-8 flex items-center justify-between border-b border-current/15 pb-5">
-                <span className="text-sm font-semibold">Lorem ipsum</span>
+                <span className="text-sm font-semibold">Aperçu du confort</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    aria-label="Toggle larger text"
+                    aria-label="Agrandir le texte"
                     aria-pressed={largerText}
                     onClick={() => setLargerText((current) => !current)}
                     className={`grid h-10 w-10 place-items-center rounded-full border border-current/20 transition-colors hover:bg-current/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -51,7 +51,7 @@ export function FeaturesSection() {
                   </button>
                   <button
                     type="button"
-                    aria-label="Toggle high contrast"
+                    aria-label="Contraste élevé"
                     aria-pressed={highContrast}
                     onClick={() => setHighContrast((current) => !current)}
                     className={`grid h-10 w-10 place-items-center rounded-full border border-current/20 transition-colors hover:bg-current/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -62,9 +62,9 @@ export function FeaturesSection() {
                   </button>
                 </div>
               </div>
-              <p className={`mb-4 font-medium ${largerText ? "text-2xl" : "text-lg"}`}>Lorem ipsum dolor sit amet</p>
+              <p className={`mb-4 font-medium ${largerText ? "text-2xl" : "text-lg"}`}>Votre page, à votre mesure</p>
               <p className={`leading-relaxed ${largerText ? "text-lg" : "text-sm"} opacity-75`}>
-                Consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                Essayez les deux boutons ci-dessus : le texte grandit, le contraste se renforce. Dans Olympe, ces choix restent sur votre appareil.
               </p>
               <div className="mt-8 h-2 overflow-hidden rounded-full bg-current/10">
                 <div className="h-full w-2/3 rounded-full bg-current/50" />
@@ -80,11 +80,11 @@ export function FeaturesSection() {
               viewport={{ once: true }}
             >
               <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">
-                Lorem ipsum dolor sit amet
+                Un confort de lecture qui se règle et se retient
               </h2>
               <p className="text-muted-foreground leading-relaxed text-lg">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-                dolore magna aliqua.
+                Chacun choisit ce qui l’aide à lire. Les préférences s’appliquent dès l’ouverture de la page, sans avoir à
+                recommencer à chaque visite.
               </p>
             </motion.div>
 

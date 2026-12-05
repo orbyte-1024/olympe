@@ -2,45 +2,47 @@
 
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
+import { useReducedMotionPreference } from "@/lib/preferences"
 
+// Usage scenarios, not quotes: no real person is attributed words they did not say.
 const testimonials = [
   {
-    name: "Lorem Ipsum",
-    role: "Dolor sit amet",
-    content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    name: "Vue qui baisse",
+    role: "Lecture à voix haute",
+    content: "Le texte s’agrandit, le contraste se renforce, et la page se lit à voix haute quand les yeux fatiguent.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
   {
-    name: "Consectetur Adipiscing",
-    role: "Sed do eiusmod",
-    content: "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    name: "Personne sourde",
+    role: "Sous-titres et langue des signes",
+    content: "Les vidéos sont sous-titrées, et Atlas aide l’entourage à apprendre les premiers signes.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
   {
-    name: "Tempor Incididunt",
-    role: "Ut labore",
-    content: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    name: "Mobilité réduite",
+    role: "Navigation sans souris",
+    content: "Chaque action se fait au clavier ou à la voix, sans geste précis ni bouton minuscule.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
 ]
 
 const testimonials2 = [
   {
-    name: "Dolore Magna",
-    role: "Aliqua",
-    content: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.",
+    name: "Peu à l’aise avec l’écrit",
+    role: "Langage simple",
+    content: "Une phrase, une idée : l’assistant reformule un texte compliqué et le lit à voix haute.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
   {
-    name: "Excepteur Sint",
-    role: "Occaecat",
-    content: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.",
+    name: "Réseau capricieux",
+    role: "Mode léger et hors ligne",
+    content: "Sur une connexion lente, les médias s’allègent et l’essentiel reste disponible sans réseau.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
   {
-    name: "Fugiat Nulla",
-    role: "Pariatur",
-    content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.",
+    name: "Malgachophone",
+    role: "Trois langues",
+    content: "L’interface passe du français au malgache ou à l’anglais, en un geste ou par une simple demande.",
     avatar: "/placeholder.svg?height=48&width=48",
   },
 ]
@@ -50,6 +52,7 @@ const duplicatedTestimonials2 = [...testimonials2, ...testimonials2, ...testimon
 
 export function TestimonialsSection() {
   const [isPaused, setIsPaused] = useState(false)
+  const reduceMotion = useReducedMotionPreference()
   const [isInitialized, setIsInitialized] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollRef2 = useRef<HTMLDivElement>(null)
@@ -65,7 +68,7 @@ export function TestimonialsSection() {
   }, [])
 
   useEffect(() => {
-    if (isPaused || !isInitialized || !scrollRef.current) return
+    if (reduceMotion || isPaused || !isInitialized || !scrollRef.current) return
 
     const scrollContainer = scrollRef.current
     let animationFrameId: number
@@ -90,10 +93,10 @@ export function TestimonialsSection() {
       isActive = false
       cancelAnimationFrame(animationFrameId)
     }
-  }, [isPaused, isInitialized])
+  }, [reduceMotion, isPaused, isInitialized])
 
   useEffect(() => {
-    if (isPaused || !isInitialized || !scrollRef2.current) return
+    if (reduceMotion || isPaused || !isInitialized || !scrollRef2.current) return
 
     const scrollContainer = scrollRef2.current
     let animationFrameId: number
@@ -117,13 +120,13 @@ export function TestimonialsSection() {
       isActive = false
       cancelAnimationFrame(animationFrameId)
     }
-  }, [isPaused, isInitialized])
+  }, [reduceMotion, isPaused, isInitialized])
 
   return (
     <section id="testimonials" className="py-32 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-normal leading-tight font-serif">Lorem ipsum dolor sit amet</h2>
+          <h2 className="text-4xl md:text-5xl font-normal leading-tight font-serif">Pensé pour des situations bien réelles</h2>
         </div>
 
         <div className="space-y-6">
@@ -149,13 +152,13 @@ export function TestimonialsSection() {
                   <div className="flex items-start gap-4 mb-6">
                     <Image
                       src={testimonial.avatar || "/placeholder.svg"}
-                      alt={testimonial.name}
+                      alt=""
                       width={48}
                       height={48}
                       className="w-12 h-12 rounded-full object-cover"
                     />
                     <p className="text-foreground leading-relaxed flex-1 text-lg">
-                      &ldquo;{testimonial.content}&rdquo;
+                      {testimonial.content}
                     </p>
                   </div>
                   <div className="mt-auto">
@@ -189,13 +192,13 @@ export function TestimonialsSection() {
                   <div className="flex items-start gap-4 mb-6">
                     <Image
                       src={testimonial.avatar || "/placeholder.svg"}
-                      alt={testimonial.name}
+                      alt=""
                       width={48}
                       height={48}
                       className="w-12 h-12 rounded-full object-cover"
                     />
                     <p className="text-lg text-foreground leading-relaxed flex-1">
-                      &ldquo;{testimonial.content}&rdquo;
+                      {testimonial.content}
                     </p>
                   </div>
                   <div className="mt-auto">

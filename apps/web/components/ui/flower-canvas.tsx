@@ -9,17 +9,23 @@ type FlowerCanvasProps = {
 }
 
 const flowers = [
-  { x: -0.65, y: 0.8, scale: 0.72, phase: 0, petals: 8, color: "#7158c8" },
-  { x: 0.1, y: -0.42, scale: 1.02, phase: 1.4, petals: 7, color: "#e84122" },
-  { x: 1.1, y: 0.38, scale: 0.62, phase: 2.5, petals: 9, color: "#f29b18" },
-  { x: -0.3, y: -1.05, scale: 0.54, phase: 3.1, petals: 6, color: "#f2ede4" },
+  { x: -0.65, y: 0.8, scale: 0.95, phase: 0, petals: 8, color: "#7158c8" },
+  { x: 0.1, y: -0.42, scale: 1.3, phase: 1.4, petals: 7, color: "#e84122" },
+  { x: 0.95, y: 0.38, scale: 0.82, phase: 2.5, petals: 9, color: "#f29b18" },
+  { x: -0.3, y: -1.05, scale: 0.7, phase: 3.1, petals: 6, color: "#f2ede4" },
+  { x: -1.2, y: 0.1, scale: 0.7, phase: 4.2, petals: 6, color: "#e84122" },
+  { x: 0.6, y: 1.55, scale: 0.65, phase: 0.75, petals: 8, color: "#7158c8" },
+  { x: 1, y: -1.25, scale: 0.72, phase: 2.9, petals: 7, color: "#f29b18" },
 ]
 
 const fallbackFlowers = [
-  { x: 65, y: 38, scale: 0.72, petals: 8, color: "#7158c8" },
-  { x: 112, y: 86, scale: 1.02, petals: 7, color: "#e84122" },
-  { x: 150, y: 45, scale: 0.62, petals: 9, color: "#f29b18" },
-  { x: 80, y: 133, scale: 0.54, petals: 6, color: "#f2ede4" },
+  { x: 65, y: 38, scale: 0.95, petals: 8, color: "#7158c8" },
+  { x: 112, y: 86, scale: 1.3, petals: 7, color: "#e84122" },
+  { x: 130, y: 45, scale: 0.82, petals: 9, color: "#f29b18" },
+  { x: 80, y: 133, scale: 0.7, petals: 6, color: "#f2ede4" },
+  { x: 48, y: 78, scale: 0.7, petals: 6, color: "#e84122" },
+  { x: 110, y: 24, scale: 0.65, petals: 8, color: "#7158c8" },
+  { x: 130, y: 135, scale: 0.72, petals: 7, color: "#f29b18" },
 ]
 
 function Bloom({
@@ -74,7 +80,7 @@ function FlowerGarden({ animate }: FlowerCanvasProps) {
       <directionalLight position={[2, 4, 5]} intensity={2.2} />
       {flowers.map((flower) => (
         <Bloom
-          key={flower.x}
+          key={`${flower.x}-${flower.y}`}
           {...flower}
           petalColor={flower.color}
           animate={animate}
@@ -97,7 +103,7 @@ export default function FlowerCanvas({ animate }: FlowerCanvasProps) {
         >
           {fallbackFlowers.map((flower) => (
             <g
-              key={flower.x}
+              key={`${flower.x}-${flower.y}`}
               transform={`translate(${flower.x} ${flower.y}) scale(${flower.scale})`}
               fill={flower.color}
             >

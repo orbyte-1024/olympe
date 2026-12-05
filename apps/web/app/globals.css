@@ -3,9 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Added smooth scroll behavior globally */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce="true"]) {
+    scroll-behavior: smooth;
+  }
 }
 
 :root {
@@ -137,4 +138,45 @@ html {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Reading comfort, set by lib/preferences.ts and the inline script in app/layout.tsx. */
+html[data-text="s"] {
+  font-size: 93.75%;
+}
+
+html[data-text="l"] {
+  font-size: 118.75%;
+}
+
+html[data-contrast="high"] {
+  --background: #ffffff;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #e6e6e6;
+  --muted: #e6e6e6;
+  --foreground: #000000;
+  --card-foreground: #000000;
+  --muted-foreground: #1f1f1f;
+  --border: #595959;
+  --input: #595959;
+}
+
+html[data-dyslexia="true"] body {
+  font-family: var(--font-legible), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  line-height: 1.7;
+}
+
+html[data-dyslexia="true"] .font-serif {
+  font-family: var(--font-legible), system-ui, sans-serif;
+}
+
+html[data-reduce="true"] *,
+html[data-reduce="true"] *::before,
+html[data-reduce="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }

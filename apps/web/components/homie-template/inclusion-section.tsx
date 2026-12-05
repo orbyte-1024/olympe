@@ -1,13 +1,13 @@
-import { AudioLines, Keyboard, SlidersHorizontal } from "lucide-react"
+import { Bot, Hand, WifiOff } from "lucide-react"
 import { FlowerAccent } from "@/components/ui/flower-accent"
 
 const supports = [
-  { icon: AudioLines, title: "Lorem ipsum", body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit." },
-  { icon: Keyboard, title: "Dolor sit amet", body: "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." },
+  { icon: Bot, title: "Un assistant qui agit", body: "Demandez « agrandis le texte » ou « parle en malgache » : l’assistant règle l’interface pour vous." },
+  { icon: Hand, title: "Apprendre la langue des signes", body: "Atlas propose des leçons courtes : alphabet, salutations, urgences et phrases du quotidien." },
   {
-    icon: SlidersHorizontal,
-    title: "Consectetur adipiscing",
-    body: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    icon: WifiOff,
+    title: "Utilisable hors ligne",
+    body: "Sur une connexion lente ou absente, l’application s’allège et garde l’essentiel à portée de main.",
   },
 ]
 
@@ -17,10 +17,10 @@ export function InclusionSection() {
       <FlowerAccent className="hidden -right-4 top-24 h-56 w-56 opacity-90 lg:block" />
       <div className="mx-auto mb-20 max-w-7xl px-6 text-center">
         <h2 className="mb-6 text-4xl font-normal text-balance md:text-5xl">
-          Lorem ipsum dolor sit amet
+          Plus qu’un lecteur d’écran
         </h2>
         <p className="mx-auto max-w-2xl leading-relaxed text-muted-foreground">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.
+          Olympe accompagne aussi ceux qui veulent communiquer autrement, ou qui n’ont pas toujours de réseau.
         </p>
       </div>
 
