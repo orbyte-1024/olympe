@@ -216,3 +216,26 @@
   font-size: 0.8125rem;
   line-height: 1.45;
 }
+
+.dictation {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dictationPreview {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dictation [data-recording] {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.dictationTimer {
+  align-self: center;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}

@@ -237,6 +237,27 @@ const site = {
   installPage: {
     metaTitle: "Installation Android — Olympe",
   },
+  dictation: {
+    record: "Dicter",
+    stop: "Arrêter la dictée",
+    recording: "Enregistrement en cours, {limit} maximum. Appuyez sur Arrêter la dictée pour terminer.",
+    transcribing: "Transcription en cours…",
+    previewReady: "Transcription prête : relisez-la et corrigez-la avant de l’insérer.",
+    preview: "Texte dicté (modifiable)",
+    insert: "Insérer",
+    discard: "Annuler",
+    undo: "Annuler l’insertion",
+    errors: {
+      denied: "Micro refusé. Autorisez le micro dans les réglages du site (icône à gauche de l’adresse), puis réessayez. Vous pouvez aussi taper au clavier.",
+      no_microphone: "Aucun micro disponible. Branchez-en un ou tapez au clavier.",
+      unsupported: "La dictée n’est pas disponible dans ce navigateur. Tapez au clavier.",
+      empty: "Aucune parole détectée. Parlez plus près du micro et réessayez.",
+      too_large: "Enregistrement trop long. Dictez une phrase plus courte.",
+      offline: "Pas de connexion : la dictée a besoin d’Internet. Tapez au clavier ou réessayez plus tard.",
+      rate_limited: "Trop de dictées à la fois. Réessayez dans une minute.",
+      failed: "La dictée n’a pas abouti. Réessayez ou tapez au clavier.",
+    },
+  },
   assistant: {
     label: "Demander à l’assistant",
     placeholder: "Ex. : agrandis le texte, lis la page",
