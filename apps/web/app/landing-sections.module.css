@@ -130,3 +130,24 @@
     overflow-y: auto;
   }
 }
+
+.languageField {
+  position: relative;
+  display: inline-flex;
+}
+
+.languageSelect {
+  min-height: 44px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.languageSelect:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}

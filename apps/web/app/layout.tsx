@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Atkinson_Hyperlegible, Geist_Mono, Inter, Playfair_Display } from "next/font/google";
 import { PreferencesRoot } from "@/components/preferences-root";
 import { PREFERENCES_SCRIPT } from "@/lib/preferences-script";
@@ -27,10 +29,12 @@ export const viewport: Viewport = {
   themeColor: "#fafafa",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="fr"
+      lang={locale}
       className={`${inter.variable} ${geistMono.variable} ${playfair.variable} ${legible.variable}`}
       suppressHydrationWarning
     >
@@ -38,7 +42,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
-        <PreferencesRoot>{children}</PreferencesRoot>
+        <NextIntlClientProvider>
+          <PreferencesRoot>{children}</PreferencesRoot>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

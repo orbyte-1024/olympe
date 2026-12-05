@@ -1,21 +1,21 @@
+import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 import en from "@/content/hero.en";
 import fr from "@/content/hero.fr";
 import mg from "@/content/hero.mg";
+import { LOCALE_COOKIE, isLocale, negotiateLocale } from "@/lib/locale";
 
 const translations = { fr, mg, en } as const;
-type Locale = keyof typeof translations;
 
-function isLocale(value: string | undefined): value is Locale {
-  return value !== undefined && Object.hasOwn(translations, value);
-}
-
+// Locale order: explicit route segment (sketch variant), saved choice, browser language, French.
 export default getRequestConfig(async ({ requestLocale }) => {
-  const requestedLocale = await requestLocale;
-  const locale = isLocale(requestedLocale) ? requestedLocale : "fr";
+  const requested = await requestLocale;
+  const saved = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(requested)
+    ? requested
+    : isLocale(saved)
+      ? saved
+      : negotiateLocale((await headers()).get("accept-language"));
 
-  return {
-    locale,
-    messages: translations[locale],
-  };
+  return { locale, messages: translations[locale] };
 });

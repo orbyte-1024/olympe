@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { Menu, X, ArrowUpRight, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher"
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -126,6 +127,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             <AccessibilitySettings />
           <div className="hidden md:flex items-center gap-1">
             <Link
