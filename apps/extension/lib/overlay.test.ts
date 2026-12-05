@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import { baseFontSize, createOverlay } from "./overlay";
+import { DEFAULT_SUBTITLE_PREFS } from "./subtitle-style";
 
 function videoAt(left: number, top: number, width: number, height: number) {
   const video = document.createElement("video");
@@ -15,7 +16,7 @@ describe("subtitle overlay", () => {
     const video = videoAt(20, 40, 640, 360);
     const overlay = createOverlay(document);
 
-    overlay.render(video, "Bonjour.");
+    overlay.render(video, "Bonjour.", DEFAULT_SUBTITLE_PREFS);
     const { style } = overlay.host;
     expect(overlay.host.parentNode).toBe(document.documentElement);
     expect([style.left, style.top, style.width, style.height]).toEqual(["20px", "40px", "640px", "360px"]);
@@ -23,7 +24,7 @@ describe("subtitle overlay", () => {
     expect(style.getPropertyPriority("background")).toBe("important");
     expect(style.display).toBe("block");
 
-    overlay.render(video, "");
+    overlay.render(video, "", DEFAULT_SUBTITLE_PREFS);
     expect(style.display).toBe("none");
     overlay.destroy();
     expect(overlay.host.isConnected).toBe(false);

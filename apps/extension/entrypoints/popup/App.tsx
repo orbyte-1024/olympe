@@ -5,7 +5,20 @@ import type { ContentMessage, SubtitleReport } from "../content";
 import { DEFAULT_COMFORT, parseComfort, STORAGE_KEY, type Comfort, type Contrast, type TextSize } from "../../lib/comfort";
 import { detectLocale, LOCALES, MESSAGES, type Locale } from "../../lib/i18n";
 import type { ReaderState } from "../../lib/reader";
+import { baseFontSize, OVERLAY_CSS } from "../../lib/overlay";
 import { simplifySelection, type Simplified } from "../../lib/simplify";
+import {
+  ALIGNS,
+  DEFAULT_SUBTITLE_PREFS,
+  FONT_SCALE,
+  frameStyle,
+  lineStyle,
+  parseSubtitlePrefs,
+  POSITIONS,
+  SUBTITLE_KEY,
+  worstContrast,
+  type SubtitlePrefs,
+} from "../../lib/subtitle-style";
 import { API_KEY, apiOrigin, DEFAULT_API } from "../../lib/transcribe";
 
 const LOCALE_KEY = "olympe:locale";
@@ -15,6 +28,9 @@ const EVERY_SITE = { origins: ["http://*/*", "https://*/*"] };
 
 const SIZES: TextSize[] = ["normal", "large", "extra-large"];
 const CONTRASTS: Contrast[] = ["standard", "high-contrast", "soft-sepia"];
+
+// The preview is 16:9 across the popup's content width.
+const PREVIEW_HEIGHT = 175;
 
 const unreachable: Pick<ApiClient, "assistant"> = { assistant: () => Promise.reject(new Error("permission_denied")) };
 
@@ -33,6 +49,7 @@ export default function App() {
   const [videoIndex, setVideoIndex] = useState(0);
   // Kept apart from the report: the next poll would otherwise erase it before it is read.
   const [denied, setDenied] = useState(false);
+  const [prefs, setPrefs] = useState<SubtitlePrefs>(DEFAULT_SUBTITLE_PREFS);
   const t = MESSAGES[locale];
   const live = subtitles.state.status === "loading" || subtitles.state.status === "active";
   const subtitleError = denied && !live ? "permission" : subtitles.state.error;
@@ -43,8 +60,9 @@ export default function App() {
 
   useEffect(() => {
     void (async () => {
-      const stored = await browser.storage.local.get([STORAGE_KEY, LOCALE_KEY, API_KEY]);
+      const stored = await browser.storage.local.get([STORAGE_KEY, LOCALE_KEY, API_KEY, SUBTITLE_KEY]);
       setComfort(parseComfort(stored[STORAGE_KEY]));
+      setPrefs(parseSubtitlePrefs(stored[SUBTITLE_KEY]));
       if (LOCALES.includes(stored[LOCALE_KEY] as Locale)) setLocale(stored[LOCALE_KEY] as Locale);
       if (typeof stored[API_KEY] === "string") setApiUrl(stored[API_KEY]);
       setEverySite(await browser.permissions.contains(EVERY_SITE));
@@ -79,6 +97,12 @@ export default function App() {
   function update(next: Comfort) {
     setComfort(next);
     void browser.storage.local.set({ [STORAGE_KEY]: next });
+  }
+
+  // Saved on every change: the video's overlay follows through storage, so it doubles as a live preview.
+  function updatePrefs(next: SubtitlePrefs) {
+    setPrefs(next);
+    void browser.storage.local.set({ [SUBTITLE_KEY]: next });
   }
 
   function changeLocale(next: Locale) {
@@ -245,6 +269,91 @@ export default function App() {
         <p className={subtitleError && !live ? "notice" : "hint"} aria-live="polite">
           {subtitleError ? t.subtitleErrors[subtitleError] : t.subtitleStatus[subtitles.state.status]}
         </p>
+
+        <details className="appearance">
+          <summary>{t.appearance}</summary>
+          <label className="field">
+            <span>
+              {/* The value is announced through aria-valuetext; an <output> here would steal the label from the slider. */}
+              {t.subtitleSize} <span className="value" aria-hidden="true">{prefs.fontScale} %</span>
+            </span>
+            <input
+              type="range"
+              min={FONT_SCALE.min}
+              max={FONT_SCALE.max}
+              step={FONT_SCALE.step}
+              value={prefs.fontScale}
+              aria-valuetext={`${prefs.fontScale} %`}
+              onChange={(event) => updatePrefs({ ...prefs, fontScale: Number(event.target.value) })}
+            />
+          </label>
+          <div className="row">
+            <label className="color">
+              <input type="color" value={prefs.textColor} onChange={(event) => updatePrefs({ ...prefs, textColor: event.target.value })} />
+              <span>{t.textColor}</span>
+            </label>
+            <label className="color">
+              <input type="color" value={prefs.backgroundColor} onChange={(event) => updatePrefs({ ...prefs, backgroundColor: event.target.value })} />
+              <span>{t.backgroundColor}</span>
+            </label>
+          </div>
+          <label className="field">
+            <span>
+              {t.backgroundOpacity} <span className="value" aria-hidden="true">{Math.round(prefs.backgroundOpacity * 100)} %</span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(prefs.backgroundOpacity * 100)}
+              aria-valuetext={`${Math.round(prefs.backgroundOpacity * 100)} %`}
+              onChange={(event) => updatePrefs({ ...prefs, backgroundOpacity: Number(event.target.value) / 100 })}
+            />
+          </label>
+          <fieldset>
+            <legend>{t.position}</legend>
+            <div className="segmented">
+              {POSITIONS.map((position) => (
+                <label key={position}>
+                  <input type="radio" name="subtitle-position" checked={prefs.position === position} onChange={() => updatePrefs({ ...prefs, position })} />
+                  <span>{t.positions[position]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{t.alignment}</legend>
+            <div className="segmented">
+              {ALIGNS.map((align) => (
+                <label key={align}>
+                  <input type="radio" name="subtitle-align" checked={prefs.align === align} onChange={() => updatePrefs({ ...prefs, align })} />
+                  <span>{t.aligns[align]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <figure className="preview">
+            <figcaption>{t.preview}</figcaption>
+            {/* A light and a dark half: the caption must stay readable over both kinds of scene. */}
+            <div className="preview-video" style={{ height: PREVIEW_HEIGHT }}>
+              <style>{OVERLAY_CSS}</style>
+              <div className="frame" style={frameStyle(prefs)}>
+                <div className="line" style={lineStyle(prefs, baseFontSize(PREVIEW_HEIGHT))}>
+                  {t.previewText}
+                </div>
+              </div>
+            </div>
+          </figure>
+          {worstContrast(prefs) < 4.5 && (
+            <p className="notice" role="status">
+              {t.lowContrast}
+            </p>
+          )}
+          <button type="button" className="secondary" onClick={() => updatePrefs(DEFAULT_SUBTITLE_PREFS)}>
+            {t.resetAppearance}
+          </button>
+        </details>
       </section>
 
       <section aria-labelledby="read-title">

@@ -4,6 +4,7 @@ import { applyComfort, parseComfort, STORAGE_KEY } from "../lib/comfort";
 import { MESSAGES, type Locale } from "../lib/i18n";
 import { createOverlay } from "../lib/overlay";
 import { createReader, readableBlocks, type ReaderLang } from "../lib/reader";
+import { parseSubtitlePrefs, SUBTITLE_KEY } from "../lib/subtitle-style";
 import { createSubtitleSession, toBase64, type SubtitleSession, type SubtitleState } from "../lib/subtitles";
 import type { TranscribeMessage, TranscribeResult } from "../lib/transcribe";
 import { describeVideos, findVideos, type VideoInfo } from "../lib/videos";
@@ -36,15 +37,18 @@ export default defineContentScript({
     if (window.__olympeLoaded) return;
     window.__olympeLoaded = true;
 
-    const stored = await browser.storage.local.get(STORAGE_KEY);
+    const stored = await browser.storage.local.get([STORAGE_KEY, SUBTITLE_KEY]);
     applyComfort(document, parseComfort(stored[STORAGE_KEY]));
+    const subtitles = createSubtitleController();
+    subtitles.style(stored[SUBTITLE_KEY]);
     // Settings live in storage only, so every open tab follows a change made in the popup.
     browser.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && STORAGE_KEY in changes) applyComfort(document, parseComfort(changes[STORAGE_KEY].newValue));
+      if (area !== "local") return;
+      if (STORAGE_KEY in changes) applyComfort(document, parseComfort(changes[STORAGE_KEY].newValue));
+      if (SUBTITLE_KEY in changes) subtitles.style(changes[SUBTITLE_KEY].newValue);
     });
 
     const reader = createReader(window.speechSynthesis);
-    const subtitles = createSubtitleController();
     // Speech and subtitles run in the page, not the popup, so they keep going once the popup closes.
     browser.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
       if (message.type === "olympe:subtitles") return sendResponse(subtitles.report());
@@ -64,6 +68,7 @@ export default defineContentScript({
 function createSubtitleController() {
   let active: { video: HTMLVideoElement; session: SubtitleSession; overlay: ReturnType<typeof createOverlay>; frame: number } | undefined;
   let last: SubtitleState = { status: "off" };
+  let prefs = parseSubtitlePrefs(undefined);
 
   function report(): SubtitleReport {
     const videos = findVideos(document);
@@ -110,7 +115,7 @@ function createSubtitleController() {
       const { status, error } = session.state;
       const text = session.textAt(video.currentTime);
       const notice = status === "loading" ? t.subtitleStatus.loading : error ? t.subtitleErrors[error] : "";
-      overlay.render(video, text || notice);
+      overlay.render(video, text || notice, prefs);
       if (status === "error") {
         last = session.state;
         setTimeout(() => {
@@ -127,5 +132,10 @@ function createSubtitleController() {
     return report();
   }
 
-  return { report, start, stop };
+  /** Saved appearance; the frame loop picks it up on the next frame, so changes show live on the video. */
+  function style(raw: unknown) {
+    prefs = parseSubtitlePrefs(raw);
+  }
+
+  return { report, start, stop, style };
 }

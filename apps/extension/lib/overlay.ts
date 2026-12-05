@@ -1,12 +1,12 @@
 // Subtitle overlay: drawn above the video in a closed shadow root, so the page's CSS cannot restyle it and it cannot
 // restyle the page. It never takes clicks: the player's own controls keep working underneath.
+import { frameStyle, lineStyle, type SubtitlePrefs } from "./subtitle-style";
 
-const CSS = `
-.frame { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-  box-sizing: border-box; padding: 3% 4% 9%; }
+/** Shared with the popup preview, so the preview is drawn by the same rules as the video overlay. */
+export const OVERLAY_CSS = `
+.frame { position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: 3% 4% 9%; }
 .line { max-width: 92%; box-sizing: border-box; padding: 0.15em 0.5em; border-radius: 0.2em; white-space: pre-wrap;
-  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 500; line-height: 1.35; text-align: center;
-  color: #fff; background: rgba(0, 0, 0, 0.75); }
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 500; line-height: 1.35; }
 .line:empty { display: none; }
 `;
 
@@ -22,7 +22,7 @@ export function createOverlay(doc: Document) {
     border: "0", background: "transparent", "box-shadow": "none", display: "none" })) host.style.setProperty(name, value, "important");
   const root = host.attachShadow({ mode: "closed" });
   const style = doc.createElement("style");
-  style.textContent = CSS;
+  style.textContent = OVERLAY_CSS;
   const frame = doc.createElement("div");
   frame.className = "frame";
   const line = doc.createElement("div");
@@ -34,14 +34,14 @@ export function createOverlay(doc: Document) {
   return {
     host,
     /** Places the overlay on the video's current box; cheap when nothing changed, so it can run every frame. */
-    render(video: HTMLVideoElement, text: string) {
+    render(video: HTMLVideoElement, text: string, prefs: SubtitlePrefs) {
       // In fullscreen only the fullscreen element's subtree is painted: follow the video there.
       const full = doc.fullscreenElement;
       const parent = full && full !== video && full.contains(video) ? full : doc.documentElement;
       if (host.parentNode !== parent) parent.append(host);
       const box = video.getBoundingClientRect();
       const visible = Boolean(text) && box.width > 0 && box.height > 0;
-      const key = visible ? `${box.left},${box.top},${box.width},${box.height},${text}` : "";
+      const key = visible ? `${box.left},${box.top},${box.width},${box.height},${text},${JSON.stringify(prefs)}` : "";
       if (key === drawn) return;
       drawn = key;
       host.style.setProperty("display", visible ? "block" : "none", "important");
@@ -50,7 +50,8 @@ export function createOverlay(doc: Document) {
       host.style.setProperty("top", `${box.top}px`, "important");
       host.style.setProperty("width", `${box.width}px`, "important");
       host.style.setProperty("height", `${box.height}px`, "important");
-      line.style.fontSize = `${baseFontSize(box.height)}px`;
+      Object.assign(frame.style, frameStyle(prefs));
+      Object.assign(line.style, lineStyle(prefs, baseFontSize(box.height)));
       line.textContent = text;
     },
     destroy() {
