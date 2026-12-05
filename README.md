@@ -15,27 +15,6 @@
   <a href="https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml"><img alt="Intégration continue" src="https://img.shields.io/github/actions/workflow/status/orbyte-1024/olympe/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=161616&color=6EBCCB"></a>
 </p>
 
-<p align="center">
-  <img alt="Langues : français, malgache, anglais" src="https://img.shields.io/badge/langues-fr%20%7C%20mg%20%7C%20en-FAD7C2?style=flat-square&labelColor=161616">
-  <img alt="Hackathon Inclusion à travers le digital, Antananarivo" src="https://img.shields.io/badge/hackathon-Inclusion%20%C3%A0%20travers%20le%20digital-AFAFD0?style=flat-square&labelColor=161616">
-  <img alt="Web, Android et extension" src="https://img.shields.io/badge/plateformes-web%20%7C%20android%20%7C%20extension-6EBCCB?style=flat-square&labelColor=161616">
-</p>
-
-<img src="docs/readme/divider.png" alt="" width="100%">
-
-## Sommaire
-
-- [Pourquoi Olympe](#pourquoi-olympe)
-- [Ce que l’on peut faire](#ce-que-lon-peut-faire)
-- [Le panthéon d’Olympe](#le-panthéon-dolympe)
-- [Comment fonctionnent les IA](#comment-fonctionnent-les-ia)
-- [La stack](#la-stack)
-- [Architecture du dépôt](#architecture-du-dépôt)
-- [Démarrer en local](#démarrer-en-local)
-- [Sécurité et vie privée](#sécurité-et-vie-privée)
-- [Qualité et déploiement](#qualité-et-déploiement)
-- [Pour aller plus loin](#pour-aller-plus-loin)
-
 <img src="docs/readme/divider.png" alt="" width="100%">
 
 ## Pourquoi Olympe
@@ -83,19 +62,19 @@ dans le code, les routes et les variables gardent leurs noms techniques.
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href="#hermès-lassistant-qui-agit-sur-linterface"><img src="docs/readme/pantheon/hermes.webp" width="240" alt="Hermès, l’assistant"></a></td>
-    <td align="center" width="33%"><a href="#hermès-lassistant-qui-agit-sur-linterface"><img src="docs/readme/pantheon/ariane.webp" width="240" alt="Ariane, la simplification"></a></td>
-    <td align="center" width="33%"><a href="#hermès-lassistant-qui-agit-sur-linterface"><img src="docs/readme/pantheon/pythie.webp" width="240" alt="Pythie, les réponses FAQ"></a></td>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/hermes.webp" width="240" alt="Hermès, l’assistant"></td>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/ariane.webp" width="240" alt="Ariane, la simplification"></td>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/pythie.webp" width="240" alt="Pythie, les réponses FAQ"></td>
   </tr>
   <tr>
-    <td align="center"><a href="#écho-la-dictée-vocale"><img src="docs/readme/pantheon/echo.webp" width="240" alt="Écho, la dictée vocale"></a></td>
-    <td align="center"><a href="#calliope-la-voix-daccueil"><img src="docs/readme/pantheon/calliope.webp" width="240" alt="Calliope, la voix d’accueil"></a></td>
-    <td align="center"><a href="#iris-et-hestia-ce-qui-vient-ensuite"><img src="docs/readme/pantheon/iris.webp" width="240" alt="Iris, la traduction"></a></td>
+    <td align="center"><img src="docs/readme/pantheon/echo.webp" width="240" alt="Écho, la dictée vocale"></td>
+    <td align="center"><img src="docs/readme/pantheon/calliope.webp" width="240" alt="Calliope, la voix d’accueil"></td>
+    <td align="center"><img src="docs/readme/pantheon/iris.webp" width="240" alt="Iris, la traduction"></td>
   </tr>
   <tr>
-    <td align="center"><a href="#hydre-la-chaîne-de-fournisseurs"><img src="docs/readme/pantheon/hydre.webp" width="240" alt="Hydre, les fournisseurs IA"></a></td>
-    <td align="center"><a href="#iris-et-hestia-ce-qui-vient-ensuite"><img src="docs/readme/pantheon/hestia.webp" width="240" alt="Hestia, l’IA hors ligne"></a></td>
-    <td align="center"><a href="#pour-aller-plus-loin"><img src="docs/readme/pantheon/atlas.webp" width="240" alt="Atlas, la langue des signes"></a></td>
+    <td align="center"><img src="docs/readme/pantheon/hydre.webp" width="240" alt="Hydre, les fournisseurs IA"></td>
+    <td align="center"><img src="docs/readme/pantheon/hestia.webp" width="240" alt="Hestia, l’IA hors ligne"></td>
+    <td align="center"><img src="docs/readme/pantheon/atlas.webp" width="240" alt="Atlas, la langue des signes"></td>
   </tr>
 </table>
 
@@ -166,10 +145,6 @@ flowchart LR
   class db store
 ```
 
-Chaque requête et chaque réponse passe par les schémas Zod de `@olympe/contracts`, partagés par
-le web, le mobile et l’extension. Si un champ change, la compilation échoue partout où il est
-utilisé, avant toute mise en ligne.
-
 ### Hermès, l’assistant qui agit sur l’interface
 
 Hermès vit dans le panneau de confort de lecture. On lui écrit (ou on lui dicte, grâce à Écho)
@@ -217,10 +192,6 @@ flowchart TD
   class quota,valid,check,leak safe
 ```
 
-Les outils proposés au modèle sont `set_language`, `increase_text_size`, `read_page_aloud`,
-`stop_reading`, `simplify_text` (Ariane) et `answer_faq` (Pythie). Le même schéma Zod décrit
-chaque outil au modèle puis contrôle ses arguments avant exécution.
-
 ### Hydre, la chaîne de fournisseurs
 
 Les offres gratuites des fournisseurs d’IA saturent vite. Hydre essaie donc les fournisseurs l’un
@@ -247,8 +218,6 @@ flowchart LR
   clé qui reçoit un `429` est mise de côté 60 secondes.
 - Chaque modèle peut être remplacé sans toucher au code (`GROQ_MODEL`, `GEMINI_MODEL`…), car les
   catalogues gratuits changent souvent.
-- Les journaux notent une ligne par tentative (fournisseur, durée, raison de l’échec), jamais le
-  prompt, la réponse ni une clé.
 
 ### Écho, la dictée vocale
 
@@ -298,13 +267,6 @@ flowchart LR
   class player,synth device
 ```
 
-### Iris et Hestia, ce qui vient ensuite
-
-- **Iris** : le mode `translate` existe déjà dans `packages/ai` (prompts, limites, tests). Il reste
-  à le proposer dans l’interface.
-- **Hestia** : un petit modèle sur le téléphone, téléchargé en Wi-Fi, pour répondre aux commandes
-  sans réseau.
-
 ### Les garde-fous communs
 
 Tous les appels aux modèles passent par `buildAccessiblePromptContext` (`packages/ai/src/prompts`) :
@@ -335,18 +297,6 @@ Tous les appels aux modèles passent par `buildAccessiblePromptContext` (`packag
 | **Voix** | ElevenLabs (multilingual v2), synthèse vocale du navigateur en secours |
 | **Outillage** | pnpm 10 (workspaces), Turborepo, Vitest 5, ESLint, Husky et commitlint |
 | **Livraison** | GitHub Actions (Node 22, Postgres 18), Vercel (`iad1`), EAS Build pour l’APK |
-
-### Polices et couleurs
-
-| Rôle | Choix |
-| --- | --- |
-| Titres | Playfair Display |
-| Texte | Inter |
-| Option dyslexie | Atkinson Hyperlegible |
-| Ciel de l’application | lavande `#AFAFD0`, pêche `#FAD7C2`, rose `#F5A8B6`, lagon `#6EBCCB` |
-| Encre et action | encre `#161616`, bleu `#3C87F7` |
-
-Le logo, les icônes et les règles d’usage sont dans [content/logos](content/logos/README.md).
 
 <img src="docs/readme/divider.png" alt="" width="100%">
 
@@ -407,25 +357,13 @@ utilisable en mode dégradé. Toutes les variables sont décrites dans le
 - La page [/privacy](https://olympe-mg.vercel.app/privacy) détaille ce qui est conservé, où et
   combien de temps, en français, en anglais et en malgache.
 
-## Qualité et déploiement
-
-Chaque pull request passe par la CI : lint, vérification des types, tests (y compris contre une
-vraie base Postgres) et build. La branche `main` est déployée en production sur Vercel, et chaque
-pull request obtient un aperçu. Les commits suivent la convention `feat`, `fix`, `docs`…,
-contrôlée par commitlint.
-
-L’accessibilité fait partie des critères de relecture : contraste d’au moins 4,5:1, focus clavier
-visible, cibles tactiles d’au moins 44 px, et respect de la préférence pour réduire les animations.
-
 ## Pour aller plus loin
 
 | Document | Contenu |
 | --- | --- |
 | [Guide développeur](docs/DEVELOPMENT.md) | Variables d’environnement, base de données, API, voix, mobile, extension, déploiement, en anglais |
-| [À propos](ABOUT.md) | Vision du produit et piliers |
 | [Contribuer](CONTRIBUTING.md) | Branches, commits et relecture |
 | [Identité visuelle](content/logos/README.md) | Logo, couleurs, icônes |
-| [Crédits des illustrations](docs/readme/pantheon/CREDITS.md) | Œuvres d’origine et licences |
 
 <img src="docs/readme/divider.png" alt="" width="100%">
 
