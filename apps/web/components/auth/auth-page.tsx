@@ -2,42 +2,147 @@
 
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { useRouter } from "next/navigation"
 import { useReducedMotionPreference } from "@/lib/preferences"
 import { useState, type FormEvent } from "react"
 import { AnimatePresence, motion } from "framer-motion"
+import { authClient } from "@/lib/auth-client"
 
 type AuthMode = "login" | "register"
+type AuthMethod = "password" | "otp"
+
+function authErrorMessageKey(code: string | undefined) {
+  switch (code) {
+    case "INVALID_EMAIL_OR_PASSWORD":
+    case "INVALID_OTP":
+    case "OTP_EXPIRED":
+      return "invalidCredentials"
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+    case "EMAIL_ALREADY_EXISTS":
+      return "emailExists"
+    case "TOO_MANY_ATTEMPTS":
+      return "tooManyAttempts"
+    case "PASSKEY_NOT_FOUND":
+    case "ORIGIN_NOT_CONFIGURED":
+      return "methodUnavailable"
+    default:
+      return "requestFailed"
+  }
+}
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const t = useTranslations("auth")
   const hero = useTranslations("hero")
+  const router = useRouter()
   const isRegister = mode === "register"
   const prefersReducedMotion = useReducedMotionPreference()
+  const [method, setMethod] = useState<AuthMethod>("password")
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [otp, setOtp] = useState("")
+  const [otpSent, setOtpSent] = useState(false)
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [isPending, setIsPending] = useState(false)
   const [feedback, setFeedback] = useState<{ kind: "error" | "info"; text: string } | null>(null)
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const completeSignIn = () => {
+    router.replace("/account")
+    router.refresh()
+  }
+
+  const showError = (code?: string) => {
+    setFeedback({ kind: "error", text: t(authErrorMessageKey(code)) })
+  }
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setFeedback(null)
+    setIsPending(true)
 
-    if (
-      (isRegister && !fullName.trim()) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      password.length < 8
-    ) {
-      setFeedback({
-        kind: "error",
-        text: t("invalid"),
-      })
-      return
+    try {
+      if (method === "otp") {
+        if (!otpSent) {
+          const result = await authClient.emailOtp.sendVerificationOtp({
+            email: email.trim(),
+            type: "sign-in",
+          })
+          if (result.error) {
+            showError(result.error.code)
+            return
+          }
+          setOtpSent(true)
+          setFeedback({ kind: "info", text: t("otpSent") })
+          return
+        }
+
+        const result = await authClient.signIn.emailOtp({
+          email: email.trim(),
+          otp: otp.trim(),
+          ...(isRegister && fullName.trim() ? { name: fullName.trim() } : {}),
+          callbackURL: "/account",
+        })
+        if (result.error) {
+          showError(result.error.code)
+          return
+        }
+        completeSignIn()
+        return
+      }
+
+      const result = isRegister
+        ? await authClient.signUp.email({
+            name: fullName.trim(),
+            email: email.trim(),
+            password,
+            callbackURL: "/account",
+          })
+        : await authClient.signIn.email({
+            email: email.trim(),
+            password,
+            callbackURL: "/account",
+          })
+      if (result.error) {
+        showError(result.error.code)
+        return
+      }
+      completeSignIn()
+    } catch {
+      setFeedback({ kind: "error", text: t("networkError") })
+    } finally {
+      setIsPending(false)
     }
+  }
 
-    setFeedback({
-      kind: "info",
-      text: t("unavailable"),
-    })
+  const runProviderSignIn = async (provider: "google" | "passkey" | "anonymous") => {
+    setFeedback(null)
+    setIsPending(true)
+    try {
+      const result =
+        provider === "google"
+          ? await authClient.signIn.social({ provider, callbackURL: "/account" })
+          : provider === "passkey"
+            ? await authClient.signIn.passkey()
+            : await authClient.signIn.anonymous()
+
+      if (result.error) {
+        const code = "code" in result.error ? result.error.code : undefined
+        showError(typeof code === "string" ? code : undefined)
+        return
+      }
+      if (provider !== "google") completeSignIn()
+    } catch {
+      setFeedback({ kind: "error", text: t("networkError") })
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  const changeMethod = (nextMethod: AuthMethod) => {
+    setMethod(nextMethod)
+    setOtp("")
+    setOtpSent(false)
+    setFeedback(null)
   }
 
   return (
@@ -117,7 +222,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
 
               <form onSubmit={submit} className="space-y-5">
-                {isRegister && (
+                {isRegister && (method === "password" || !otpSent) && (
                   <div className="space-y-2">
                     <label htmlFor="auth-name" className="text-sm font-medium text-foreground">
                       {t("fullName")}
@@ -149,14 +254,17 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     autoCorrect="off"
                     inputMode="email"
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => {
+                      setEmail(event.target.value)
+                      setOtpSent(false)
+                    }}
                     placeholder={t("emailPlaceholder")}
                     className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
+                {method === "password" ? <div className="space-y-2">
                   <div className="flex items-center justify-between gap-4">
                     <label htmlFor="auth-password" className="text-sm font-medium text-foreground">
                       {t("password")}
@@ -182,10 +290,41 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                     required
                   />
-                </div>
+                </div> : otpSent && (
+                  <div className="space-y-2">
+                    <label htmlFor="auth-otp" className="text-sm font-medium text-foreground">
+                      {t("otp")}
+                    </label>
+                    <input
+                      id="auth-otp"
+                      name="otp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      value={otp}
+                      onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
+                      className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] focus:border-ring focus:ring-2 focus:ring-ring/20"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOtpSent(false)
+                        setOtp("")
+                        setFeedback(null)
+                      }}
+                      className="min-h-11 rounded-lg text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {t("changeEmail")}
+                    </button>
+                  </div>
+                )}
 
                 {feedback && (
                   <p
+                    role={feedback.kind === "error" ? "alert" : "status"}
                     aria-live="polite"
                     className={`text-sm leading-relaxed ${feedback.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}
                   >
@@ -195,11 +334,69 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
                 <button
                   type="submit"
+                  disabled={isPending}
                   className="min-h-14 w-full rounded-2xl bg-brand px-5 text-base font-semibold text-brand-foreground transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
-                  {isRegister ? t("registerSubmit") : t("loginSubmit")}
+                  {isPending
+                    ? t("working")
+                    : method === "otp"
+                      ? otpSent ? t("verifyOtp") : t("sendOtp")
+                      : isRegister ? t("registerSubmit") : t("loginSubmit")}
                 </button>
               </form>
+
+              <div className="my-5 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-muted-foreground">{t("or")}</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <div className="grid gap-3">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => void runProviderSignIn("google")}
+                  className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  {t("continueWithGoogle")}
+                </button>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => void runProviderSignIn("passkey")}
+                  className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  {t("continueWithPasskey")}
+                </button>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => void runProviderSignIn("anonymous")}
+                  className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  {t("continueAsGuest")}
+                </button>
+              </div>
+
+              <div className="mt-4 flex justify-center gap-2 text-sm">
+                <button
+                  type="button"
+                  aria-pressed={method === "password"}
+                  onClick={() => changeMethod("password")}
+                  className="min-h-11 rounded-lg px-2 font-medium text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("usePassword")}
+                </button>
+                <span className="self-center text-muted-foreground" aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  aria-pressed={method === "otp"}
+                  onClick={() => changeMethod("otp")}
+                  className="min-h-11 rounded-lg px-2 font-medium text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("useOtp")}
+                </button>
+              </div>
 
               <p className="mt-7 text-center text-sm text-muted-foreground">
                 {isRegister ? t("hasAccount") : t("noAccount")}{" "}
@@ -208,6 +405,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   onClick={() => {
                     setPassword("")
                     setPasswordVisible(false)
+                    setOtp("")
+                    setOtpSent(false)
                     setFeedback(null)
                   }}
                   className="rounded-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
