@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError, type FaqResponse } from '@olympe/contracts';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { VoiceDictation } from '@/components/voice-dictation';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { API_BASE_URL, api, networkStats } from '@/lib/api';
@@ -26,6 +27,9 @@ const LITE_OPTIONS: { value: LiteSetting; label: string }[] = [
   { value: 'on', label: 'Activé' },
   { value: 'off', label: 'Désactivé' },
 ];
+
+// Case- and accent-insensitive, so a dictated "deja" finds "déjà".
+const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 function errorMessage(error: unknown) {
   if (!API_BASE_URL) return 'L’adresse du service Olympe n’est pas configurée dans cette version.';
@@ -50,6 +54,9 @@ export default function HomeScreen() {
   const [faq, setFaq] = useState<Faq | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [open, setOpen] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const needle = fold(query.trim());
+  const shown = faq?.filter((item) => !needle || fold(`${item.question} ${item.answer}`).includes(needle));
 
   const refresh = useCallback(async () => {
     setLoad({ status: 'loading' });
@@ -166,7 +173,27 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {faq?.map((item) => {
+          {faq && (
+            <>
+              <TextInput
+                accessibilityLabel="Chercher dans les questions"
+                placeholder="Chercher dans les questions"
+                placeholderTextColor={theme.textSecondary}
+                value={query}
+                maxLength={200}
+                onChangeText={setQuery}
+                style={[styles.search, { color: theme.text, borderColor: theme.backgroundSelected }]}
+              />
+              <VoiceDictation value={query} onChange={setQuery} language="fr" online={connection.online} maxLength={200} />
+              {shown?.length === 0 && (
+                <Text accessibilityLiveRegion="polite" style={[styles.bannerText, { color: theme.textSecondary }]}>
+                  Aucune question ne correspond. Essayez un autre mot.
+                </Text>
+              )}
+            </>
+          )}
+
+          {shown?.map((item) => {
             const expanded = open === item.key;
             return (
               <View key={item.key} style={[styles.faqItem, { borderColor: theme.backgroundSelected }]}>
@@ -221,6 +248,7 @@ const styles = StyleSheet.create({
   button: { minHeight: 48, borderRadius: 16, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: Spacing.four },
   buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
   secondaryButton: { minHeight: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  search: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: Spacing.three, fontSize: 16 },
   faqItem: { borderBottomWidth: 1 },
   faqQuestion: { minHeight: 48, justifyContent: 'center', paddingVertical: Spacing.two },
   faqQuestionText: { fontSize: 16, lineHeight: 22, fontWeight: '600' },

@@ -33,6 +33,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Olympe utilise le micro pour dicter du texte quand écrire au clavier est difficile."
+        }
       ]
     ],
     "experiments": {
