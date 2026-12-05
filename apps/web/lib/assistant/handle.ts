@@ -9,7 +9,7 @@ import en from "../../content/site.en";
 import fr from "../../content/site.fr";
 import mg from "../../content/site.mg";
 import type { Locale } from "../locale";
-import { assistantRequestSchema, type AssistantResponse } from "./contract";
+import { assistantRequestSchema, type AssistantResponse } from "@olympe/contracts";
 import { ASSISTANT_TOOLS, FAQ_KEYS, interpretToolCalls } from "./tools";
 
 export type Generate = (request: GenerateRequest, options?: GenerateOptions) => Promise<GenerateResult>;

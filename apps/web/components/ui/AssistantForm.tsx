@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import styles from "@/app/landing-sections.module.css";
-import { assistantResponseSchema, type AssistantAction } from "@/lib/assistant/contract";
+import { assistantResponseSchema, type AssistantAction } from "@olympe/contracts";
 import type { Locale } from "@/lib/locale";
 import { getPreferences, setPreferences, TEXT_SIZES } from "@/lib/preferences";
 import { setLocaleCookie } from "./LanguageSwitcher";

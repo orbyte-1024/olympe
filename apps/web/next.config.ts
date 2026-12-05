@@ -11,7 +11,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Workspace packages ship TypeScript sources.
-  transpilePackages: ["@inclusion-kit/ai"],
+  transpilePackages: ["@inclusion-kit/ai", "@olympe/contracts"],
   output: "standalone",
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
