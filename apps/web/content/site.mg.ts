@@ -107,8 +107,8 @@ const site: SiteMessages = {
     intro: "Manohana ihany koa ny Olympe ireo izay mifandray amin’ny fomba hafa, na tsy manana tambajotra foana.",
     items: {
       assistant: {
-        title: "Mpanampy izay mihetsika",
-        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: ny mpanampy no manamboatra ny fampiharana ho anao.",
+        title: "Hermès, mpanampy izay mihetsika",
+        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: i Hermès no manamboatra ny fampiharana ho anao.",
       },
       atlas: {
         title: "Mianatra ny fiteny tanana",
@@ -275,7 +275,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Manontania ny mpanampy",
+    label: "Manontania an’i Hermès",
     placeholder: "Ohatra: hanalehibe ny soratra, vakio ny pejy",
     send: "Alefa",
     sending: "Mandefa…",
@@ -285,8 +285,8 @@ const site: SiteMessages = {
     noSpeech: "Tsy misy famakiana mafy amin’ity mpitety tranonkala ity.",
     done: "Vita.",
     notUnderstood: "Tsy azoko. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy ».",
-    unavailable: "Tsy misy ny mpanampy amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
-    fallbackDone: "Vita. Tsy misy ny mpanampy feno amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
+    unavailable: "Tsy misy i Hermès amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
+    fallbackDone: "Vita. Tsy misy feno i Hermès amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
   },
   offlinePage: {
     metaTitle: "Tsy misy tambajotra — Olympe",
