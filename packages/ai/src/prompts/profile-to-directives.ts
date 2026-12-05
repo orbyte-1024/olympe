@@ -10,24 +10,26 @@ export type AccessibilityDirectives = {
   directives: string[];
 };
 
-/** Fields that must never influence prompt content. */
-const SENSITIVE_KEY_PATTERN = /(name|email|phone|contact|address|health|diagnos|medical|note|comment|free.?form)/i;
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Keeps only known, non-sensitive preference fields. Unknown or sensitive keys are dropped. */
+const PREFERENCE_FIELDS = Object.keys(AccessibilityPreferencesSchema.shape) as (keyof AccessibilityPreferences)[];
+
+/**
+ * Keeps only the known preference fields, validated one by one. Anything else (names, contact
+ * details, health notes, free-form text) is never read. An invalid value falls back to that
+ * field's default without discarding the other valid preferences.
+ */
 export function sanitizeAccessibilityPreferences(input: unknown): AccessibilityPreferences {
   const source = isPlainObject(input) ? input : {};
-  const safe: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(source)) {
-    if (SENSITIVE_KEY_PATTERN.test(key)) continue;
-    // Only primitive enum values are accepted; objects/arrays/long strings are never copied.
-    if (typeof value === "string") safe[key] = value;
+  const safe = defaultAccessibilityPreferences() as Record<keyof AccessibilityPreferences, unknown>;
+  for (const field of PREFERENCE_FIELDS) {
+    if (!Object.hasOwn(source, field)) continue;
+    const parsed = AccessibilityPreferencesSchema.shape[field].safeParse(source[field]);
+    if (parsed.success) safe[field] = parsed.data;
   }
-  const parsed = AccessibilityPreferencesSchema.safeParse(safe);
-  return parsed.success ? parsed.data : AccessibilityPreferencesSchema.parse({});
+  return safe as AccessibilityPreferences;
 }
 
 const VISION_DIRECTIVES: Record<AccessibilityPreferences["vision"], string | null> = {

@@ -63,6 +63,12 @@ describe("sanitizeAccessibilityPreferences", () => {
     });
   });
 
+  it("keeps valid preferences when another field is unknown or invalid", () => {
+    expect(
+      sanitizeAccessibilityPreferences({ vision: "blind", city: "Antananarivo", hearing: "loud", preferredLocale: "mg" }),
+    ).toEqual({ ...defaultAccessibilityPreferences(), vision: "blind", preferredLocale: "mg" });
+  });
+
   it("falls back to safe defaults for invalid input", () => {
     expect(sanitizeAccessibilityPreferences("not-an-object")).toEqual(defaultAccessibilityPreferences());
     expect(sanitizeAccessibilityPreferences({ preferredLocale: "xx" })).toEqual(defaultAccessibilityPreferences());
