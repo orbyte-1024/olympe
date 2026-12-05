@@ -1,6 +1,8 @@
 import {
   AiUnavailableError,
+  buildAccessiblePromptContext,
   parseCommands,
+  revealsSystemPrompt,
   type GenerateOptions,
   type GenerateRequest,
   type GenerateResult,
@@ -8,25 +10,21 @@ import {
 import en from "../../content/site.en";
 import fr from "../../content/site.fr";
 import mg from "../../content/site.mg";
-import type { Locale } from "../locale";
 import { assistantRequestSchema, type AssistantResponse } from "@olympe/contracts";
 import { ASSISTANT_TOOLS, FAQ_KEYS, interpretToolCalls } from "./tools";
 
 export type Generate = (request: GenerateRequest, options?: GenerateOptions) => Promise<GenerateResult>;
 
 const MESSAGES = { fr, en, mg } as const;
-const LANGUAGE_NAMES: Record<Locale, string> = { fr: "French", en: "English", mg: "Malagasy" };
 
-function systemPrompt(locale: Locale) {
-  const faq = FAQ_KEYS.map((key) => `- ${key}: ${MESSAGES.en.faq.items[key].question}`).join("\n");
+// Trusted, app-specific lines added to the shared companion prompt (see @inclusion-kit/ai prompts).
+function appInstructions(): string[] {
+  const faq = FAQ_KEYS.map((key) => `${key}: ${MESSAGES.en.faq.items[key].question}`).join("; ");
   return [
-    "You are the accessibility companion of Olympe, an app that makes digital services readable for everyone.",
-    `Reply in ${LANGUAGE_NAMES[locale]}, in at most three short, plain sentences.`,
     "Act on the interface with tools: set_language, increase_text_size, read_page_aloud, stop_reading. Call every tool the request needs, in one answer.",
     "To simplify a text the user pasted, call simplify_text.",
-    `For questions about Olympe, call answer_faq with the matching entry:\n${faq}`,
-    "Never ask for or mention health, disability or other personal data. If you cannot help, say so briefly.",
-  ].join("\n");
+    `For questions about this app, call answer_faq with the matching entry (${faq}).`,
+  ];
 }
 
 type Outcome = { status: number; body: AssistantResponse | { error: string } };
@@ -38,14 +36,20 @@ export async function handleAssistant(body: unknown, generate: Generate, signal?
   const { message, locale } = parsed.data;
 
   try {
+    // The request body carries no profile by design, so the default (non-identifying) profile applies.
+    const context = buildAccessiblePromptContext({
+      mode: "companion",
+      request: message,
+      locale,
+      tools: ASSISTANT_TOOLS,
+      appInstructions: appInstructions(),
+    });
     const result = await generate(
       {
-        messages: [
-          { role: "system", content: systemPrompt(locale) },
-          { role: "user", content: message },
-        ],
-        tools: ASSISTANT_TOOLS,
-        maxTokens: 600,
+        messages: context.messages,
+        tools: context.tools,
+        // simplify_text returns the rewritten text as a tool argument, so keep room for it.
+        maxTokens: Math.max(context.maxTokens, 600),
       },
       { signal },
     );
@@ -55,10 +59,12 @@ export async function handleAssistant(body: unknown, generate: Generate, signal?
     // After a language switch, answer in the new language.
     const target = actions.findLast((action) => action.type === "set_language")?.locale ?? locale;
     const t = MESSAGES[target].assistant;
-    const reply =
+    const answer =
       simplified ??
       (faq ? MESSAGES[target].faq.items[faq].answer : undefined) ??
       (result.text || (actions.length > 0 ? t.done : t.notUnderstood));
+    // An answer quoting the instructions means an injection got through: never show it.
+    const reply = revealsSystemPrompt(answer) ? t.notUnderstood : answer;
     return { status: 200, body: { reply, actions, rejected, source: "ai" } };
   } catch (error) {
     signal?.throwIfAborted();

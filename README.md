@@ -102,6 +102,38 @@ text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/as
 - Limited to 20 requests per minute and client, kept in memory per server instance.
   Guests are allowed; session checks plug in at the route.
 
+## Accessible prompts (`@inclusion-kit/ai`)
+
+Every model call is assembled by `buildAccessiblePromptContext` (`packages/ai/src/prompts`),
+for the web route and the mobile app alike:
+
+```ts
+const context = buildAccessiblePromptContext({
+  mode: "translate",            // "companion" | "simplify" | "translate" | "describe"
+  content: pageText,            // untrusted: page text, a paste, OCR output
+  translation: { from: "fr", to: "mg" },
+  profile,                      // raw preferences; only known fields are read
+});
+await ai.generate({ messages: context.messages, tools: context.tools, maxTokens: context.maxTokens });
+```
+
+- **Privacy.** The profile (`vision`, `hearing`, `motor`, `cognitive`, `preferredLocale`,
+  `simplificationLevel`) is read field by field from an allowlist and turned into neutral
+  directives such as "Use plain language and short sentences". Names, contact details,
+  diagnoses and free-form notes are never read, so they cannot reach a prompt.
+- **Injection resistance.** The system message only holds text from this repository. Page
+  text goes to the user message inside `<untrusted_content>` tags that the text cannot forge.
+  Tools are only offered in companion mode when there is no untrusted content. Callers should
+  replace any answer for which `revealsSystemPrompt(answer)` is true.
+- **Length.** The simplification level sets sentence and token limits. Untrusted content is
+  cut to `contentTokenBudget` (1500 estimated tokens by default) at a sentence end, and the
+  model is told when it was shortened.
+- **Add a mode.** Add it to `ASSIST_MODES` and `MODE_TEMPLATES` in `system-prompts.ts`, give it
+  a task line in `build-context.ts`, add tests, and bump `PROMPT_VERSION`.
+- **Update the event FAQ on the day.** Edit `EVENT_FAQ` in `event-faq.ts`: short English
+  facts, no personal data. Then run `pnpm --filter @inclusion-kit/ai exec vitest run -u` to refresh
+  the prompt snapshot, review the diff, and bump `PROMPT_VERSION`.
+
 ## CI/CD Pipeline
 
 The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
