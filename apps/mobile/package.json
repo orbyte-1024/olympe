@@ -47,7 +47,6 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "echo \"No tests configured for mobile\"",
-    "build": "echo \"No production build configured for mobile\""
-  },
+    "build": "expo export --platform android --output-dir dist"  },
   "private": true
 }
