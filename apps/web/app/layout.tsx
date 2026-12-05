@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Atkinson_Hyperlegible, Geist_Mono, Inter, Playfair_Display } from "next/font/google";
+import { AtlasProgressHydrator } from "@/components/atlas/atlas-progress-hydrator";
 import { PreferencesRoot } from "@/components/preferences-root";
 import { PREFERENCES_SCRIPT } from "@/lib/preferences-script";
 import "./globals.css";
@@ -42,7 +43,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <NextIntlClientProvider>
-          <PreferencesRoot>{children}</PreferencesRoot>
+          <PreferencesRoot>
+            <AtlasProgressHydrator />
+            {children}
+          </PreferencesRoot>
         </NextIntlClientProvider>
       </body>
     </html>

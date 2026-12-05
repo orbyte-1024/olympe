@@ -8,6 +8,7 @@ import {
   initialProgress,
   sanitizeStoredSnapshot,
   todayIsoDay,
+  useAtlasProgress,
 } from "./atlas-progress";
 
 function lesson(id: string): AtlasLesson {
@@ -49,9 +50,21 @@ describe("initialProgress", () => {
 });
 
 describe("todayIsoDay", () => {
-  it("returns an ISO calendar day", () => {
-    expect(todayIsoDay(new Date("2026-12-05T13:45:00Z"))).toBe("2026-12-05");
-    expect(todayIsoDay(new Date("2026-12-31T23:59:59Z"))).toBe("2026-12-31");
+  it("formats an explicit time zone for deterministic calculations", () => {
+    expect(todayIsoDay(new Date("2026-12-05T13:45:00Z"), "UTC")).toBe(
+      "2026-12-05",
+    );
+    expect(todayIsoDay(new Date("2026-12-31T23:59:59Z"), "UTC")).toBe(
+      "2026-12-31",
+    );
+  });
+
+  it("uses the supplied local zone instead of UTC near midnight", () => {
+    const justBeforeLocalMidnight = new Date("2026-12-05T21:30:00Z");
+    expect(todayIsoDay(justBeforeLocalMidnight, "UTC")).toBe("2026-12-05");
+    expect(
+      todayIsoDay(justBeforeLocalMidnight, "Indian/Antananarivo"),
+    ).toBe("2026-12-06");
   });
 });
 
@@ -228,6 +241,57 @@ describe("sanitizeStoredSnapshot", () => {
     expect(sanitizeStoredSnapshot({})).toBeNull();
     expect(sanitizeStoredSnapshot({ progress: { xp: -1 } })).toBeNull();
     expect(sanitizeStoredSnapshot({ progress: { ...initialProgress(), level: 0 } })).toBeNull();
+    expect(
+      sanitizeStoredSnapshot({
+        progress: {
+          ...initialProgress(),
+          reviewQueue: [{ signId: "broken" }],
+        },
+      }),
+    ).toBeNull();
+  });
+
+  describe("startLesson", () => {
+    it("resumes an unfinished session for the same lesson", () => {
+      useAtlasProgress.getState().reset();
+      useAtlasProgress.getState().startLesson("lesson-greetings-1");
+      useAtlasProgress.setState({
+        session: {
+          ...createLessonSession("lesson-greetings-1"),
+          studyIndex: 1,
+        },
+      });
+
+      useAtlasProgress.getState().startLesson("lesson-greetings-1");
+
+      expect(useAtlasProgress.getState().session?.studyIndex).toBe(1);
+    });
+
+    it("starts over when the same lesson is replayed after its summary", () => {
+      useAtlasProgress.setState({
+        session: {
+          ...createLessonSession("lesson-greetings-1"),
+          phase: "summary",
+          exerciseIndex: 2,
+        },
+        lastCompletion: {
+          lessonId: "lesson-greetings-1",
+          xpGained: 25,
+          correct: 2,
+          total: 2,
+          level: 1,
+          streakDays: 1,
+        },
+      });
+
+      useAtlasProgress.getState().startLesson("lesson-greetings-1");
+
+      expect(useAtlasProgress.getState().session).toEqual(
+        createLessonSession("lesson-greetings-1"),
+      );
+      expect(useAtlasProgress.getState().lastCompletion).toBeNull();
+      useAtlasProgress.getState().reset();
+    });
   });
 
   it("keeps a valid progress while dropping a broken session", () => {

@@ -7,6 +7,7 @@ import type {
   SignDifficulty,
   UserAtlasProgress,
 } from "@olympe/contracts";
+import { userAtlasProgressSchema } from "@olympe/contracts";
 import {
   calculateXp,
   createLessonSession,
@@ -60,9 +61,23 @@ export function initialProgress(): UserAtlasProgress {
   };
 }
 
-/** ISO calendar day (UTC) used for streaks and review scheduling. */
-export function todayIsoDay(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+/** ISO calendar day in the device time zone, or an explicit zone for tests. */
+export function todayIsoDay(date: Date = new Date(), timeZone?: string): string {
+  const options = {
+    ...(timeZone === undefined ? {} : { timeZone }),
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  } as const;
+  const parts = new Intl.DateTimeFormat("en-CA", options).formatToParts(date);
+  const part = (type: "year" | "month" | "day") => {
+    const value = parts.find((item) => item.type === type)?.value;
+    if (value === undefined) {
+      throw new Error(`Missing ${type} from formatted calendar date.`);
+    }
+    return value;
+  };
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 function clampMastery(value: number): number {
@@ -152,6 +167,46 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isLessonSession(value: unknown): value is LessonSession {
+  return (
+    isRecord(value) &&
+    typeof value.lessonId === "string" &&
+    (value.phase === "study" ||
+      value.phase === "exercises" ||
+      value.phase === "summary") &&
+    isNonNegativeInteger(value.studyIndex) &&
+    isNonNegativeInteger(value.exerciseIndex) &&
+    Array.isArray(value.answers) &&
+    value.answers.every(
+      (answer) =>
+        isRecord(answer) &&
+        typeof answer.exerciseId === "string" &&
+        typeof answer.choiceId === "string" &&
+        typeof answer.correct === "boolean",
+    ) &&
+    Array.isArray(value.revealedSignIds) &&
+    value.revealedSignIds.every((signId) => typeof signId === "string")
+  );
+}
+
+function isLessonCompletion(value: unknown): value is LessonCompletion {
+  return (
+    isRecord(value) &&
+    typeof value.lessonId === "string" &&
+    isNonNegativeInteger(value.xpGained) &&
+    isNonNegativeInteger(value.correct) &&
+    isNonNegativeInteger(value.total) &&
+    value.correct <= value.total &&
+    isNonNegativeInteger(value.level) &&
+    value.level >= 1 &&
+    isNonNegativeInteger(value.streakDays)
+  );
+}
+
 /**
  * Validates a persisted payload before it reaches the store.
  *
@@ -164,34 +219,15 @@ export function sanitizeStoredSnapshot(
 ): AtlasProgressSnapshot | null {
   if (!isRecord(value)) return null;
 
-  const progress = value.progress;
-  if (!isRecord(progress)) return null;
-  if (typeof progress.xp !== "number" || progress.xp < 0) return null;
-  if (typeof progress.level !== "number" || progress.level < 1) return null;
-  if (!Array.isArray(progress.completedLessonIds)) return null;
-  if (!isRecord(progress.mastery)) return null;
-  if (!Array.isArray(progress.reviewQueue)) return null;
-  if (!isRecord(progress.streak)) return null;
-
-  const streak = progress.streak;
-  if (typeof streak.current !== "number" || typeof streak.longest !== "number") {
-    return null;
-  }
-
-  const session =
-    isRecord(value.session) && typeof value.session.lessonId === "string"
-      ? (value.session as unknown as LessonSession)
-      : null;
-  const lastCompletion =
-    isRecord(value.lastCompletion) &&
-    typeof value.lastCompletion.lessonId === "string"
-      ? (value.lastCompletion as unknown as LessonCompletion)
-      : null;
+  const progress = userAtlasProgressSchema.safeParse(value.progress);
+  if (!progress.success) return null;
 
   return {
-    progress: progress as unknown as UserAtlasProgress,
-    session,
-    lastCompletion,
+    progress: progress.data,
+    session: isLessonSession(value.session) ? value.session : null,
+    lastCompletion: isLessonCompletion(value.lastCompletion)
+      ? value.lastCompletion
+      : null,
   };
 }
 
@@ -231,14 +267,15 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
       lastCompletion: null,
 
       startLesson(lessonId) {
-        set((state) => ({
-          session:
-            state.session?.lessonId === lessonId
-              ? state.session
-              : createLessonSession(lessonId),
-          lastCompletion:
-            state.session?.lessonId === lessonId ? state.lastCompletion : null,
-        }));
+        set((state) => {
+          const canResume =
+            state.session?.lessonId === lessonId &&
+            state.session.phase !== "summary";
+          return {
+            session: canResume ? state.session : createLessonSession(lessonId),
+            lastCompletion: canResume ? state.lastCompletion : null,
+          };
+        });
       },
 
       revealSign(signId) {
