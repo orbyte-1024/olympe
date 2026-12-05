@@ -42,15 +42,9 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
 export function Footer() {
   const t = useTranslations("footer")
   return (
-    <div className="relative">
+    <div className="relative mt-[20vw]">
       <div className="absolute -top-[20vw] left-0 right-0 w-full h-[50vw] z-0 overflow-hidden">
         <Image src="/images/footer-bg.png" alt="" fill className="object-cover" priority />
-      </div>
-
-      <div className="absolute -top-[15vw] left-0 right-0 flex items-end justify-center overflow-visible pointer-events-none z-10">
-        <h2 className="font-bold text-center text-[14vw] leading-[0.85] tracking-tighter text-white whitespace-nowrap">
-          OLYMPE
-        </h2>
       </div>
 
       <footer id="contact" className="relative z-20 border-t border-border py-16 px-6 bg-background">
