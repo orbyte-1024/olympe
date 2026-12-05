@@ -545,13 +545,6 @@ export default function InclusionHero({
   }, [artReady, sceneMissing, staticBackground]);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker
-      .register("/variants-sketch-sw.js")
-      .catch((error: unknown) => console.error("Could not register the sketch hero offline cache.", error));
-  }, []);
-
-  useEffect(() => {
     if (reduceMotion || systemReducedMotion) return;
     const root = rootRef.current;
     if (!root) return;
