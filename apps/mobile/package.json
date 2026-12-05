@@ -39,7 +39,8 @@
     "@types/react": "~19.3.0",
     "eslint": "^9",
     "eslint-config-expo": "~58.0.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "start": "expo start",
@@ -49,7 +50,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No tests configured for mobile\"",
+    "test": "vitest run",
     "build": "expo export --platform android --output-dir dist"
   },
   "private": true
