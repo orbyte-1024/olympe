@@ -60,6 +60,65 @@ const site: SiteMessages = {
     copyright: "© 2026 Olympe",
     madeAt: "Built at the “Inclusion through digital” hackathon",
   },
+  services: {
+    watermark: "ACCESSIBLE",
+    eyebrow: "Why Olympe",
+    title: "Digital services still leave too many people behind",
+    problem: "Text that is too small, instructions in a foreign language, a video without subtitles: one detail is enough to turn an online task into a wall.",
+    answer: "Olympe removes these barriers for people who are blind or have low vision, deaf, with reduced mobility or less at ease with reading, even on a modest phone and a fragile connection.",
+    waysTitle: "Three ways to read differently",
+    waysIntro: "Listen, navigate and adjust the interface the way you need, with no account and no complicated setup.",
+    items: {
+      listen: {
+        title: "Listen to the page",
+        description: "Every text can be read aloud on demand, and resumes where you stopped.",
+      },
+      navigate: {
+        title: "Navigate without a mouse",
+        description: "Keyboard, touch or voice: every action stays reachable, with a marker always visible.",
+      },
+      adjust: {
+        title: "Adjust the display",
+        description: "Text size, contrast and animations change in one tap and are remembered.",
+      },
+    },
+  },
+  features: {
+    watermark: "COMFORT",
+    previewTitle: "Comfort preview",
+    largerText: "Larger text",
+    highContrast: "High contrast",
+    previewHeading: "Your page, your way",
+    previewBody: "Try the two buttons above: the text grows, the contrast gets stronger. In Olympe, these choices stay on your device.",
+    title: "Reading comfort that adjusts and remembers",
+    intro: "Everyone picks what helps them read. Preferences apply as soon as the page opens, with no need to start over on every visit.",
+    list: [
+      "Three text sizes",
+      "High contrast",
+      "Dyslexia-friendly font",
+      "Reduced motion",
+      "Read aloud",
+      "French, Malagasy and English",
+    ],
+  },
+  inclusion: {
+    title: "More than a screen reader",
+    intro: "Olympe also supports people who communicate differently, or who don’t always have a network.",
+    items: {
+      assistant: {
+        title: "An assistant that acts",
+        body: "Ask “make the text bigger” or “switch to Malagasy”: the assistant adjusts the interface for you.",
+      },
+      atlas: {
+        title: "Learn sign language",
+        body: "Atlas offers short lessons: alphabet, greetings, emergencies and everyday phrases.",
+      },
+      offline: {
+        title: "Works offline",
+        body: "On a slow or missing connection, the app gets lighter and keeps the essentials within reach.",
+      },
+    },
+  },
 };
 
 export default site;

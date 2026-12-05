@@ -61,6 +61,65 @@ const site: SiteMessages = {
     copyright: "© 2026 Olympe",
     madeAt: "Natao nandritra ny hackathon « Fampidirana amin’ny alalan’ny nomerika »",
   },
+  services: {
+    watermark: "HO AN’NY REHETRA",
+    eyebrow: "Nahoana ny Olympe",
+    title: "Mbola maro loatra ny olona avelan’ny nomerika",
+    problem: "Soratra kely loatra, toromarika amin’ny teny vahiny, horonan-tsary tsy misy dikanteny: ampy ho an’ny antsipiriany iray mba hahatonga ny dingana an-tserasera ho rindrina.",
+    answer: "Esorin’ny Olympe ireo sakana ireo ho an’ny olona tsy mahita na malemy fahitana, marenina, sahirana amin’ny fihetsiketsehana na tsy dia mahay mamaky teny, na dia amin’ny finday tsotra sy tambajotra malemy aza.",
+    waysTitle: "Fomba telo hamakiana amin’ny fomba hafa",
+    waysIntro: "Henoy, mivezivezena ary amboary ny fisehon’ny fampiharana araka izay ilainao, tsy mila kaonty ary tsy misy fikirakirana sarotra.",
+    items: {
+      listen: {
+        title: "Henoy ny pejy",
+        description: "Vakiana mafy araka ny itiavanao ny soratra rehetra, ary manohy eo amin’izay nijanonanao.",
+      },
+      navigate: {
+        title: "Mivezivezy tsy misy totozy",
+        description: "Kitendry, rantsantanana na feo: azo atao foana ny asa rehetra, miaraka amin’ny marika hita mandrakariva.",
+      },
+      adjust: {
+        title: "Amboary ny fisehony",
+        description: "Ovaina indray mikitika ny haben’ny soratra, ny fifanohitra ary ny fihetsika, ary tadidiana.",
+      },
+    },
+  },
+  features: {
+    watermark: "FIONONANA",
+    previewTitle: "Topimaso ny fampiononana",
+    largerText: "Hanalehibe ny soratra",
+    highContrast: "Fifanohitra avo",
+    previewHeading: "Ny pejinao, araka ny refinao",
+    previewBody: "Andramo ireo bokotra roa etsy ambony: mihalehibe ny soratra, mihamafy ny fifanohitra. Ao amin’ny Olympe, mijanona ao amin’ny fitaovanao ireo safidy ireo.",
+    title: "Fampiononana amin’ny famakiana izay amboarina sy tadidiana",
+    intro: "Samy mifidy izay manampy azy hamaky ny tsirairay. Mihatra avy hatrany amin’ny fanokafana ny pejy ny safidinao, tsy mila averina isaky ny tonga.",
+    list: [
+      "Haben’ny soratra telo",
+      "Fifanohitra avo",
+      "Endri-tsoratra mora vakina",
+      "Fihetsika ahena",
+      "Famakiana mafy",
+      "Frantsay, malagasy ary anglisy",
+    ],
+  },
+  inclusion: {
+    title: "Mihoatra noho ny mpamaky efijery",
+    intro: "Manohana ihany koa ny Olympe ireo izay mifandray amin’ny fomba hafa, na tsy manana tambajotra foana.",
+    items: {
+      assistant: {
+        title: "Mpanampy izay mihetsika",
+        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: ny mpanampy no manamboatra ny fampiharana ho anao.",
+      },
+      atlas: {
+        title: "Mianatra ny fiteny tanana",
+        body: "Manolotra lesona fohy ny Atlas: abidia, fiarahabana, vonjy maika ary fehezanteny andavanandro.",
+      },
+      offline: {
+        title: "Azo ampiasaina tsy misy tambajotra",
+        body: "Raha miadana na tsy misy ny tambajotra, mihamaivana ny fampiharana ary mitazona ny tena ilaina.",
+      },
+    },
+  },
 };
 
 export default site;
