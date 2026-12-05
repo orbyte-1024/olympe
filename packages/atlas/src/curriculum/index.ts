@@ -1,7 +1,7 @@
 import { atlasCurriculumSchema, type AtlasCurriculum } from "@olympe/contracts";
 import { seedExercises } from "./exercises";
 import { seedLessons, seedTracks } from "./lessons";
-import { seedSigns } from "./signs";
+import { DEMO_SIGN_LANGUAGE, seedSigns } from "./signs";
 
 /** Raw seed data, before validation. */
 const rawCurriculum = {
@@ -22,4 +22,4 @@ const rawCurriculum = {
 export const atlasCurriculum: AtlasCurriculum =
   atlasCurriculumSchema.parse(rawCurriculum);
 
-export { seedExercises, seedLessons, seedSigns, seedTracks };
+export { DEMO_SIGN_LANGUAGE, seedExercises, seedLessons, seedSigns, seedTracks };

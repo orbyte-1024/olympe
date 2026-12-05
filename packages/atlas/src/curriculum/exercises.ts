@@ -34,6 +34,11 @@ const PROMPTS: Record<AtlasExerciseType, LocalizedText> = {
     fr: "Quel signe exprime ce mot ?",
     mg: "Inona ny famantarana mampiseho ity teny ity?",
   },
+  "match-pairs": {
+    en: "Match each sign demonstration to its word.",
+    fr: "Associez chaque démonstration de signe à son mot.",
+    mg: "Ampifandraiso amin'ny teny mifanaraka aminy ny fampisehoana tsirairay.",
+  },
 };
 
 /**
@@ -60,7 +65,7 @@ function buildChoices(
 type ExerciseSeed = {
   id: string;
   lessonId: string;
-  type: AtlasExerciseType;
+  type: Exclude<AtlasExerciseType, "match-pairs">;
   signId: string;
   distractors: readonly string[];
   mode: "word" | "sign";
@@ -169,10 +174,35 @@ const EXERCISE_SEEDS: readonly ExerciseSeed[] = [
     distractors: ["sign-hospital", "sign-help", "sign-doctor"],
     mode: "sign",
   },
+  // Alphabet draft placeholders.
+  {
+    id: "ex-letter-a",
+    lessonId: "lesson-alphabet-1",
+    type: "sign-to-word",
+    signId: "sign-letter-a",
+    distractors: ["sign-letter-b", "sign-letter-c", "sign-hello"],
+    mode: "word",
+  },
+  {
+    id: "ex-letter-b",
+    lessonId: "lesson-alphabet-1",
+    type: "sign-to-word",
+    signId: "sign-letter-b",
+    distractors: ["sign-letter-a", "sign-letter-c", "sign-goodbye"],
+    mode: "word",
+  },
+  {
+    id: "ex-letter-c",
+    lessonId: "lesson-alphabet-1",
+    type: "sign-to-word",
+    signId: "sign-letter-c",
+    distractors: ["sign-letter-a", "sign-letter-b", "sign-thank-you"],
+    mode: "word",
+  },
 ];
 
-/** Seed exercises covering the three exercise types of the first iteration. */
-export const seedExercises: AtlasExercise[] = EXERCISE_SEEDS.map((seed) => ({
+/** Choice-based exercises seeded for the first iteration. */
+const choiceExercises: AtlasExercise[] = EXERCISE_SEEDS.map((seed) => ({
   id: seed.id,
   lessonId: seed.lessonId,
   type: seed.type,
@@ -184,3 +214,24 @@ export const seedExercises: AtlasExercise[] = EXERCISE_SEEDS.map((seed) => ({
   // text alternative for this exercise.
   textAlternative: sign(seed.signId).media.alt,
 }));
+
+const greetingMatchPairs: AtlasExercise = {
+  id: "ex-greetings-match",
+  lessonId: "lesson-greetings-1",
+  type: "match-pairs",
+  prompt: PROMPTS["match-pairs"],
+  pairs: ["sign-hello", "sign-goodbye"].map((signId, index) => {
+    const item = sign(signId);
+    return {
+      id: `ex-greetings-match-pair-${index + 1}`,
+      media: item.media,
+      label: item.translations,
+    };
+  }),
+};
+
+/** Seed exercises cover all choice formats, pair matching and alphabet placeholders. */
+export const seedExercises: AtlasExercise[] = [
+  ...choiceExercises,
+  greetingMatchPairs,
+];

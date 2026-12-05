@@ -34,6 +34,15 @@ export const signDifficultySchema = z.union([
 ]);
 export type SignDifficulty = z.infer<typeof signDifficultySchema>;
 
+/** ISO 639-3 language identifiers are three lowercase letters. */
+export const signLanguageCodeSchema = z
+  .string()
+  .regex(/^[a-z]{3}$/, "Expected a three-letter ISO 639-3 code.");
+export type SignLanguageCode = z.infer<typeof signLanguageCodeSchema>;
+
+export const signMovementTypeSchema = z.enum(["static", "dynamic"]);
+export type SignMovementType = z.infer<typeof signMovementTypeSchema>;
+
 export const mediaKindSchema = z.enum(["image", "video", "gif"]);
 export type MediaKind = z.infer<typeof mediaKindSchema>;
 
@@ -77,6 +86,8 @@ export const signItemSchema = z
     id: z.string().min(1),
     slug: z.string().min(1),
     category: signCategorySchema,
+    signLanguage: signLanguageCodeSchema,
+    movementType: signMovementTypeSchema,
     difficulty: signDifficultySchema,
     /** Short label of the sign, per locale. */
     translations: localizedTextSchema,
@@ -91,6 +102,33 @@ export const signItemSchema = z
     status: z.enum(["draft", "validated"]),
   })
   .superRefine((sign, ctx) => {
+    if (
+      sign.movementType === "dynamic" &&
+      sign.media.kind !== "video" &&
+      sign.media.kind !== "gif"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "kind"],
+        message: "A dynamic sign requires video or gif media.",
+      });
+    }
+    if (sign.difficulty === 3 && sign.media.kind !== "video") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "kind"],
+        message: "A difficulty 3 sign requires video media.",
+      });
+    }
+    if (sign.difficulty === 3 && sign.media.secondAngle?.kind !== undefined &&
+      sign.media.secondAngle.kind !== "video"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "secondAngle", "kind"],
+        message: "A difficulty 3 sign requires video for its second angle.",
+      });
+    }
     if (sign.status === "validated" && !sign.validatedBySigner) {
       ctx.addIssue({
         code: "custom",
@@ -108,7 +146,7 @@ export const signItemSchema = z
   });
 export type SignItem = z.infer<typeof signItemSchema>;
 
-/** The three exercise types shipped by the first Atlas iteration. */
+/** Exercise formats supported by the Atlas lesson player. */
 export const atlasExerciseTypeSchema = z.enum([
   /** Recognise the sign shown in a video or image among several words. */
   "video-recognition",
@@ -116,8 +154,16 @@ export const atlasExerciseTypeSchema = z.enum([
   "sign-to-word",
   /** Pick the sign that matches a shown word. */
   "word-to-sign",
+  /** Match each sign demonstration to its translated word. */
+  "match-pairs",
 ]);
 export type AtlasExerciseType = z.infer<typeof atlasExerciseTypeSchema>;
+
+const choiceExerciseTypeSchema = z.enum([
+  "video-recognition",
+  "sign-to-word",
+  "word-to-sign",
+]);
 
 export const atlasExerciseChoiceSchema = z.object({
   id: z.string().min(1),
@@ -127,11 +173,11 @@ export const atlasExerciseChoiceSchema = z.object({
 });
 export type AtlasExerciseChoice = z.infer<typeof atlasExerciseChoiceSchema>;
 
-export const atlasExerciseSchema = z
+export const atlasChoiceExerciseSchema = z
   .object({
     id: z.string().min(1),
     lessonId: z.string().min(1),
-    type: atlasExerciseTypeSchema,
+    type: choiceExerciseTypeSchema,
     /** Instruction shown above the exercise, per locale. */
     prompt: localizedTextSchema,
     /** The sign the exercise is about. */
@@ -193,6 +239,43 @@ export const atlasExerciseSchema = z
       }
     }
   });
+
+export const atlasMatchPairSchema = z.strictObject({
+  id: z.string().min(1),
+  media: mediaSourceSchema,
+  label: localizedTextSchema,
+});
+export type AtlasMatchPair = z.infer<typeof atlasMatchPairSchema>;
+
+export const atlasMatchPairsExerciseSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    lessonId: z.string().min(1),
+    type: z.literal("match-pairs"),
+    prompt: localizedTextSchema,
+    pairs: z.array(atlasMatchPairSchema).min(2),
+  })
+  .superRefine((exercise, ctx) => {
+    const pairIds = new Set<string>();
+    for (const [index, pair] of exercise.pairs.entries()) {
+      if (pairIds.has(pair.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["pairs", index, "id"],
+          message: `Duplicate pair id "${pair.id}" in exercise "${exercise.id}".`,
+        });
+      }
+      pairIds.add(pair.id);
+    }
+  });
+export type AtlasMatchPairsExercise = z.infer<
+  typeof atlasMatchPairsExerciseSchema
+>;
+
+export const atlasExerciseSchema = z.discriminatedUnion("type", [
+  atlasChoiceExerciseSchema,
+  atlasMatchPairsExerciseSchema,
+]);
 export type AtlasExercise = z.infer<typeof atlasExerciseSchema>;
 
 /** How a lesson becomes available to the learner. */
@@ -586,21 +669,23 @@ function checkExercises(
       });
     }
 
-    if (!signById.has(exercise.signId)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["exercises", exerciseIndex, "signId"],
-        message: `Exercise "${exercise.id}" references unknown sign "${exercise.signId}".`,
-      });
-    }
-
-    for (const [choiceIndex, choice] of exercise.choices.entries()) {
-      if (choice.signId !== undefined && !signById.has(choice.signId)) {
+    if (exercise.type !== "match-pairs") {
+      if (!signById.has(exercise.signId)) {
         ctx.addIssue({
           code: "custom",
-          path: ["exercises", exerciseIndex, "choices", choiceIndex, "signId"],
-          message: `Choice "${choice.id}" of exercise "${exercise.id}" references unknown sign "${choice.signId}".`,
+          path: ["exercises", exerciseIndex, "signId"],
+          message: `Exercise "${exercise.id}" references unknown sign "${exercise.signId}".`,
         });
+      }
+
+      for (const [choiceIndex, choice] of exercise.choices.entries()) {
+        if (choice.signId !== undefined && !signById.has(choice.signId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["exercises", exerciseIndex, "choices", choiceIndex, "signId"],
+            message: `Choice "${choice.id}" of exercise "${exercise.id}" references unknown sign "${choice.signId}".`,
+          });
+        }
       }
     }
   }

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { atlasCurriculumSchema, type AtlasCurriculum } from "@olympe/contracts";
-import { atlasCurriculum } from "./index";
+import {
+  atlasExerciseSchema,
+  atlasCurriculumSchema,
+  signItemSchema,
+  type AtlasCurriculum,
+} from "@olympe/contracts";
+import { atlasCurriculum, DEMO_SIGN_LANGUAGE } from "./index";
 
 function clone(curriculum: AtlasCurriculum): AtlasCurriculum {
   return structuredClone(curriculum);
@@ -12,15 +17,16 @@ describe("seed curriculum", () => {
     expect(result.success).toBe(true);
   });
 
-  it("ships three tracks, six lessons and fifteen signs", () => {
-    expect(atlasCurriculum.tracks).toHaveLength(3);
-    expect(atlasCurriculum.lessons).toHaveLength(6);
-    expect(atlasCurriculum.signs).toHaveLength(15);
+  it("ships four tracks, seven lessons and eighteen signs", () => {
+    expect(atlasCurriculum.tracks).toHaveLength(4);
+    expect(atlasCurriculum.lessons).toHaveLength(7);
+    expect(atlasCurriculum.signs).toHaveLength(18);
   });
 
   it("covers every exercise type", () => {
     const types = new Set(atlasCurriculum.exercises.map((exercise) => exercise.type));
     expect([...types].sort()).toEqual([
+      "match-pairs",
       "sign-to-word",
       "video-recognition",
       "word-to-sign",
@@ -51,12 +57,60 @@ describe("seed curriculum", () => {
     }
   });
 
+  it("uses one undetermined ISO 639-3 language code and valid movement media", () => {
+    expect(new Set(atlasCurriculum.signs.map((sign) => sign.signLanguage))).toEqual(
+      new Set([DEMO_SIGN_LANGUAGE]),
+    );
+    expect(DEMO_SIGN_LANGUAGE).toMatch(/^[a-z]{3}$/);
+
+    for (const sign of atlasCurriculum.signs) {
+      if (sign.movementType === "dynamic") {
+        expect(["video", "gif"]).toContain(sign.media.kind);
+      }
+      if (sign.difficulty === 3) {
+        expect(sign.media.kind).toBe("video");
+        expect(sign.media.secondAngle?.kind ?? "video").toBe("video");
+      }
+    }
+  });
+
   it("gives every exercise a text alternative for its media", () => {
     for (const exercise of atlasCurriculum.exercises) {
-      expect(exercise.textAlternative.en.length).toBeGreaterThan(0);
-      expect(exercise.textAlternative.fr.length).toBeGreaterThan(0);
-      expect(exercise.textAlternative.mg.length).toBeGreaterThan(0);
+      if (exercise.type === "match-pairs") {
+        for (const pair of exercise.pairs) {
+          expect(pair.media.alt.en.length).toBeGreaterThan(0);
+          expect(pair.media.alt.fr.length).toBeGreaterThan(0);
+          expect(pair.media.alt.mg.length).toBeGreaterThan(0);
+          expect(pair.label.en.length).toBeGreaterThan(0);
+          expect(pair.label.fr.length).toBeGreaterThan(0);
+          expect(pair.label.mg.length).toBeGreaterThan(0);
+        }
+      } else {
+        expect(exercise.textAlternative.en.length).toBeGreaterThan(0);
+        expect(exercise.textAlternative.fr.length).toBeGreaterThan(0);
+        expect(exercise.textAlternative.mg.length).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it("models match pairs without choice-specific answer fields", () => {
+    const matchExercise = atlasCurriculum.exercises.find(
+      (exercise) => exercise.type === "match-pairs",
+    );
+    expect(matchExercise).toBeDefined();
+    expect(matchExercise?.type).toBe("match-pairs");
+    expect(matchExercise !== undefined && "signId" in matchExercise).toBe(false);
+    expect(
+      matchExercise !== undefined && "correctChoiceId" in matchExercise,
+    ).toBe(false);
+
+    expect(
+      atlasExerciseSchema.safeParse({
+        ...matchExercise,
+        signId: "sign-hello",
+        correctChoiceId: "choice-1",
+      }).success,
+    ).toBe(false);
   });
 
   it("orders lessons inside each track from 1", () => {
@@ -80,6 +134,39 @@ describe("seed curriculum", () => {
 });
 
 describe("curriculum validation failures", () => {
+  it("accepts a static sign with image media", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.movementType = "static";
+    sign.media.kind = "image";
+    sign.media.src = "/media/atlas/placeholder/static.png";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(true);
+  });
+
+  it("rejects dynamic signs with image media", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.movementType = "dynamic";
+    sign.media.kind = "image";
+    sign.media.src = "/media/atlas/placeholder/dynamic.png";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
+  it("rejects difficulty 3 signs without video media", () => {
+    const sign = clone(atlasCurriculum).signs.find((item) => item.difficulty === 3)!;
+    sign.media.kind = "gif";
+    sign.media.src = "/media/atlas/placeholder/difficulty-three.gif";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
+  it("rejects non ISO 639-3 language codes", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.signLanguage = "en";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
   it("rejects duplicate ids", () => {
     const broken = clone(atlasCurriculum);
     const firstSign = broken.signs[0];
@@ -155,7 +242,9 @@ describe("curriculum validation failures", () => {
 
   it("rejects an exercise whose correct choice is not offered", () => {
     const broken = clone(atlasCurriculum);
-    const exercise = broken.exercises[0]!;
+    const exercise = broken.exercises.find(
+      (item) => item.type !== "match-pairs",
+    )!;
     exercise.correctChoiceId = "not-a-choice";
 
     const result = atlasCurriculumSchema.safeParse(broken);

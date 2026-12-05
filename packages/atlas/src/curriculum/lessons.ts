@@ -3,9 +3,8 @@ import type { AtlasLesson, AtlasTrack } from "@olympe/contracts";
 /**
  * Seed tracks and lessons.
  *
- * Three tracks are seeded (greetings, daily life, emergencies). The
- * "alphabet" category exists in the schema but ships no track yet, so the
- * learning path stays small and reviewable.
+ * Four tracks are seeded: greetings, daily life, emergencies and an alphabet
+ * introduction with draft-only letter placeholders.
  *
  * The path is linear across tracks: the first lesson of a track unlocks once
  * the last lesson of the previous track is completed, except for the very
@@ -48,6 +47,18 @@ export const seedTracks: AtlasTrack[] = [
     },
     lessonIds: ["lesson-emergencies-1", "lesson-emergencies-2"],
   },
+  {
+    id: "track-alphabet",
+    category: "alphabet",
+    order: 4,
+    title: { en: "Alphabet", fr: "Alphabet", mg: "Abidy" },
+    description: {
+      en: "Explore three draft letter placeholders while the sign language is being selected.",
+      fr: "Découvrez trois placeholders de lettres en attendant le choix de la langue des signes.",
+      mg: "Hijery santionan-litera telo mandra-pisafidianana ny tenin'ny tanana.",
+    },
+    lessonIds: ["lesson-alphabet-1"],
+  },
 ];
 
 export const seedLessons: AtlasLesson[] = [
@@ -57,7 +68,11 @@ export const seedLessons: AtlasLesson[] = [
     order: 1,
     title: { en: "First words", fr: "Premiers mots", mg: "Tenin'ny voalohany" },
     signIds: ["sign-hello", "sign-thank-you", "sign-goodbye"],
-    exerciseIds: ["ex-hello-recognition", "ex-thank-you-word"],
+    exerciseIds: [
+      "ex-hello-recognition",
+      "ex-thank-you-word",
+      "ex-greetings-match",
+    ],
     unlockRule: { type: "start" },
   },
   {
@@ -104,5 +119,14 @@ export const seedLessons: AtlasLesson[] = [
     signIds: ["sign-danger", "sign-hospital", "sign-ambulance"],
     exerciseIds: ["ex-danger-recognition", "ex-ambulance-sign"],
     unlockRule: { type: "min-mastery", lessonId: "lesson-emergencies-1", minMastery: 0.6 },
+  },
+  {
+    id: "lesson-alphabet-1",
+    trackId: "track-alphabet",
+    order: 1,
+    title: { en: "Letters A to C", fr: "Lettres A à C", mg: "Litera A hatramin'ny C" },
+    signIds: ["sign-letter-a", "sign-letter-b", "sign-letter-c"],
+    exerciseIds: ["ex-letter-a", "ex-letter-b", "ex-letter-c"],
+    unlockRule: { type: "lesson-completed", lessonId: "lesson-emergencies-2" },
   },
 ];

@@ -1,5 +1,51 @@
 import type { SignItem } from "@olympe/contracts";
 
+/** Undetermined until the demo sign language has been selected. */
+export const DEMO_SIGN_LANGUAGE = "und" as const;
+
+const ALPHABET_LETTERS = [
+  { letter: "A", french: "Lettre A", malagasy: "Litera A" },
+  { letter: "B", french: "Lettre B", malagasy: "Litera B" },
+  { letter: "C", french: "Lettre C", malagasy: "Litera C" },
+] as const;
+
+const alphabetPlaceholderSigns: SignItem[] = ALPHABET_LETTERS.map(
+  ({ letter, french, malagasy }) => {
+    const name = {
+      en: `Letter ${letter}`,
+      fr: french,
+      mg: malagasy,
+    };
+    const pendingDescription = {
+      en: `The handshape for letter ${letter} has not been selected or reviewed. This placeholder is not a signing instruction.`,
+      fr: `La configuration manuelle de la lettre ${letter} reste à définir et à faire valider. Ce placeholder n'est pas une instruction de signe.`,
+      mg: `Mbola tsy voafaritra sy nodinihina ny endriky ny tanana ho an'ny litera ${letter}. Tsy toromarika amin'ny tenin'ny tanana ity santionany ity.`,
+    };
+
+    return {
+      id: `sign-letter-${letter.toLowerCase()}`,
+      slug: `letter-${letter.toLowerCase()}`,
+      category: "alphabet",
+      signLanguage: DEMO_SIGN_LANGUAGE,
+      movementType: "static",
+      difficulty: 1,
+      translations: name,
+      gestureDescription: pendingDescription,
+      media: {
+        kind: "image",
+        src: `/media/atlas/placeholder/letter-${letter.toLowerCase()}.png`,
+        alt: pendingDescription,
+        captions: pendingDescription,
+        placeholder: true,
+        loop: false,
+        slowMotionAvailable: false,
+      },
+      validatedBySigner: false,
+      status: "draft",
+    };
+  },
+);
+
 /**
  * Seed signs for the Atlas curriculum.
  *
@@ -16,6 +62,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-hello",
     slug: "hello",
     category: "greetings",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Hello", fr: "Bonjour", mg: "Manao ahoana" },
     gestureDescription: {
@@ -51,6 +99,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-thank-you",
     slug: "thank-you",
     category: "greetings",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Thank you", fr: "Merci", mg: "Misaotra" },
     gestureDescription: {
@@ -82,6 +132,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-goodbye",
     slug: "goodbye",
     category: "greetings",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Goodbye", fr: "Au revoir", mg: "Veloma" },
     gestureDescription: {
@@ -113,6 +165,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-please",
     slug: "please",
     category: "greetings",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Please", fr: "S'il vous plaît", mg: "Azafady" },
     gestureDescription: {
@@ -121,8 +175,8 @@ export const seedSigns: SignItem[] = [
       mg: "Tapiro ny tanana tsy misy rindrina eo amin'ny tenda, ny tariby mitondra, ary akao ringana kely eo amin'ny fo.",
     },
     media: {
-      kind: "image",
-      src: "/media/atlas/placeholder/please-primary.png",
+      kind: "video",
+      src: "/media/atlas/placeholder/please-primary.mp4",
       alt: {
         en: "A flat hand resting on the chest over the heart.",
         fr: "Une main à plat posée sur la poitrine au-dessus du cœur.",
@@ -134,8 +188,8 @@ export const seedSigns: SignItem[] = [
         mg: "Ny ramanin-tanana miangona, ny rambony akaiky, ny tanana tsy misy rindrina eo amin'ny tenda.",
       },
       placeholder: true,
-      loop: false,
-      slowMotionAvailable: false,
+      loop: true,
+      slowMotionAvailable: true,
     },
     validatedBySigner: false,
     status: "draft",
@@ -144,6 +198,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-sorry",
     slug: "sorry",
     category: "greetings",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Sorry", fr: "Pardon", mg: "Mila miala tsiny" },
     gestureDescription: {
@@ -175,6 +231,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-water",
     slug: "water",
     category: "daily-life",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Water", fr: "Eau", mg: "Rano" },
     gestureDescription: {
@@ -183,8 +241,8 @@ export const seedSigns: SignItem[] = [
       mg: "Tana-tsy misy rindrina, ny ramanin-tanana miangona, ary kapihana roa ny rakin-kinga eo amin'ny tandroka.",
     },
     media: {
-      kind: "image",
-      src: "/media/atlas/placeholder/water-primary.png",
+      kind: "video",
+      src: "/media/atlas/placeholder/water-primary.mp4",
       alt: {
         en: "An index finger tapping the chin twice.",
         fr: "Un index qui tape deux fois sur le menton.",
@@ -196,8 +254,8 @@ export const seedSigns: SignItem[] = [
         mg: "Ny ramanin-tanana hafa mijanona voahodidina ao anaty tanana.",
       },
       placeholder: true,
-      loop: false,
-      slowMotionAvailable: false,
+      loop: true,
+      slowMotionAvailable: true,
     },
     validatedBySigner: false,
     status: "draft",
@@ -206,6 +264,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-food",
     slug: "food",
     category: "daily-life",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Food", fr: "Nourriture", mg: "Sakafo" },
     gestureDescription: {
@@ -237,6 +297,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-family",
     slug: "family",
     category: "daily-life",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Family", fr: "Famille", mg: "Fianakaviana" },
     gestureDescription: {
@@ -272,6 +334,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-friend",
     slug: "friend",
     category: "daily-life",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Friend", fr: "Ami", mg: "Namana" },
     gestureDescription: {
@@ -280,8 +344,8 @@ export const seedSigns: SignItem[] = [
       mg: "Ahatrao ny rakin-kinga roa miangona, dia ovao izay iray ambony amin'ny hafa tsy manary.",
     },
     media: {
-      kind: "image",
-      src: "/media/atlas/placeholder/friend-primary.png",
+      kind: "video",
+      src: "/media/atlas/placeholder/friend-primary.mp4",
       alt: {
         en: "Two index fingers hooked together.",
         fr: "Deux index crochés l'un dans l'autre.",
@@ -293,8 +357,8 @@ export const seedSigns: SignItem[] = [
         mg: "Ny ramanin-tanana hafa voatohy ho poing.",
       },
       placeholder: true,
-      loop: false,
-      slowMotionAvailable: false,
+      loop: true,
+      slowMotionAvailable: true,
     },
     validatedBySigner: false,
     status: "draft",
@@ -303,6 +367,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-home",
     slug: "home",
     category: "daily-life",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 1,
     translations: { en: "Home", fr: "Maison", mg: "Trano" },
     gestureDescription: {
@@ -311,8 +377,8 @@ export const seedSigns: SignItem[] = [
       mg: "Tapaho ny tapa-tanana roa mifanentraka mba hahatonga endrika trano, dia kapihana roa ny trano.",
     },
     media: {
-      kind: "image",
-      src: "/media/atlas/placeholder/home-primary.png",
+      kind: "video",
+      src: "/media/atlas/placeholder/home-primary.mp4",
       alt: {
         en: "Two flat hands meeting at the fingertips to form a roof.",
         fr: "Deux mains à plat qui se rejoignent du bout des doigts pour former un toit.",
@@ -324,8 +390,8 @@ export const seedSigns: SignItem[] = [
         mg: "Ny tanana manao tetrahedrana ambony ambonin'ny loha.",
       },
       placeholder: true,
-      loop: false,
-      slowMotionAvailable: false,
+      loop: true,
+      slowMotionAvailable: true,
     },
     validatedBySigner: false,
     status: "draft",
@@ -334,6 +400,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-help",
     slug: "help",
     category: "emergencies",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Help", fr: "Aide", mg: "Fanampiana" },
     gestureDescription: {
@@ -365,6 +433,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-danger",
     slug: "danger",
     category: "emergencies",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 3,
     translations: { en: "Danger", fr: "Danger", mg: "Loza" },
     gestureDescription: {
@@ -373,8 +443,8 @@ export const seedSigns: SignItem[] = [
       mg: "Asehony ny rakin-kinga ary akao eo amin'ny lanjana iray eo alohana ny tenda amin'ny endrika mahatsiaro.",
     },
     media: {
-      kind: "gif",
-      src: "/media/atlas/placeholder/danger-primary.gif",
+      kind: "video",
+      src: "/media/atlas/placeholder/danger-primary.mp4",
       alt: {
         en: "An index finger sweeping side to side in front of the chest.",
         fr: "Un index qui oscille devant la poitrine.",
@@ -387,7 +457,7 @@ export const seedSigns: SignItem[] = [
       },
       placeholder: true,
       loop: true,
-      slowMotionAvailable: false,
+      slowMotionAvailable: true,
     },
     validatedBySigner: false,
     status: "draft",
@@ -396,6 +466,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-doctor",
     slug: "doctor",
     category: "emergencies",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 2,
     translations: { en: "Doctor", fr: "Médecin", mg: "Merimandry" },
     gestureDescription: {
@@ -427,6 +499,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-hospital",
     slug: "hospital",
     category: "emergencies",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 3,
     translations: { en: "Hospital", fr: "Hôpital", mg: "Hopitaly" },
     gestureDescription: {
@@ -435,8 +509,8 @@ export const seedSigns: SignItem[] = [
       mg: "Tapiro ny tanana tsy misy rindrina tariby mitondra eo amin'ny tanana ambony, dia alefa midina manaraka ny tanana roa toy ny famakiana akanjo.",
     },
     media: {
-      kind: "image",
-      src: "/media/atlas/placeholder/hospital-primary.png",
+      kind: "video",
+      src: "/media/atlas/placeholder/hospital-primary.mp4",
       alt: {
         en: "A flat palm resting on the upper arm.",
         fr: "Une paume à plat posée sur le bras supérieur.",
@@ -448,11 +522,11 @@ export const seedSigns: SignItem[] = [
         mg: "Ny ramanin-tanana mitondra mankany am-bongotra amin'ny fanombohana.",
       },
       placeholder: true,
-      loop: false,
-      slowMotionAvailable: false,
+      loop: true,
+      slowMotionAvailable: true,
       secondAngle: {
-        kind: "image",
-        src: "/media/atlas/placeholder/hospital-secondary.png",
+        kind: "video",
+        src: "/media/atlas/placeholder/hospital-secondary.mp4",
       },
     },
     validatedBySigner: false,
@@ -462,6 +536,8 @@ export const seedSigns: SignItem[] = [
     id: "sign-ambulance",
     slug: "ambulance",
     category: "emergencies",
+    signLanguage: DEMO_SIGN_LANGUAGE,
+    movementType: "dynamic",
     difficulty: 3,
     translations: { en: "Ambulance", fr: "Ambulance", mg: "Ambiolansa" },
     gestureDescription: {
@@ -493,4 +569,5 @@ export const seedSigns: SignItem[] = [
     validatedBySigner: false,
     status: "draft",
   },
+  ...alphabetPlaceholderSigns,
 ];
