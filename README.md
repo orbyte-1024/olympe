@@ -4,6 +4,44 @@
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
+## Voice & Audio Generation
+
+The welcome message is pre-generated once per language (`fr`, `mg`, `en`) and served as a static mp3 with a manifest of synchronized subtitle cues. The web player reads `apps/web/public/audio/manifest.json` and falls back to the browser `speechSynthesis` API when an audio file is missing, invalid, or unavailable offline.
+
+### Environment variables
+
+Add these values to your local `.env` or `.env.local` file:
+
+```bash
+# Comma-separated ElevenLabs API keys used with circular rotation.
+ELEVENLABS_API_KEYS=key-one,key-two,key-three
+ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM
+ELEVENLABS_MODEL_ID=eleven_multilingual_v2
+
+# Optional: overrides the product name used in the generated scripts.
+APP_NAME=Inclusion Kit
+```
+
+Never commit real API keys. The generator reads them only from the environment.
+
+### Generate or update the static audio
+
+```bash
+pnpm voice:generate
+```
+
+This writes `apps/web/public/audio/welcome-fr.mp3`, `welcome-mg.mp3`, `welcome-en.mp3`, and regenerates `apps/web/public/audio/manifest.json` with the public paths, estimated duration, size, SHA-256 hash, transcript, and subtitle cues.
+
+To refresh only the manifest without calling ElevenLabs (useful in CI or without credentials):
+
+```bash
+pnpm voice:generate --dry-run
+```
+
+### Attribution
+
+When the ElevenLabs free plan is used, keep the required attribution visible in the product: **Voice powered by ElevenLabs**.
+
 ## CI/CD Pipeline
 
 The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
