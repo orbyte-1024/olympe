@@ -1,15 +1,14 @@
 import { createApiClient, type ApiClient } from "@olympe/contracts";
 import { useEffect, useState } from "react";
 import { browser } from "wxt/browser";
-import type { ContentMessage } from "../content";
+import type { ContentMessage, SubtitleReport } from "../content";
 import { DEFAULT_COMFORT, parseComfort, STORAGE_KEY, type Comfort, type Contrast, type TextSize } from "../../lib/comfort";
 import { detectLocale, LOCALES, MESSAGES, type Locale } from "../../lib/i18n";
 import type { ReaderState } from "../../lib/reader";
 import { simplifySelection, type Simplified } from "../../lib/simplify";
+import { API_KEY, apiOrigin, DEFAULT_API } from "../../lib/transcribe";
 
 const LOCALE_KEY = "olympe:locale";
-const API_KEY = "olympe:api-url";
-const DEFAULT_API = import.meta.env.WXT_WEBAPP_URL || "http://localhost:3000";
 const CONTENT_SCRIPT = "/content-scripts/content.js";
 const SCRIPT_ID = "olympe-comfort";
 const EVERY_SITE = { origins: ["http://*/*", "https://*/*"] };
@@ -30,7 +29,13 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<Simplified>();
+  const [subtitles, setSubtitles] = useState<SubtitleReport>({ videos: [], state: { status: "off" } });
+  const [videoIndex, setVideoIndex] = useState(0);
+  // Kept apart from the report: the next poll would otherwise erase it before it is read.
+  const [denied, setDenied] = useState(false);
   const t = MESSAGES[locale];
+  const live = subtitles.state.status === "loading" || subtitles.state.status === "active";
+  const subtitleError = denied && !live ? "permission" : subtitles.state.error;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -50,12 +55,22 @@ export default function App() {
         await browser.scripting.executeScript({ target: { tabId: tab!.id! }, files: [CONTENT_SCRIPT] });
         setTabId(tab!.id);
         setReading((await send(tab!.id!, { type: "olympe:state" })) as ReaderState);
+        const report = (await send(tab!.id!, { type: "olympe:subtitles" })) as SubtitleReport;
+        setSubtitles(report);
+        setVideoIndex(report.index ?? Math.max(0, report.videos.findIndex((video) => video.playing)));
       } catch {
         // Browser pages (chrome://, the web store, PDF viewer) refuse scripts.
         setRestricted(true);
       }
     })();
   }, []);
+
+  // While the popup is open, follow the subtitles' progress and the videos the page adds or removes.
+  useEffect(() => {
+    if (tabId === undefined) return;
+    const timer = setInterval(() => void send(tabId, { type: "olympe:subtitles" }).then((report) => setSubtitles(report as SubtitleReport)).catch(() => undefined), 1000);
+    return () => clearInterval(timer);
+  }, [tabId]);
 
   function send(id: number, message: ContentMessage) {
     return browser.tabs.sendMessage(id, message);
@@ -81,12 +96,7 @@ export default function App() {
     if (tabId === undefined) return;
     setResult(undefined);
     setNotice("");
-    let origin: string | undefined;
-    try {
-      origin = new URL(apiUrl).origin;
-    } catch {
-      origin = undefined;
-    }
+    const origin = apiOrigin(apiUrl);
     // Ask for the API origin first, while the click still counts as a user gesture.
     const granted = origin ? await browser.permissions.request({ origins: [`${origin}/*`] }).catch(() => false) : false;
     const selection = (await send(tabId, { type: "olympe:selection" })) as string;
@@ -95,6 +105,28 @@ export default function App() {
     const client = granted ? createApiClient({ baseUrl: apiUrl, retries: 1, timeoutMs: 15_000 }) : unreachable;
     setResult(await simplifySelection(selection, locale, client));
     setBusy(false);
+  }
+
+  async function startSubtitles() {
+    if (tabId === undefined) return;
+    const origin = apiOrigin(apiUrl);
+    // Asked on this click, while it still counts as a user gesture: the audio goes to this origin only.
+    const granted = origin ? await browser.permissions.request({ origins: [`${origin}/*`] }).catch(() => false) : false;
+    setDenied(!granted);
+    if (!granted) return;
+    setSubtitles((await send(tabId, { type: "olympe:subtitles-start", index: videoIndex, locale })) as SubtitleReport);
+  }
+
+  async function stopSubtitles() {
+    if (tabId === undefined) return;
+    setSubtitles((await send(tabId, { type: "olympe:subtitles-stop" })) as SubtitleReport);
+  }
+
+  async function lookAgain() {
+    if (tabId === undefined) return;
+    const report = (await send(tabId, { type: "olympe:subtitles" })) as SubtitleReport;
+    setSubtitles(report);
+    setVideoIndex(Math.max(0, report.videos.findIndex((video) => video.playing)));
   }
 
   async function toggleEverySite(on: boolean) {
@@ -170,6 +202,50 @@ export default function App() {
         <input type="checkbox" checked={comfort.reduceMotion} onChange={(event) => update({ ...comfort, reduceMotion: event.target.checked })} />
         <span>{t.reduceMotion}</span>
       </label>
+
+      <section aria-labelledby="subtitles-title">
+        <h2 id="subtitles-title">{t.subtitles}</h2>
+        <p className="hint" id="subtitles-hint">
+          {t.subtitlesHint}
+        </p>
+        {!restricted && subtitles.videos.length === 0 && (
+          <div className="row">
+            <p className="hint grow">{t.noVideo}</p>
+            <button type="button" className="secondary" onClick={() => void lookAgain()}>
+              {t.lookAgain}
+            </button>
+          </div>
+        )}
+        {subtitles.videos.length > 1 && (
+          <fieldset disabled={live}>
+            <legend className="sr-only">{t.video}</legend>
+            {subtitles.videos.map((video) => (
+              <label key={video.index} className="check">
+                <input type="radio" name="video" checked={videoIndex === video.index} onChange={() => setVideoIndex(video.index)} />
+                <span>
+                  {t.video} {video.index + 1}
+                  {video.label && ` · ${video.label}`} · {video.width}×{video.height}
+                  {video.playing && ` · ${t.playing}`}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <div className="row">
+          {live ? (
+            <button type="button" onClick={() => void stopSubtitles()}>
+              {t.stopSubtitles}
+            </button>
+          ) : (
+            <button type="button" disabled={restricted || subtitles.videos.length === 0} aria-describedby="subtitles-hint" onClick={() => void startSubtitles()}>
+              {t.startSubtitles}
+            </button>
+          )}
+        </div>
+        <p className={subtitleError && !live ? "notice" : "hint"} aria-live="polite">
+          {subtitleError ? t.subtitleErrors[subtitleError] : t.subtitleStatus[subtitles.state.status]}
+        </p>
+      </section>
 
       <section aria-labelledby="read-title">
         <h2 id="read-title">{t.readAloud}</h2>
