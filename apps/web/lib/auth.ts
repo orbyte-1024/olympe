@@ -4,8 +4,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous, emailOTP } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
-import { db } from "@/db/client";
-import { accessibilityProfiles, atlasProgress } from "@/db/schema";
+import { db } from "../db/client";
+import { accessibilityProfiles, atlasProgress } from "../db/schema";
 import { sendOtpEmail } from "./auth-email";
 
 const webUrl = process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_WEBAPP_URL ?? "http://localhost:3000";
