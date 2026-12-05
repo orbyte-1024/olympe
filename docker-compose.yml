@@ -10,3 +10,21 @@ services:
     environment:
       NODE_ENV: production
     restart: unless-stopped
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: olympe
+      POSTGRES_PASSWORD: olympe
+      POSTGRES_DB: olympe
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olympe -d olympe"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
