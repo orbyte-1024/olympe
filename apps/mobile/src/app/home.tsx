@@ -1,14 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError, type FaqResponse } from '@olympe/contracts';
-import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import { VoiceDictation } from '@/components/voice-dictation';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { API_BASE_URL, api, networkStats } from '@/lib/api';
+import { API_BASE_URL, api, authClient, networkStats } from '@/lib/api';
 import { setLiteSetting, useLiteMode, type LiteSetting } from '@/lib/lite-mode';
 import { useConnection } from '@/lib/network';
 import { telemetry } from '@/lib/telemetry';
@@ -50,10 +50,17 @@ function errorMessage(error: unknown) {
 }
 
 export default function HomeScreen() {
-  const router = useRouter();
   const theme = useTheme();
+  const router = useRouter();
   const { settings: atlasSettings } = useAtlasAccessibility();
   const atlasText = (key: string) => atlasMessage(atlasSettings.locale, key);
+  const account = authClient.useSession().data?.user;
+
+  const signOut = async () => {
+    // Offline sign-out still forgets the session on this phone.
+    await authClient.signOut().catch(() => undefined);
+    router.replace('/login');
+  };
   const connection = useConnection();
   const { setting, lite, ready } = useLiteMode(connection);
   const { requests } = useSyncExternalStore(networkStats.subscribe, networkStats.get, networkStats.initial);
@@ -240,6 +247,24 @@ export default function HomeScreen() {
               </Text>
             </Pressable>
           )}
+        </View>
+
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
+            Compte
+          </Text>
+          <Text style={[styles.bannerText, { color: theme.textSecondary }]}>
+            {account && !account.isAnonymous ? `Connecté avec ${account.email}.` : 'Vous utilisez Olympe sans compte. Vos réglages restent sur ce téléphone.'}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void (account && !account.isAnonymous ? signOut() : router.replace('/login'))}
+            style={[styles.secondaryButton, { borderColor: theme.backgroundSelected }]}
+          >
+            <Text style={[styles.segmentText, { color: theme.text }]}>
+              {account && !account.isAnonymous ? 'Se déconnecter' : 'Se connecter ou créer un compte'}
+            </Text>
+          </Pressable>
         </View>
 
         <Text style={[styles.footnote, { color: theme.textSecondary }]}>

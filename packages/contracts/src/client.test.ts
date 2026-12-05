@@ -70,4 +70,21 @@ describe("createApiClient", () => {
     await client(fetchImpl).telemetry([{ name: "app.open", at: 1 }]);
     expect(JSON.parse(String(fetchImpl.mock.calls[0]![1]!.body))).toEqual({ events: [{ name: "app.open", at: 1 }] });
   });
+
+  it("reports a missing session as unauthorized without retrying", async () => {
+    const fetchImpl = vi.fn(async () => json({ error: "unauthorized" }, 401));
+    await expect(client(fetchImpl).me()).rejects.toMatchObject({ kind: "unauthorized", status: 401 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves reading preferences with PUT", async () => {
+    const preferences = { textSize: "l", contrast: true, reduceMotion: false, dyslexiaFont: true, palette: "neutral" } as const;
+    const fetchImpl = vi.fn(async () => json(preferences));
+    await expect(client(fetchImpl).savePreferences(preferences)).resolves.toEqual(preferences);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://olympe.test/api/me/preferences",
+      expect.objectContaining({ method: "PUT", body: JSON.stringify(preferences) }),
+    );
+  });
 });
+

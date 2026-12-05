@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { apiError, rateLimited, withRequest } from "@/lib/api/http";
+import { limitRequest } from "@/lib/assistant/rate-limit";
 import { ElevenLabsClient, ElevenLabsError } from "@/lib/voice/elevenlabs-client";
 
 const MAX_CHARS = 900;
@@ -9,12 +10,16 @@ function getClient() {
   return client;
 }
 
-export async function POST(request: Request) {
+export const POST = withRequest(async (request) => {
+  // ElevenLabs bills per character: the same quota as the other AI routes.
+  const retryAfter = limitRequest(request, "tts");
+  if (retryAfter !== null) return rateLimited(retryAfter);
+
   const payload = (await request.json().catch(() => null)) as { text?: unknown } | null;
   const text = typeof payload?.text === "string" ? payload.text.trim() : "";
 
   if (text.length === 0 || text.length > MAX_CHARS) {
-    return NextResponse.json({ error: "invalid_text" }, { status: 400 });
+    return apiError(400, "invalid_text");
   }
 
   try {
@@ -25,8 +30,8 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof ElevenLabsError && error.code === "no_keys") {
-      return NextResponse.json({ error: "tts_unconfigured" }, { status: 503 });
+      return apiError(503, "tts_unconfigured");
     }
-    return NextResponse.json({ error: "tts_unavailable" }, { status: 502 });
+    return apiError(502, "tts_unavailable");
   }
-}
+});

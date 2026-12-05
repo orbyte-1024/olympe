@@ -86,6 +86,35 @@ Reset the local database (destroys all local data, then replays migrations):
 docker compose down -v && docker compose up -d db && pnpm --filter web db:migrate
 ```
 
+## Web API
+
+Every route lives under `apps/web/app/api` and validates its input with the Zod schemas of
+`@olympe/contracts`. Web and mobile call it through the same typed client,
+`createApiClient()`.
+
+| Route | Auth | Purpose |
+| --- | --- | --- |
+| `POST /api/assistant` | guest | Hermès: reply and interface actions |
+| `GET /api/faq?locale=` | guest | Event FAQ in fr, mg or en |
+| `POST /api/telemetry` | guest | Anonymous product events |
+| `POST /api/stt` | guest | Voice dictation (multipart audio) |
+| `POST /api/tts` | guest | Welcome voice |
+| `GET /api/me` | session | Signed-in user and saved reading settings |
+| `PUT /api/me/preferences` | session | Save reading settings (display settings only, no health data) |
+| `/api/auth/*` | | Better Auth (sign-in, sign-up, sessions, account deletion) |
+
+- **Errors.** Every error is `{ "error": "<code>", "issues"?: [{ "path", "code" }] }`. A 400 lists
+  the invalid fields; nothing echoes user input, internal messages or stacks. Without a session,
+  the response is 401 `unauthorized`, before any user data is read. When limited, the response
+  is 429 `rate_limited` with `Retry-After`.
+- **Tracing.** Each response carries `X-Request-Id` (Vercel's id in production), and the server
+  logs one JSON line per request (`api.request`: method, path, status, duration), with no bodies,
+  headers or identities.
+- **Versioning.** Contracts change only in a backward-compatible way (new optional fields, new
+  routes) while web and mobile ship from this repository. Removing or renaming a field means a
+  new route (`/api/v2/...`), kept next to the old one until the mobile release that stopped using
+  it has replaced the previous one. A schema change breaks typecheck at every call site.
+
 ## Voice & Audio Generation
 
 The welcome message is pre-generated once per language (`fr`, `mg`, `en`) and served as a static mp3 with a manifest of synchronized subtitle cues. The web player reads `apps/web/public/audio/manifest.json` and falls back to the browser `speechSynthesis` API when an audio file is missing, invalid, or unavailable offline.
@@ -218,6 +247,14 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   Vercel URL. It is inlined in the bundle, so it must never hold a secret: AI and voice
   keys stay on the web server. Left empty in development, the app calls port 3000 of the
   computer running Metro.
+- **Accounts.** The sign-in screen uses the web server's Better Auth through
+  `@better-auth/expo`: email and password, a 6-digit email code, Google (in the system
+  browser; it needs the same Google keys as the web) or a guest session. Passkeys stay
+  web-only. The session cookie is kept in the device keychain (`expo-secure-store`) and
+  sent with every API call, so `/api/me` and the per-session quotas know the account. The
+  server trusts the app's scheme `mobile://`, plus `exp://` in development for Expo Go.
+  Offline, "Continuer sans compte" opens the app without a session, and a saved session
+  opens it directly.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy

@@ -8,12 +8,15 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher"
+import { authClient } from "@/lib/auth-client"
 
 export function Header() {
   const t = useTranslations("header")
   const [isOpen, setIsOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const isScrolled = true
+  // Signed in: the same button opens the account instead of the sign-in page.
+  const accessHref = authClient.useSession().data ? "/account" : "/login"
 
   useEffect(() => {
     if (!isOpen) return
@@ -125,7 +128,7 @@ export function Header() {
             <AccessibilitySettings />
           <div className="hidden md:flex items-center gap-1">
             <Link
-              href="/login"
+              href={accessHref}
               className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 transition-all duration-300 group overflow-hidden ${
                 "border-border"
               }`}
@@ -226,7 +229,7 @@ export function Header() {
               className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
             >
               <Link
-                href="/login"
+                href={accessHref}
                 className={`relative flex items-center gap-0 border rounded-full pl-5 pr-1 py-1 w-fit transition-all duration-300 group overflow-hidden ${
                   "border-border"
                 }`}

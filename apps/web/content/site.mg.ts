@@ -55,7 +55,7 @@ const site: SiteMessages = {
       city: "Antananarivo, Madagasikara",
       faq: "Fanontaniana matetika",
       languages: "Frantsay, malagasy, anglisy",
-      localSettings: "Mijanona ao amin’ny fitaovanao ny fikirakirana",
+      privacy: "Fiarovana ny tsiambaratelo",
       noAccount: "Tsy mila kaonty",
     },
     copyright: "© 2026 Olympe",
@@ -258,6 +258,12 @@ const site: SiteMessages = {
     guestAccount: "Fidirana vahiny",
     signOut: "Hivoaka",
     addPasskey: "Hanampy passkey",
+    deleteAccount: "Hamafa ny kaontiko",
+    deleteConfirmBody: "Ho voafafa avy hatrany ny kaontinao, ny fidiranao, ny passkey-nao ary ny fikiranao voatahiry. Tsy azo averina intsony izany.",
+    deleteConfirm: "Eny, fafao tanteraka",
+    deleteCancel: "Aoka ihany",
+    deleteNeedsFreshSession: "Raha hamafa ny kaontinao, midira indray dia andramo fanindroany.",
+    privacyLink: "Ny fomba fitandremanay ny momba anao",
     passkeyAdded: "Nampiana tao amin’ny kaontinao ny passkey.",
     conversionTitle: "Hitahiry ity kaonty vahiny ity",
     conversionIntro: "Mamoròna kaonty na midira mba hitahirizana ny angon-drakitra mifandray amin’ity fidirana ity.",
@@ -328,6 +334,71 @@ const site: SiteMessages = {
     title: "Tsy misy tambajotra ianao",
     body: "Mbola tsy nosokafana tamin’ity fitaovana ity ity pejy ity. Mbola azo ampiasaina tsy misy tambajotra ny pejy efa notsidihina sy ny fandraisana; miverina ny ambiny rehefa tafaverina ny fifandraisana.",
     home: "Hiverina any amin’ny fandraisana",
+  },
+  privacy: {
+    metaTitle: "Fiarovana ny tsiambaratelo — Olympe",
+    title: "Fiarovana ny tsiambaratelo",
+    updated: "Nohavaozina tamin’ny 5 desambra 2026",
+    intro: "Mandeha na tsy misy kaonty aza i Olympe. Ity pejy ity dia manazava ny angona mandalo amin’ny tolotra, ny antony, ny faharetan’ny fitahirizana azy ary ny fomba hamafana azy.",
+    back: "Hiverina amin’ny fandraisana",
+    sections: [
+      {
+        title: "Tsy misy kaonty",
+        items: [
+          "Mijanona ao amin’ny navigateur na finday anao ny fikirana famakianao (haben’ny soratra, fifanoherana, endri-tsoratra, loko) sy ny fandrosoanao amin’i Atlas.",
+          "Tsy misy zavatra hafa alefa any amin’ny mpizara anay, afa-tsy izay angatahinao: fanontaniana amin’i Hermès, fanoratana amin’ny feo na ny feo fandraisana (jereo eto ambany).",
+        ],
+      },
+      {
+        title: "Misy kaonty",
+        items: [
+          "Tehirizinay ny anaranao, ny adiresy mailakao ary ny tenimiafinao amin’ny endrika voaafina izay tsy azo vakiana intsony.",
+          "Mba hiarovana ny kaontinao, ny fidirana tsirairay dia mitahiry ny daty, ny adiresy IP ary ny karazana navigateur. Lany daty aorian’ny 7 andro ny fidirana.",
+          "Raha manampy passkey ianao, ny lakile ampahibemaso ihany no tehirizinay. Amin’ny Google, mahazo ny anaranao sy ny adiresy mailakao izahay.",
+          "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Mbola mijanona ao amin’ny fitaovanao aloha ny fandrosoana amin’i Atlas.",
+          "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny fahasembananao izahay.",
+        ],
+      },
+      {
+        title: "Hermès, fanoratana amin’ny feo ary feo",
+        items: [
+          "Ny soratra alefanao amin’i Hermès dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
+          "Ny feo noraketina amin’ny fanoratana dia ampitaina amin’i Groq mba ho soratana, avy eo hadinon’i Olympe.",
+          "Ny feo fandraisana dia vokarin’i ElevenLabs avy amin’ny soratra raikitra.",
+          "Manana ny fitsipiny manokana ireo tolotra ireo. Aza mandefa angona manokana saro-pady aminy.",
+        ],
+      },
+      {
+        title: "Antontanisa fampiasana",
+        items: [
+          "Mandefa hetsika tsy mitonona anarana ny fampiharana, ohatra hoe « nosokafana ny fampiharana » na « navelona ny mode maivana », miaraka amin’ny daty.",
+          "Tsy misy famantarana, adiresy IP na soratra malalaka ao anatiny, ary voafafa aorian’ny 90 andro izy ireo. Amin’ny mode maivana, tsy mandefa izany ny fampiharana finday.",
+        ],
+      },
+      {
+        title: "Fampiantranoana sy mpanome tolotra",
+        items: [
+          "Vercel no mampiantrano ny tranonkala ary Neon ny tahiry, amin’ny mpizara any Etazonia.",
+          "Resend no mandefa ny kaody fidirana amin’ny mailaka. Lany daty aorian’ny 5 minitra izy ireo ary voatahiry amin’ny endrika voaafina.",
+          "Ny diarin’ny mpizara dia manoratra ny pejy nantsoina, ny vokatra ary ny faharetany, tsy misy ny votoatin’ny fangatahana. Fotoana fohy ihany no itahirizan’i Vercel azy.",
+        ],
+      },
+      {
+        title: "Cookies",
+        items: [
+          "Misy cookie fidirana, tsy vakian’ny script ao amin’ny pejy, mitazona anao ho tafiditra. Misy cookie iray hafa mitadidy ny fiteny nofidianao.",
+          "Tsy misy cookie dokambarotra na fanaraha-maso.",
+        ],
+      },
+      {
+        title: "Ny zonao",
+        items: [
+          "Avy amin’ny « Kaontiko » dia afaka mijery ny momba anao ianao ary mivoaka.",
+          "Ny bokotra « Hamafa ny kaontiko » dia mamafa avy hatrany ny kaontinao, ny fidiranao, ny passkey-nao ary ny fikiranao voatahiry.",
+          "Manaraka ny lalàna malagasy laharana faha-2014-038 momba ny fiarovana ny angona manokana ireo zo ireo.",
+        ],
+      },
+    ],
   },
 };
 

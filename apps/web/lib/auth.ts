@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -64,6 +65,23 @@ function createAuth() {
     baseURL: webUrl,
     database: drizzleAdapter(db(), { provider: "pg", usePlural: true }),
     emailAndPassword: { enabled: true },
+    // Right to erasure: the account page deletes the user; rows that reference it cascade.
+    user: { deleteUser: { enabled: true } },
+    // Brute-force guard on every auth route, stricter where a guess or an email is at stake.
+    // shortcut: counters live in this instance's memory; switch to storage "database" (one more
+    // table) if auth ever runs on many concurrent instances.
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 100,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 5 },
+        "/sign-in/email-otp": { window: 60, max: 5 },
+        "/email-otp/send-verification-otp": { window: 60, max: 3 },
+        "/sign-in/anonymous": { window: 60, max: 10 },
+      },
+    },
     socialProviders:
       process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
         ? {
@@ -74,7 +92,10 @@ function createAuth() {
           }
         : {},
     // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
-    trustedOrigins: [...new Set([webOrigin, "http://localhost:3000", "mobile://"])],
+    // mobile:// is the app's scheme (apps/mobile/app.json); Expo Go uses exp:// in development only.
+    trustedOrigins: [
+      ...new Set([webOrigin, "http://localhost:3000", "mobile://", ...(process.env.NODE_ENV === "development" ? ["exp://**"] : [])]),
+    ],
     plugins: [
       emailOTP({
         expiresIn: 300,
@@ -90,6 +111,8 @@ function createAuth() {
           await transferLearnerData(anonymousUser.user.id, newUser.user.id);
         },
       }),
+      // Lets the mobile app sign in: it sends its scheme as origin and keeps the session in SecureStore.
+      expo(),
       nextCookies(),
     ],
   });

@@ -1,17 +1,22 @@
 import { telemetryBatchSchema } from "@olympe/contracts";
-import { NextResponse } from "next/server";
-import { clientKey, rateLimit } from "../../../lib/assistant/rate-limit";
+import { invalidRequest, rateLimited, withRequest } from "../../../lib/api/http";
+import { limitRequest } from "../../../lib/assistant/rate-limit";
+import { storeTelemetry } from "../../../lib/telemetry";
 
-export async function POST(request: Request) {
-  const retryAfter = rateLimit(`telemetry:${clientKey(request)}`);
+export const POST = withRequest(async (request) => {
+  const retryAfter = limitRequest(request, "telemetry");
   if (retryAfter !== null) {
-    return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
+    return rateLimited(retryAfter);
   }
 
   const parsed = telemetryBatchSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  if (!parsed.success) return invalidRequest(parsed.error);
 
-  // shortcut: events go to the server log only; send them to a store once someone reads them.
-  console.info(JSON.stringify({ event: "telemetry.batch", count: parsed.data.events.length, names: parsed.data.events.map((e) => e.name) }));
-  return NextResponse.json({ accepted: parsed.data.events.length });
-}
+  try {
+    await storeTelemetry(parsed.data.events);
+  } catch (error) {
+    // Telemetry must never break the app: the batch is dropped, the failure is logged.
+    console.error(JSON.stringify({ event: "telemetry.store_failed", count: parsed.data.events.length, error: String(error) }));
+  }
+  return Response.json({ accepted: parsed.data.events.length });
+});
