@@ -49,6 +49,14 @@ const messages = {
       deuteranopia: "Deutéranopie",
       tritanopia: "Tritanopie",
       intro: "Choisissez les réglages qui facilitent votre lecture.",
+      profiles: "Profils rapides",
+      profile: {
+        lowVision: "Je vois mal",
+        dyslexia: "Dyslexie",
+        motion: "Mouvements gênants",
+      },
+      signHint: "Échanger en signes ?",
+      signLink: "Apprendre la langue des signes",
     },
     voice: {
       firstVisit:

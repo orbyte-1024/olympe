@@ -239,3 +239,92 @@
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* Reading comfort: profiles and visible choices instead of drop-down lists. */
+.settingsGroup {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settingsLegend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.profileButton,
+.choice > span:not(.visuallyHidden) {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.profileButton[aria-pressed="true"],
+.choice input:checked + span {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.profileButton:focus-visible,
+.choice input:focus-visible + span {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* The three "A" grow like the text they set. */
+.choice span[data-size="s"] { font-size: 0.75rem; }
+.choice span[data-size="m"] { font-size: 1rem; }
+.choice span[data-size="l"] { font-size: 1.3125rem; }
+
+.settingsHint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.settingsLink {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.settingsLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
