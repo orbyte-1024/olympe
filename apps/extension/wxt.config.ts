@@ -1,6 +1,12 @@
-import { defineConfig } from 'wxt';
+import { defineConfig } from "wxt";
 
 // See https://wxt.dev/api/reference/wxt/interfaces/inlineconfig.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: ["@wxt-dev/module-react"],
+  manifest: {
+    name: "Olympe Reading Comfort",
+    description: "Larger text, high contrast, a readable font, calmer motion and read-aloud on any website.",
+    // activeTab + scripting: the page is touched only after the user opens the popup on it.
+    permissions: ["storage", "activeTab", "scripting"],
+  },
 });
