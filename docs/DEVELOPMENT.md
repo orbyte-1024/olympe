@@ -252,6 +252,12 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   server trusts the app's scheme `olympe://`, plus `exp://` in development for Expo Go.
   Offline, "Continuer sans compte" opens the app without a session, and a saved session
   opens it directly.
+- **Hermès and Hestia.** The home screen has an "Ask Hermès" field (typed or dictated). Online,
+  it calls `POST /api/assistant`. Offline, or when the server cannot answer, Hestia answers on the
+  phone with the shared parser `@inclusion-kit/ai/commands` (language, text size, read aloud,
+  stop, in fr, mg and en). Actions change the reading settings shared with Atlas
+  (`setAtlasAccessibility`) and read aloud with `expo-speech`; the home reading text follows the
+  chosen size and font. No model is downloaded for this.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy

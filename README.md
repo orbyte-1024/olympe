@@ -42,7 +42,7 @@ Trois principes guident chaque choix :
 | | Sur le web | Sur Android | Dans l’extension |
 | --- | :---: | :---: | :---: |
 | Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | oui |
-| Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | | |
+| Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | oui, et sans réseau (Hestia) | |
 | Simplifier un texte difficile (Ariane) | oui, via Hermès | | oui, sur la sélection |
 | Poser une question sur l’événement (Pythie) | oui | oui | |
 | Dicter au lieu de taper (Écho) | oui | oui, même hors ligne | |
@@ -87,7 +87,7 @@ dans le code, les routes et les variables gardent leurs noms techniques.
 | **Calliope** | Voix d’accueil (ElevenLabs) | La muse dont le nom signifie « belle voix » | En ligne |
 | **Iris** | Traduction entre fr, mg et en | La messagère arc-en-ciel qui relie les mondes | Prête dans `packages/ai`, pas encore branchée |
 | **Hydre** | Chaîne de secours entre Groq, Gemini, OpenRouter et NVIDIA | Coupez une tête, une autre prend le relais | En ligne (serveur) |
-| **Hestia** | IA sur le téléphone, sans réseau | Déesse du foyer, qui ne quitte jamais la maison | Prévue |
+| **Hestia** | Réponses d’Hermès sur le téléphone, sans réseau | Déesse du foyer, qui ne quitte jamais la maison | En ligne (Android) : commandes en fr, mg et en ; un modèle local est prévu |
 | **Atlas** | Apprentissage de la langue des signes | Il porte le monde ; nom choisi par l’équipe pour le module d’apprentissage | En cours |
 
 <p><sub>Illustrations : œuvres du domaine public retravaillées aux couleurs d’Olympe. <a href="docs/readme/pantheon/CREDITS.md">Sources et licences</a>.</sub></p>
