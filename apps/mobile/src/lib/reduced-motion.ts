@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 export { shouldReduceMotion } from './motion-preference';
 
 export function useSystemReducedMotion(): boolean {
-  const [systemPreference, setSystemPreference] = useState(false);
+  const [systemPreference, setSystemPreference] = useState(true);
 
   useEffect(() => {
     let preferenceChanged = false;
