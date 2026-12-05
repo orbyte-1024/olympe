@@ -99,6 +99,8 @@ and in the Vercel project settings in production:
 
 ## Accessibility assistant (web)
 
+Named **Hermès** in the product; see "The AI Family of Olympe" in `ABOUT.md` for every AI name.
+
 The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
 text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/assistant`).
 
