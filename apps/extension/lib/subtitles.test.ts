@@ -4,19 +4,25 @@ import { createSubtitleSession, type SubtitleDeps } from "./subtitles";
 import type { TranscribeResult } from "./transcribe";
 
 type Media = { paused: boolean; ended: boolean; seeking: boolean; currentTime: number };
+type FakeTrack = { kind: "audio" | "video"; stop: ReturnType<typeof vi.fn> };
 
 // A real <video> element whose playback state the test drives; happy-dom does not decode media.
-function fakeVideo(tracks: unknown[] = [{ kind: "audio" }]) {
+function fakeTrack(kind: FakeTrack["kind"] = "audio"): FakeTrack {
+  return { kind, stop: vi.fn() };
+}
+
+function fakeVideo(tracks: FakeTrack[] = [fakeTrack()]) {
   const video = document.createElement("video");
   const media: Media = { paused: true, ended: false, seeking: false, currentTime: 0 };
   for (const key of Object.keys(media) as (keyof Media)[]) {
     Object.defineProperty(video, key, { configurable: true, get: () => media[key], set: (value) => ((media as Record<string, unknown>)[key] = value) });
   }
-  Object.assign(video, { captureStream: () => ({ getAudioTracks: () => tracks }) });
+  Object.assign(video, { captureStream: () => ({ getAudioTracks: () => tracks.filter((track) => track.kind === "audio"), getTracks: () => tracks }) });
   const fire = (type: string) => video.dispatchEvent(new Event(type));
   return {
     video,
     media,
+    tracks,
     play() {
       media.paused = false;
       fire("playing");
@@ -41,7 +47,7 @@ function fakeVideo(tracks: unknown[] = [{ kind: "audio" }]) {
   };
 }
 
-function harness(options: { tracks?: unknown[]; loudness?: number } = {}) {
+function harness(options: { tracks?: FakeTrack[]; loudness?: number } = {}) {
   const player = fakeVideo(options.tracks);
   const recorders: { state: string; stop(): void }[] = [];
   const pending: { audio: Blob; answer: (result: TranscribeResult) => Promise<void> }[] = [];
@@ -82,6 +88,33 @@ afterEach(() => {
 });
 
 describe("subtitle session", () => {
+  it("stops every captured track after the recorder, only once", () => {
+    const tracks = [fakeTrack("audio"), fakeTrack("audio"), fakeTrack("video")];
+    const h = harness({ tracks });
+    h.play();
+    for (const track of tracks) track.stop.mockImplementation(() => expect(h.recorders[0]!.state).toBe("inactive"));
+
+    h.session.stop();
+    expect(h.recorders[0]!.state).toBe("inactive");
+    for (const track of tracks) expect(track.stop).toHaveBeenCalledOnce();
+
+    h.session.stop();
+    for (const track of tracks) expect(track.stop).toHaveBeenCalledOnce();
+  });
+
+  it("stops every captured track when a session error occurs", () => {
+    const tracks = [fakeTrack("audio"), fakeTrack("video")];
+    const h = harness({ tracks });
+    h.play();
+    for (const track of tracks) track.stop.mockImplementation(() => expect(h.recorders[0]!.state).toBe("inactive"));
+
+    h.session.fail("blocked");
+
+    expect(h.session.state).toEqual({ status: "error", error: "blocked" });
+    expect(h.recorders[0]!.state).toBe("inactive");
+    for (const track of tracks) expect(track.stop).toHaveBeenCalledOnce();
+  });
+
   it("records while the video plays and shows each chunk's text right after it arrives", async () => {
     const h = harness();
     expect(h.session.state).toEqual({ status: "loading" });

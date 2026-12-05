@@ -204,6 +204,9 @@ export function createSubtitleSession({
     clearInterval(meterTimer);
     cut(lastTime, true);
     level?.close();
+    const stream = captured;
+    captured = undefined;
+    for (const track of stream?.getTracks() ?? []) track.stop();
   }
 
   const capture = (video as CapturableVideo).captureStream;
