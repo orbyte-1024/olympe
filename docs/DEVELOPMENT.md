@@ -249,7 +249,7 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   browser; it needs the same Google keys as the web) or a guest session. Passkeys stay
   web-only. The session cookie is kept in the device keychain (`expo-secure-store`) and
   sent with every API call, so `/api/me` and the per-session quotas know the account. The
-  server trusts the app's scheme `mobile://`, plus `exp://` in development for Expo Go.
+  server trusts the app's scheme `olympe://`, plus `exp://` in development for Expo Go.
   Offline, "Continuer sans compte" opens the app without a session, and a saved session
   opens it directly.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
