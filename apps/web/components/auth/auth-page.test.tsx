@@ -155,4 +155,11 @@ describe("AuthPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continuer avec une passkey" }));
     await waitFor(() => expect(mocks.passkey).toHaveBeenCalledOnce());
   });
+
+  it("hides the Google button when no Google OAuth client is configured", () => {
+    renderWithI18n(<AuthPage mode="login" googleEnabled={false} />);
+
+    expect(screen.queryByRole("button", { name: "Continuer avec Google" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Continuer avec une passkey" })).toBeTruthy();
+  });
 });

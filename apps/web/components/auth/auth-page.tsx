@@ -30,7 +30,7 @@ function authErrorMessageKey(code: string | undefined) {
   }
 }
 
-export function AuthPage({ mode }: { mode: AuthMode }) {
+export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googleEnabled?: boolean }) {
   const t = useTranslations("auth")
   const hero = useTranslations("hero")
   const router = useRouter()
@@ -352,14 +352,16 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
 
               <div className="grid gap-3">
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => void runProviderSignIn("google")}
-                  className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
-                >
-                  {t("continueWithGoogle")}
-                </button>
+                {googleEnabled && (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => void runProviderSignIn("google")}
+                    className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                  >
+                    {t("continueWithGoogle")}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={isPending}
