@@ -91,6 +91,10 @@ const atlas: AtlasMessages = {
     backToPath: "Hodidina amin'ny lalana",
     replay: "Hanomboka ny lesona indray",
   },
+  sync: {
+    notSynced: "Mbola tsy voarindra ny fandrosoanao.",
+    rejected: "Nisy hetsika sasany momba ny fandrosoana nolavina.",
+  },
   common: {
     offline:
       "Tsy misy aterineto ianao: ny fampandrosoanao dia tehirizina amin'ity endrika ity.",

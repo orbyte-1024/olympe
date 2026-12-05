@@ -1,16 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Crypto from 'expo-crypto';
+import * as Network from 'expo-network';
 import {
   atlasCurriculum,
   advanceExercise,
   advanceStudy,
   answerExercise,
   computeLessonCompletion,
+  createAtlasProgressQueue,
+  createAtlasProgressSyncClient,
   createLessonSession,
   initialProgress,
   isLessonUnlocked,
+  mergeAtlasProgress,
   revealSign,
+  todayIsoDay,
   type LessonCompletion,
   type LessonSession,
+  type NewAtlasProgressSyncEvent,
 } from '@olympe/atlas';
 import {
   userAtlasProgressSchema,
@@ -18,6 +25,7 @@ import {
   type UserAtlasProgress,
 } from '@olympe/contracts';
 import { useSyncExternalStore } from 'react';
+import { API_BASE_URL, countingFetch } from './api';
 
 export const ATLAS_PROGRESS_STORAGE_KEY = 'atlas:progress';
 
@@ -30,6 +38,9 @@ export type AtlasProgressSnapshot = {
 type StoreSnapshot = AtlasProgressSnapshot & {
   ready: boolean;
   error: 'load' | 'invalid' | 'save' | null;
+  syncPendingCount: number;
+  syncRejectedCount: number;
+  syncStorageError: boolean;
 };
 
 type AtlasProgressStore = StoreSnapshot & {
@@ -48,11 +59,15 @@ const INITIAL: StoreSnapshot = {
   lastCompletion: null,
   ready: false,
   error: null,
+  syncPendingCount: 0,
+  syncRejectedCount: 0,
+  syncStorageError: false,
 };
 const listeners = new Set<() => void>();
 let snapshot = INITIAL;
 let hydrationStarted = false;
 let persistRevision = 0;
+let persistChain: Promise<void> = Promise.resolve();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -126,16 +141,23 @@ async function persist(next: AtlasProgressSnapshot) {
     lastCompletion: next.lastCompletion,
   };
   publish({ ...snapshot, ...storedState, error: null });
-  try {
-    await AsyncStorage.setItem(
+  const write = persistChain.then(() =>
+    AsyncStorage.setItem(
       ATLAS_PROGRESS_STORAGE_KEY,
       JSON.stringify({
         state: storedState,
         version: 1,
       }),
-    );
+    ),
+  );
+  persistChain = write.then(
+    () => undefined,
+    () => undefined,
+  );
+  try {
+    await write;
     if (revision === persistRevision) {
-      publish({ ...snapshot, ...storedState, error: null });
+      publish({ ...snapshot, error: null });
     }
   } catch {
     if (revision === persistRevision) {
@@ -220,10 +242,22 @@ export const atlasProgressActions: Omit<AtlasProgressStore, keyof StoreSnapshot>
   },
   answerExercise(exerciseId, choiceId, correct) {
     if (snapshot.session === null) return;
+    const alreadyAnswered = snapshot.session.answers.some(
+      (answer) => answer.exerciseId === exerciseId,
+    );
     void persist({
       ...snapshot,
       session: answerExercise(snapshot.session, exerciseId, choiceId, correct),
     });
+    if (!alreadyAnswered) {
+      enqueueAtlasProgressEvent({
+        type: 'exercise_answered',
+        lessonId: snapshot.session.lessonId,
+        exerciseId,
+        answerId: choiceId,
+        correct,
+      });
+    }
   },
   advanceStudy(lesson) {
     if (snapshot.session === null) return;
@@ -253,12 +287,125 @@ export const atlasProgressActions: Omit<AtlasProgressStore, keyof StoreSnapshot>
       session: snapshot.session,
     });
     void persist({ ...snapshot, session, progress, lastCompletion: completion });
+    enqueueAtlasProgressEvent({
+      type: 'lesson_completed',
+      lessonId: lesson.id,
+      completedAt: todayIsoDay(),
+    });
+    enqueueAtlasProgressEvent({
+      type: 'xp_earned',
+      lessonId: lesson.id,
+      amount: completion.xpGained,
+    });
   },
   leaveLesson() {
     void persist({ ...snapshot, session: null, lastCompletion: null });
   },
   retryStorage,
 };
+
+export const atlasProgressSyncQueue = createAtlasProgressQueue({
+  storage: AsyncStorage,
+  createEventId: () => Crypto.randomUUID(),
+});
+
+export async function refreshAtlasProgressSyncStatus(): Promise<void> {
+  try {
+    const entries = await atlasProgressSyncQueue.all();
+    publish({
+      ...snapshot,
+      syncPendingCount: entries.filter((entry) => entry.status === 'pending')
+        .length,
+      syncRejectedCount: entries.filter((entry) => entry.status === 'rejected')
+        .length,
+      syncStorageError: false,
+    });
+  } catch {
+    publish({
+      ...snapshot,
+      syncPendingCount: Math.max(1, snapshot.syncPendingCount),
+      syncStorageError: true,
+    });
+  }
+}
+
+let online = true;
+const connectivityListeners = new Set<(online: boolean) => void>();
+
+function updateOnline(nextOnline: boolean) {
+  if (online === nextOnline) return;
+  online = nextOnline;
+  connectivityListeners.forEach((listener) => listener(online));
+}
+
+export function setAtlasProgressOnline(nextOnline: boolean): void {
+  updateOnline(nextOnline);
+}
+
+const atlasProgressConnectivity = {
+  isOnline: () => online,
+  subscribe(listener: (online: boolean) => void) {
+    connectivityListeners.add(listener);
+    const subscription = Network.addNetworkStateListener((state) => {
+      updateOnline(
+        state.isInternetReachable ?? state.isConnected ?? true,
+      );
+    });
+    return () => {
+      connectivityListeners.delete(listener);
+      subscription.remove();
+    };
+  },
+};
+
+export const atlasProgressSyncClient = createAtlasProgressSyncClient({
+  baseUrl: API_BASE_URL,
+  fetch: countingFetch,
+  queue: atlasProgressSyncQueue,
+  connectivity: atlasProgressConnectivity,
+  async applyProgress(remoteProgress) {
+    const progress = mergeAtlasProgress(snapshot.progress, remoteProgress);
+    await persist({
+      progress,
+      session: snapshot.session,
+      lastCompletion: snapshot.lastCompletion,
+    });
+    await refreshAtlasProgressSyncStatus();
+  },
+});
+
+let syncSessionActive = false;
+let stopProgressSync: (() => void) | undefined;
+
+export function setAtlasProgressSyncActive(active: boolean): void {
+  if (syncSessionActive === active) return;
+  syncSessionActive = active;
+  if (!active) {
+    stopProgressSync?.();
+    stopProgressSync = undefined;
+    return;
+  }
+  stopProgressSync = atlasProgressSyncClient.start(() => {
+    void refreshAtlasProgressSyncStatus();
+  });
+  void refreshAtlasProgressSyncStatus();
+}
+
+function enqueueAtlasProgressEvent(event: NewAtlasProgressSyncEvent): void {
+  const enqueue = syncSessionActive
+    ? atlasProgressSyncClient.enqueue(event)
+    : atlasProgressSyncQueue.enqueue(event);
+  void enqueue.then(
+    () => refreshAtlasProgressSyncStatus(),
+    () => {
+      publish({
+        ...snapshot,
+        syncPendingCount: Math.max(1, snapshot.syncPendingCount),
+        syncStorageError: true,
+      });
+    },
+  );
+}
 
 export function useAtlasProgress(): StoreSnapshot {
   return useSyncExternalStore(
