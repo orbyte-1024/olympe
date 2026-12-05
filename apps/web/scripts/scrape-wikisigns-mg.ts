@@ -1,4 +1,6 @@
-import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
+
+type Entry = { id: string; glose: string; url: string; locale: string; source: string; license: string; youtubeId: string | null };
 
 const LIST_URL = "https://wikisigns.org/list/madagascar/malagasy";
 const OUT_FILE = "packages/atlas/src/data/signs.mg.json";
@@ -25,7 +27,7 @@ async function main() {
     if (page > 20) break;
   }
 
-  const entries: any[] = [];
+  const entries: Entry[] = [];
   let i = 0;
   for (const href of links) {
     i++;
