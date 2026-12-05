@@ -3,6 +3,7 @@
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Menu, X, ArrowUpRight, ArrowRight } from "lucide-react"
+import { OlympeMark } from "@/components/ui/olympe-mark"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
@@ -63,16 +64,7 @@ export function Header() {
       >
         <div className="flex items-center justify-between">
           <a href="#" onClick={handleLogoClick} aria-label={t("home")} className="flex items-center gap-2 cursor-pointer">
-            <svg
-              className="w-6 h-6 text-foreground transition-colors duration-300"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
+            <OlympeMark className="h-7 w-auto text-foreground transition-colors duration-300" />
             <span
               className="text-lg font-medium tracking-tight text-foreground transition-colors duration-300"
             >

@@ -1,8 +1,14 @@
+![Olympe, le numérique lisible par chacun](content/logos/banner.jpg)
+
 # Inclusion Kit
 
 [![CI](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml/badge.svg)](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml)
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
+
+## Brand
+
+The logo, its colours and every icon size are in [`content/logos/`](content/logos/README.md).
 
 ## Database (local development)
 
@@ -121,6 +127,8 @@ and in the Vercel project settings in production:
   full-chain failure.
 
 ## Accessibility assistant (web)
+
+Named **Hermès** in the product; see "The AI Family of Olympe" in `ABOUT.md` for every AI name.
 
 The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
 text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/assistant`).

@@ -105,8 +105,8 @@ const site = {
     intro: "Olympe accompagne aussi ceux qui veulent communiquer autrement, ou qui n’ont pas toujours de réseau.",
     items: {
       assistant: {
-        title: "Un assistant qui agit",
-        body: "Demandez « agrandis le texte » ou « parle en malgache » : l’assistant règle l’interface pour vous.",
+        title: "Hermès, un assistant qui agit",
+        body: "Demandez « agrandis le texte » ou « parle en malgache » : Hermès règle l’interface pour vous.",
       },
       atlas: {
         title: "Apprendre la langue des signes",
@@ -308,7 +308,7 @@ const site = {
     },
   },
   assistant: {
-    label: "Demander à l’assistant",
+    label: "Demander à Hermès",
     placeholder: "Ex. : agrandis le texte, lis la page",
     send: "Envoyer",
     sending: "Envoi…",
@@ -318,8 +318,8 @@ const site = {
     noSpeech: "La lecture à voix haute n’est pas disponible sur ce navigateur.",
     done: "C’est fait.",
     notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
-    unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
-    fallbackDone: "C’est fait. L’assistant complet n’est pas disponible pour le moment, mais cette commande marche toujours.",
+    unavailable: "Hermès n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
+    fallbackDone: "C’est fait. Hermès n’est pas entièrement disponible pour le moment, mais cette commande marche toujours.",
   },
   offlinePage: {
     metaTitle: "Hors ligne — Olympe",

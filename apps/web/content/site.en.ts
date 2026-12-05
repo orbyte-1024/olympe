@@ -106,8 +106,8 @@ const site: SiteMessages = {
     intro: "Olympe also supports people who communicate differently, or who don’t always have a network.",
     items: {
       assistant: {
-        title: "An assistant that acts",
-        body: "Ask “make the text bigger” or “switch to Malagasy”: the assistant adjusts the interface for you.",
+        title: "Hermès, an assistant that acts",
+        body: "Ask “make the text bigger” or “switch to Malagasy”: Hermès adjusts the interface for you.",
       },
       atlas: {
         title: "Learn sign language",
@@ -309,7 +309,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Ask the assistant",
+    label: "Ask Hermès",
     placeholder: "E.g. make the text bigger, read this page",
     send: "Send",
     sending: "Sending…",
@@ -319,8 +319,8 @@ const site: SiteMessages = {
     noSpeech: "Reading aloud isn’t available in this browser.",
     done: "Done.",
     notUnderstood: "I didn’t understand. Try “make the text bigger”, “switch to Malagasy” or “read this page”.",
-    unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
-    fallbackDone: "Done. The full assistant isn’t available right now, but this command always works.",
+    unavailable: "Hermès isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
+    fallbackDone: "Done. Hermès isn’t fully available right now, but this command always works.",
   },
   offlinePage: {
     metaTitle: "Offline — Olympe",
