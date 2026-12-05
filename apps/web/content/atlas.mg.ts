@@ -10,7 +10,9 @@ const atlas: AtlasMessages = {
   path: {
     title: "Lalana",
     description: "Mifidiana tohiry ary manarona ny fampandrosoanao, lesona iray isan'ny iray.",
+    backHome: "Miverina amin’ny pejy voalohan’i Olympe",
     progressHeading: "Ny fampandrosoanao",
+    lessonProgress: "Lesona vita",
     level: "Ambaratonga {level}",
     xp: "{xp} XP",
     streak:

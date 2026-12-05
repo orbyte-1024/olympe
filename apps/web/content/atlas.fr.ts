@@ -8,7 +8,9 @@ const atlas = {
   path: {
     title: "Parcours",
     description: "Choisissez un module et continuez votre progression, leçon après leçon.",
+    backHome: "Retour à l’accueil Olympe",
     progressHeading: "Votre progression",
+    lessonProgress: "Leçons terminées",
     level: "Niveau {level}",
     xp: "{xp} XP",
     streak:

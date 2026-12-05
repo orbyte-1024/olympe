@@ -15,10 +15,36 @@ import {
   sessionScore,
   type LessonSession,
 } from "@olympe/atlas";
+import { Progress } from "@base-ui/react/progress";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BookOpen,
+  CircleCheck,
+  CircleDot,
+  CirclePlay,
+  CircleX,
+  Flame,
+  Info,
+  LockKeyhole,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import Link from "next/link";
+import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings";
 import { SignMedia } from "@/components/atlas/sign-media";
 import { useAtlasProgress } from "@/lib/atlas-progress";
+import { cn } from "@/lib/utils";
 
 function shuffled<T>(items: readonly T[]): T[] {
   const result = [...items];
@@ -31,6 +57,86 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 function signById(signId: string): SignItem | undefined {
   return atlasCurriculum.signs.find((sign) => sign.id === signId);
+}
+
+function AtlasProgressBar({
+  current,
+  total,
+  label,
+  className,
+}: {
+  current: number;
+  total: number;
+  label: string;
+  className?: string;
+}) {
+  const value = Math.min(current, total);
+  const percentage = total > 0 ? (value / total) * 100 : 0;
+
+  return (
+    <Progress.Root
+      value={value}
+      max={total}
+      aria-label={label}
+      aria-valuetext={`${value} / ${total}`}
+      className={cn("w-full", className)}
+    >
+      <Progress.Track className="h-3 w-full overflow-hidden rounded-full bg-secondary">
+        <Progress.Indicator
+          className="block h-full rounded-full bg-brand"
+          style={{ width: `${percentage}%` }}
+        />
+      </Progress.Track>
+    </Progress.Root>
+  );
+}
+
+function ProgressStat({
+  icon: Icon,
+  value,
+}: {
+  icon: LucideIcon;
+  value: string;
+}) {
+  return (
+    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-background/75 px-4 py-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      <span className="font-medium text-foreground">{value}</span>
+    </div>
+  );
+}
+
+function AtlasFrame({ children }: { children: ReactNode }) {
+  const t = useTranslations("atlas");
+
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[34rem]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 18% 0%, var(--brand-soft) 0%, transparent 58%), radial-gradient(ellipse at 88% 8%, var(--accent) 0%, transparent 46%)",
+        }}
+      />
+      <div className="relative z-10">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
+          <Link
+            href="/"
+            aria-label={t("path.backHome")}
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-1 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            <span>Olympe</span>
+          </Link>
+          <AccessibilitySettings />
+        </div>
+        {children}
+      </div>
+    </main>
+  );
 }
 
 function OfflineNotice() {
@@ -85,7 +191,7 @@ export function AtlasLearningPage() {
   }, [exerciseIndex, lesson, sessionPhase, studyIndex]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <AtlasFrame>
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
           focusedHeading={focusedHeading}
@@ -101,7 +207,7 @@ export function AtlasLearningPage() {
           progress={progress}
         />
       )}
-    </main>
+    </AtlasFrame>
   );
 }
 
@@ -115,45 +221,93 @@ function LearningPath({
   progress: UserAtlasProgress;
 }) {
   const t = useTranslations("atlas");
+  const completedLessons = atlasCurriculum.lessons.filter((item) =>
+    progress.completedLessonIds.includes(item.id),
+  ).length;
+  const lessonCount = atlasCurriculum.lessons.length;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
-      <header className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("path.title")}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t("path.description")}</p>
+    <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pb-16 pt-9 sm:gap-9 sm:px-6 sm:pt-12">
+      <header className="max-w-3xl space-y-4">
+        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/75 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
+          <Sparkles aria-hidden="true" className="size-3.5 text-brand" />
+          Atlas
+        </p>
+        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
+          {t("path.title")}
+        </h1>
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {t("path.description")}
+        </p>
       </header>
 
       <OfflineNotice />
 
       <section
         aria-labelledby="atlas-progress-heading"
-        className="rounded-2xl border border-border bg-card p-5 text-card-foreground"
+        className="rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-7"
       >
-        <h2 id="atlas-progress-heading" className="text-lg font-semibold">
+        <h2 id="atlas-progress-heading" className="font-serif text-xl font-normal sm:text-2xl">
           {t("path.progressHeading")}
         </h2>
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <span>{t("path.level", { level: progress.level })}</span>
-          <span>{t("path.xp", { xp: progress.xp })}</span>
-          <span>{t("path.streak", { days: progress.streak.current })}</span>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <ProgressStat
+            icon={Award}
+            value={t("path.level", { level: progress.level })}
+          />
+          <ProgressStat
+            icon={Sparkles}
+            value={t("path.xp", { xp: progress.xp })}
+          />
+          <ProgressStat
+            icon={Flame}
+            value={t("path.streak", { days: progress.streak.current })}
+          />
+        </div>
+        <div className="mt-6 space-y-2">
+          <div className="flex items-center justify-between gap-4 text-sm">
+            <span id="atlas-path-progress-label" className="font-medium">
+              {t("path.lessonProgress")}
+            </span>
+            <span aria-hidden="true" className="tabular-nums text-muted-foreground">
+              {completedLessons}/{lessonCount}
+            </span>
+          </div>
+          <AtlasProgressBar
+            current={completedLessons}
+            total={lessonCount}
+            label={t("path.lessonProgress")}
+          />
         </div>
       </section>
 
-      <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+      <p className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-4 py-3 text-sm text-muted-foreground">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
         {t("path.draftNotice")}
       </p>
 
-      <section aria-label={t("path.modulesLabel")} className="space-y-6">
-        {atlasCurriculum.tracks.map((track) => (
+      <section aria-label={t("path.modulesLabel")} className="space-y-5">
+        {atlasCurriculum.tracks.map((track, trackIndex) => (
           <article
             key={track.id}
-            className="rounded-2xl border border-border bg-card p-5 text-card-foreground"
+            className={cn(
+              "relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-md backdrop-blur sm:p-7",
+              trackIndex % 2 === 0
+                ? "bg-gradient-to-br from-brand-soft/60 via-card to-card"
+                : "bg-gradient-to-br from-accent/70 via-card to-card",
+            )}
           >
-            <header className="mb-4 space-y-1">
-              <h2 className="text-xl font-semibold">{track.title[locale]}</h2>
-              <p className="text-sm text-muted-foreground">
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-accent to-transparent" />
+            <header className="mb-5 flex items-start gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+                <BookOpen aria-hidden="true" className="size-5" />
+              </span>
+              <div className="space-y-1">
+                <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {track.description[locale]}
-              </p>
+                </p>
+              </div>
             </header>
             <ol className="space-y-3">
               {track.lessonIds.map((lessonId) => {
@@ -170,6 +324,14 @@ function LearningPath({
                 const stateKey =
                   state === "in-progress" ? "inProgress" : state;
                 const stateLabel = t(`path.state.${stateKey}`);
+                const StateIcon =
+                  state === "locked"
+                    ? LockKeyhole
+                    : state === "completed"
+                      ? CircleCheck
+                      : state === "in-progress"
+                        ? CircleDot
+                        : CirclePlay;
                 const actionLabel =
                   state === "completed"
                     ? t("path.replay")
@@ -180,17 +342,18 @@ function LearningPath({
                 return (
                   <li
                     key={trackLesson.id}
-                    className="flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-4 rounded-2xl border border-border bg-background/75 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5"
                   >
                     <div className="space-y-1">
-                      <h3 className="font-medium">{trackLesson.title[locale]}</h3>
+                      <h3 className="font-medium sm:text-lg">{trackLesson.title[locale]}</h3>
                       <p className="text-sm text-muted-foreground">
                         {t("path.lessonMeta", {
                           signs: trackLesson.signIds.length,
                           exercises: trackLesson.exerciseIds.length,
                         })}
                       </p>
-                      <p className="text-sm" aria-label={stateLabel}>
+                      <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium">
+                        <StateIcon aria-hidden="true" className="size-4 text-brand" />
                         {stateLabel}
                       </p>
                       {state === "locked" && (
@@ -204,9 +367,15 @@ function LearningPath({
                       disabled={state === "locked"}
                       aria-label={`${trackLesson.title[locale]}: ${actionLabel}`}
                       onClick={() => onStartLesson(trackLesson.id)}
-                      className="min-h-11 rounded-xl border border-border bg-background px-5 py-2 font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className={cn(
+                        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 py-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto",
+                        state === "available" || state === "in-progress"
+                          ? "border-brand bg-brand text-brand-foreground hover:opacity-90"
+                          : "border-border bg-card text-foreground hover:bg-muted",
+                      )}
                     >
                       {actionLabel}
+                      <ArrowRight aria-hidden="true" className="size-4" />
                     </button>
                   </li>
                 );
@@ -249,13 +418,14 @@ function LessonPlayer({
   const totalSteps = lesson.signIds.length + lesson.exerciseIds.length;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
       <OfflineNotice />
       <button
         type="button"
         onClick={leaveLesson}
-        className="min-h-11 w-fit rounded-xl px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
+        <ArrowLeft aria-hidden="true" className="size-4" />
         {t("lesson.back")}
       </button>
 
@@ -263,34 +433,28 @@ function LessonPlayer({
         <h1
           ref={focusedHeading}
           tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-ring"
+          className="font-serif text-3xl font-normal leading-tight tracking-tight focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
         >
           {lesson.title[locale]}
         </h1>
-        <div
-          role="progressbar"
-          aria-label={t("lesson.progressLabel")}
-          aria-valuemin={0}
-          aria-valuemax={totalSteps}
-          aria-valuenow={position}
-          className="h-2 overflow-hidden rounded-full bg-muted"
-        >
-          <div
-            className="h-full bg-brand"
-            style={{ width: `${(position / totalSteps) * 100}%` }}
-          />
-        </div>
+        <AtlasProgressBar
+          current={position}
+          total={totalSteps}
+          label={t("lesson.progressLabel")}
+        />
       </header>
 
       {session.phase === "study" && sign !== undefined && (
-        <section className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-7">
+        <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
           <p className="text-sm text-muted-foreground">
             {t("lesson.signPosition", {
               current: session.studyIndex + 1,
               total: lesson.signIds.length,
             })}
           </p>
-          <h2 className="text-2xl font-semibold">{sign.translations[locale]}</h2>
+          <h2 className="font-serif text-2xl font-normal sm:text-3xl">
+            {sign.translations[locale]}
+          </h2>
           {session.revealedSignIds.includes(sign.id) ? (
             <div className="space-y-4">
               {!sign.validatedBySigner && (
@@ -303,6 +467,7 @@ function LessonPlayer({
                 media={sign.media}
                 word={sign.translations[locale]}
                 showCaptions={sign.validatedBySigner}
+                className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
                 learningAids={
                   sign.validatedBySigner
                     ? getLearningAids(sign, progress.level)
@@ -326,20 +491,22 @@ function LessonPlayer({
             <button
               type="button"
               onClick={() => revealSign(sign.id)}
-              className="min-h-11 rounded-xl bg-brand px-5 py-2 font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-brand bg-brand px-6 py-2.5 font-semibold text-brand-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("lesson.study")}
+              <ArrowRight aria-hidden="true" className="size-4" />
             </button>
           )}
           <button
             type="button"
             disabled={!session.revealedSignIds.includes(sign.id)}
             onClick={() => advanceStudy(lesson)}
-            className="min-h-11 rounded-xl border border-border px-5 py-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-5 py-2 font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             {session.studyIndex + 1 < lesson.signIds.length
               ? t("lesson.nextSign")
               : t("lesson.startExercises")}
+            <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </section>
       )}
@@ -419,7 +586,7 @@ function ChoiceExercise({
   const correctAnswer = correctChoice.label[locale];
 
   return (
-    <section className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-7">
+    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -427,7 +594,7 @@ function ChoiceExercise({
             total: totalExercises,
           })}
         </p>
-        <h2 className="text-xl font-semibold">{t("exercises.heading")}</h2>
+        <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
         <p>{exercise.prompt[locale]}</p>
         <p className="text-sm text-muted-foreground">{t("exercises.chooseHint")}</p>
       </header>
@@ -443,6 +610,7 @@ function ChoiceExercise({
             media={targetSign.media}
             word={targetSign.translations[locale]}
             showCaptions={targetSign.validatedBySigner}
+            className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
           />
           {!targetSign.validatedBySigner && (
             <p className="text-sm text-muted-foreground">{t("path.draftNotice")}</p>
@@ -466,6 +634,7 @@ function ChoiceExercise({
                   media={choiceSign.media}
                   word={choiceSign.translations[locale]}
                   showCaptions={choiceSign.validatedBySigner}
+                  className="rounded-2xl border border-border bg-background/60 p-2"
                 />
                 <span>{choice.label[locale]}</span>
               </span>
@@ -477,7 +646,7 @@ function ChoiceExercise({
               aria-pressed={answer?.choiceId === choice.id}
               disabled={answer !== null}
               onClick={() => choose(choice.id)}
-              className="min-h-12 rounded-xl border border-border px-4 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+              className="min-h-12 rounded-2xl border border-border bg-background/75 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-brand aria-pressed:bg-brand-soft disabled:cursor-default"
             >
               {label}
             </button>
@@ -487,10 +656,25 @@ function ChoiceExercise({
 
       {answer !== null && (
         <div role="status" aria-live="polite" className="space-y-3">
-          <p className="font-semibold">
-            {answer.correct
-              ? t("exercises.correct")
-              : t("exercises.incorrect")}
+          <p
+            className="flex items-center gap-2 font-semibold text-foreground"
+          >
+            {answer.correct ? (
+              <CircleCheck
+                aria-hidden="true"
+                className="size-5 shrink-0 text-brand"
+              />
+            ) : (
+              <CircleX
+                aria-hidden="true"
+                className="size-5 shrink-0 text-destructive"
+              />
+            )}
+            <span>
+              {answer.correct
+                ? t("exercises.correct")
+                : t("exercises.incorrect")}
+            </span>
           </p>
           {!answer.correct && (
             <p>{t("exercises.correctAnswer", { answer: correctAnswer })}</p>
@@ -502,7 +686,7 @@ function ChoiceExercise({
                 setRetrying(true);
                 setManualAnswer(null);
               }}
-              className="min-h-11 rounded-xl border border-border px-4 py-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="min-h-11 rounded-full border border-border bg-background px-5 py-2 font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("exercises.retry")}
             </button>
@@ -510,9 +694,10 @@ function ChoiceExercise({
           <button
             type="button"
             onClick={onContinue}
-            className="min-h-11 rounded-xl bg-brand px-5 py-2 font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand bg-brand px-5 py-2 font-semibold text-brand-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {isLast ? t("exercises.finish") : t("exercises.continue")}
+            <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
       )}
@@ -572,7 +757,7 @@ function MatchPairsExercise({
     .join("; ");
 
   return (
-    <section className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-7">
+    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -580,9 +765,9 @@ function MatchPairsExercise({
             total: totalExercises,
           })}
         </p>
-        <h2 className="text-xl font-semibold">{t("exercises.heading")}</h2>
+        <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
         <p>{exercise.prompt[locale]}</p>
-        <p className="text-sm text-muted-foreground">
+        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">
           {t("exercises.matchStatus", {
             count: matchedCount,
             total: exercise.pairs.length,
@@ -591,7 +776,7 @@ function MatchPairsExercise({
       </header>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <fieldset className="space-y-3">
+        <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
           <legend className="mb-2 font-medium">
             {t("exercises.matchSignsLegend")}
           </legend>
@@ -608,14 +793,19 @@ function MatchPairsExercise({
                 Object.hasOwn(matches, pair.id)
               }
               onClick={() => setSelectedSignId(pair.id)}
-              className="w-full rounded-xl border border-border p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+              className="w-full rounded-2xl border border-border bg-card/80 p-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-brand aria-pressed:bg-brand-soft disabled:opacity-60"
             >
-              <SignMedia compact media={pair.media} showCaptions={false} />
+              <SignMedia
+                compact
+                media={pair.media}
+                showCaptions={false}
+                className="rounded-2xl"
+              />
             </button>
           ))}
         </fieldset>
 
-        <fieldset className="space-y-3">
+        <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
           <legend className="mb-2 font-medium">
             {t("exercises.matchWordsLegend")}
           </legend>
@@ -628,7 +818,7 @@ function MatchPairsExercise({
                 aria-pressed={selectedSignId !== null && matches[selectedSignId] === pair.id}
                 disabled={feedback !== null || used || selectedSignId === null}
                 onClick={() => selectWord(pair.id)}
-                className="min-h-12 w-full rounded-xl border border-border px-4 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-12 w-full rounded-2xl border border-border bg-card/80 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-brand aria-pressed:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {pair.label[locale]}
               </button>
@@ -639,8 +829,23 @@ function MatchPairsExercise({
 
       {feedback !== null && (
         <div role="status" aria-live="polite" className="space-y-3">
-          <p className="font-semibold">
-            {feedback ? t("exercises.correct") : t("exercises.incorrect")}
+          <p
+            className="flex items-center gap-2 font-semibold text-foreground"
+          >
+            {feedback ? (
+              <CircleCheck
+                aria-hidden="true"
+                className="size-5 shrink-0 text-brand"
+              />
+            ) : (
+              <CircleX
+                aria-hidden="true"
+                className="size-5 shrink-0 text-destructive"
+              />
+            )}
+            <span>
+              {feedback ? t("exercises.correct") : t("exercises.incorrect")}
+            </span>
           </p>
           {!feedback && (
             <p>{t("exercises.correctAnswer", { answer: corrections })}</p>
@@ -653,7 +858,7 @@ function MatchPairsExercise({
                 setAttemptResult(null);
                 setRetrying(true);
               }}
-              className="min-h-11 rounded-xl border border-border px-4 py-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="min-h-11 rounded-full border border-border bg-background px-5 py-2 font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("exercises.retry")}
             </button>
@@ -661,9 +866,10 @@ function MatchPairsExercise({
           <button
             type="button"
             onClick={onContinue}
-            className="min-h-11 rounded-xl bg-brand px-5 py-2 font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand bg-brand px-5 py-2 font-semibold text-brand-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {isLast ? t("exercises.finish") : t("exercises.continue")}
+            <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
       )}
@@ -699,21 +905,38 @@ function LessonSummary({
     }).format(new Date(`${day}T12:00:00`));
 
   return (
-    <section className="space-y-5 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-7">
-      <h2 tabIndex={-1} className="text-2xl font-semibold">
+    <section className="space-y-6 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+      <h2 tabIndex={-1} className="font-serif text-3xl font-normal sm:text-4xl">
         {t("summary.title")}
       </h2>
-      <p>{t("summary.score", { correct: score.correct, total: score.total })}</p>
-      <p className="text-xl font-semibold">
-        {t("summary.xp", { xp: completion?.xpGained ?? 0 })}
-      </p>
-      <div className="flex flex-wrap gap-4 text-sm">
-        <span>{t("summary.level", { level: progress.level })}</span>
-        <span>{t("summary.streak", { days: progress.streak.current })}</span>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-brand-soft/55 p-4 sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-full bg-brand text-brand-foreground shadow-sm">
+            <Sparkles aria-hidden="true" className="size-5" />
+          </span>
+          <div>
+            <p className="text-xl font-semibold">
+              {t("summary.xp", { xp: completion?.xpGained ?? 0 })}
+            </p>
+          </div>
+        </div>
+        <p className="text-sm font-medium">
+          {t("summary.score", { correct: score.correct, total: score.total })}
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ProgressStat
+          icon={Award}
+          value={t("summary.level", { level: progress.level })}
+        />
+        <ProgressStat
+          icon={Flame}
+          value={t("summary.streak", { days: progress.streak.current })}
+        />
       </div>
 
-      <div className="space-y-2">
-        <h3 className="font-semibold">{t("summary.reviewTitle")}</h3>
+      <div className="space-y-3 rounded-2xl border border-border bg-background/70 p-4 sm:p-5">
+        <h3 className="font-serif text-xl font-normal">{t("summary.reviewTitle")}</h3>
         {signReviews.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("summary.reviewEmpty")}</p>
         ) : (
@@ -734,16 +957,17 @@ function LessonSummary({
         <button
           type="button"
           onClick={leaveLesson}
-          className="min-h-11 rounded-xl border border-border px-5 py-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="min-h-11 rounded-full border border-border bg-background px-5 py-2 font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("summary.backToPath")}
         </button>
         <button
           type="button"
           onClick={() => startLesson(lesson.id)}
-          className="min-h-11 rounded-xl bg-brand px-5 py-2 font-semibold text-brand-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand bg-brand px-5 py-2 font-semibold text-brand-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("summary.replay")}
+          <ArrowRight aria-hidden="true" className="size-4" />
         </button>
       </div>
     </section>

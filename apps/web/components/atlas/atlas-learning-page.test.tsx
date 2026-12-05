@@ -1,8 +1,22 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAtlasProgress } from "@/lib/atlas-progress";
 import { AtlasLearningPage } from "./atlas-learning-page";
 import { renderWithI18n } from "./test-utils";
+
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+  const router = {
+    back: () => {},
+    forward: () => {},
+    refresh: () => {},
+    push: () => {},
+    replace: () => {},
+    prefetch: () => {},
+    bfcacheId: "atlas-test",
+  };
+  return { ...actual, useRouter: () => router };
+});
 
 describe("AtlasLearningPage", () => {
   beforeEach(() => {
@@ -24,6 +38,19 @@ describe("AtlasLearningPage", () => {
     expect(
       screen.getByRole("button", { name: "La politesse: Commencer" }).hasAttribute("disabled"),
     ).toBe(true);
+  });
+
+  it("provides an accessible home link and learning-path progress", () => {
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(
+      screen.getByRole("link", { name: "Retour à l’accueil Olympe" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("progressbar", { name: "Leçons terminées" }).getAttribute(
+        "aria-valuenow",
+      ),
+    ).toBe("0");
   });
 
   it("reveals only marked draft placeholders and completes an accessible lesson", () => {
