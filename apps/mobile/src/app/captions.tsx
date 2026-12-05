@@ -258,7 +258,7 @@ export default function CaptionsScreen() {
           <Text style={[readable(15), { color: theme.textSecondary }]}>Tapez une phrase : le téléphone la dit à voix haute, même sans réseau.</Text>
           <TextInput
             accessibilityLabel="Phrase à dire à voix haute"
-            placeholder="Bonjour, je suis sourd. Pouvez-vous écrire ?"
+            placeholder="Bonjour, pouvez-vous m’écrire votre réponse ?"
             placeholderTextColor={theme.textSecondary}
             value={message}
             onChangeText={setMessage}
