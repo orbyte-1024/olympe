@@ -121,6 +121,9 @@ export function Header() {
             >
               {t("nav.faq")}
             </a>
+            <Link href="/atlas" className="text-sm transition-colors cursor-pointer text-muted-foreground hover:text-foreground">
+              {t("nav.signLanguage")}
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -225,6 +228,9 @@ export function Header() {
             >
               {t("nav.faq")}
             </a>
+            <Link href="/atlas" className="transition-colors cursor-pointer text-muted-foreground hover:text-foreground">
+              {t("nav.signLanguage")}
+            </Link>
             <div
               className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
             >

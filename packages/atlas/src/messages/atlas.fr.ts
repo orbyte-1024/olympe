@@ -1,7 +1,7 @@
 // Shared Atlas messages. The other locales are typed against this file.
 const atlas = {
   meta: {
-    title: "Atlas — Apprendre la langue des signes",
+    title: "Apprendre la langue des signes",
     description:
       "Un parcours interactif pour apprendre la langue des signes : leçons, exercices et progression en XP.",
   },

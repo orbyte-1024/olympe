@@ -13,6 +13,7 @@ const site = {
     home: "Olympe, retour en haut de page",
     nav: {
       howItWorks: "Comment ça marche",
+      signLanguage: "Langue des signes",
       features: "Fonctionnalités",
       accessibility: "Accessibilité",
       audience: "Pour qui",
@@ -109,12 +110,12 @@ const site = {
     intro: "Olympe accompagne aussi ceux qui veulent communiquer autrement, ou qui n’ont pas toujours de réseau.",
     items: {
       assistant: {
-        title: "Hermès, un assistant qui agit",
-        body: "Demandez « agrandis le texte » ou « parle en malgache » : Hermès règle l’interface pour vous.",
+        title: "Un assistant qui agit",
+        body: "Demandez « agrandis le texte » ou « parle en malgache » : l’assistant règle l’interface pour vous.",
       },
       atlas: {
         title: "Apprendre la langue des signes",
-        body: "Atlas propose des leçons courtes : alphabet, salutations, urgences et phrases du quotidien.",
+        body: "Des leçons courtes : alphabet, salutations, urgences et phrases du quotidien.",
       },
       offline: {
         title: "Utilisable hors ligne",
@@ -158,7 +159,7 @@ const site = {
       deaf: {
         name: "Personne sourde",
         role: "Sous-titres et langue des signes",
-        content: "Les vidéos sont sous-titrées, et Atlas aide l’entourage à apprendre les premiers signes.",
+        content: "Les vidéos sont sous-titrées, et les leçons de langue des signes aident l’entourage à apprendre les premiers signes.",
       },
       mobility: {
         name: "Mobilité réduite",
@@ -318,7 +319,7 @@ const site = {
     },
   },
   assistant: {
-    label: "Demander à Hermès",
+    label: "Demander à l’assistant",
     placeholder: "Ex. : agrandis le texte, lis la page",
     send: "Envoyer",
     sending: "Envoi…",
@@ -328,8 +329,8 @@ const site = {
     noSpeech: "La lecture à voix haute n’est pas disponible sur ce navigateur.",
     done: "C’est fait.",
     notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
-    unavailable: "Hermès n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
-    fallbackDone: "C’est fait. Hermès n’est pas entièrement disponible pour le moment, mais cette commande marche toujours.",
+    unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
+    fallbackDone: "C’est fait. L’assistant n’est pas entièrement disponible pour le moment, mais cette commande marche toujours.",
   },
   offlinePage: {
     metaTitle: "Hors ligne — Olympe",
@@ -347,8 +348,8 @@ const site = {
       {
         title: "Sans compte",
         items: [
-          "Vos réglages de lecture (taille du texte, contraste, police, palette) et votre progression Atlas restent dans votre navigateur ou votre téléphone.",
-          "Rien d’autre n’est envoyé à nos serveurs, sauf ce que vous demandez vous-même : une question à Hermès, une dictée ou la voix d’accueil (voir plus bas).",
+          "Vos réglages de lecture (taille du texte, contraste, police, palette) et votre progression en langue des signes restent dans votre navigateur ou votre téléphone.",
+          "Rien d’autre n’est envoyé à nos serveurs, sauf ce que vous demandez vous-même : une question à l’assistant, une dictée ou la voix d’accueil (voir plus bas).",
         ],
       },
       {
@@ -357,14 +358,14 @@ const site = {
           "Nous gardons votre nom, votre adresse e-mail et votre mot de passe sous une forme chiffrée qui ne peut pas être relue.",
           "Pour protéger votre compte, chaque session de connexion garde sa date, l’adresse IP et le type de navigateur. Une session expire au bout de 7 jours.",
           "Si vous ajoutez une passkey, nous gardons uniquement sa clé publique. Avec Google, nous recevons votre nom et votre adresse e-mail.",
-          "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. La progression Atlas reste pour l’instant sur votre appareil.",
+          "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. Votre progression en langue des signes (leçons terminées, XP, signes appris) y est aussi enregistrée.",
           "Nous ne demandons et ne gardons aucune information sur votre santé ou votre handicap.",
         ],
       },
       {
-        title: "Hermès, dictée et voix",
+        title: "Assistant, dictée et voix",
         items: [
-          "Le texte envoyé à Hermès est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
+          "Le texte envoyé à l’assistant est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
           "L’enregistrement d’une dictée est transmis à Groq pour être transcrit, puis oublié par Olympe.",
           "La voix d’accueil est produite par ElevenLabs à partir d’un texte fixe.",
           "Ces services appliquent leurs propres règles. N’y envoyez pas d’informations personnelles sensibles.",

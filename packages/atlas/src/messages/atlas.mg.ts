@@ -4,7 +4,7 @@ import type { AtlasMessages } from "./atlas.fr";
 // To be proofread by a native Malagasy speaker before release.
 const atlas: AtlasMessages = {
   meta: {
-    title: "Atlas — Mianatra ny teny sy ny fiteny ampiasaina",
+    title: "Mianatra ny fiteny tanana",
     description:
       "Lalao hamianatra ny teny sy ny fiteny ampiasaina : lesona, fanadinana sy fampandrosoana XP.",
   },
