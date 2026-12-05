@@ -143,6 +143,71 @@ const site = {
       },
     },
   },
+  scenarios: {
+    title: "Pensé pour des situations bien réelles",
+    items: {
+      lowVision: {
+        name: "Vue qui baisse",
+        role: "Lecture à voix haute",
+        content: "Le texte s’agrandit, le contraste se renforce, et la page se lit à voix haute quand les yeux fatiguent.",
+      },
+      deaf: {
+        name: "Personne sourde",
+        role: "Sous-titres et langue des signes",
+        content: "Les vidéos sont sous-titrées, et Atlas aide l’entourage à apprendre les premiers signes.",
+      },
+      mobility: {
+        name: "Mobilité réduite",
+        role: "Navigation sans souris",
+        content: "Chaque action se fait au clavier ou à la voix, sans geste précis ni bouton minuscule.",
+      },
+      literacy: {
+        name: "Peu à l’aise avec l’écrit",
+        role: "Langage simple",
+        content: "Une phrase, une idée : l’assistant reformule un texte compliqué et le lit à voix haute.",
+      },
+      network: {
+        name: "Réseau capricieux",
+        role: "Mode léger et hors ligne",
+        content: "Sur une connexion lente, les médias s’allègent et l’essentiel reste disponible sans réseau.",
+      },
+      malagasy: {
+        name: "Malgachophone",
+        role: "Trois langues",
+        content: "L’interface passe du français au malgache ou à l’anglais, en un geste ou par une simple demande.",
+      },
+    },
+  },
+  faq: {
+    title: "Questions fréquentes",
+    intro: "Ce qu’il faut savoir avant d’ouvrir Olympe pour la première fois.",
+    items: {
+      account: {
+        question: "Faut-il créer un compte pour utiliser Olympe ?",
+        answer: "Non. Vous pouvez tout utiliser en mode invité. Un compte sert seulement à retrouver vos réglages sur un autre appareil.",
+      },
+      team: {
+        question: "Qui a conçu Olympe ?",
+        answer: "Une équipe du hackathon « Inclusion à travers le digital » à Antananarivo, organisé par Red Shalk Inclusion, JCI Antananarivo et In Charge Madagascar.",
+      },
+      languages: {
+        question: "Quelles langues sont disponibles ?",
+        answer: "Le français, le malgache et l’anglais. Vous changez de langue depuis le menu ou en le demandant à l’assistant.",
+      },
+      offline: {
+        question: "L’application fonctionne-t-elle sans internet ?",
+        answer: "Oui pour l’essentiel. Une fois ouverte une première fois, la web app garde ses pages principales hors ligne, et l’application Android sait exécuter les commandes de base sans réseau.",
+      },
+      data: {
+        question: "Que deviennent mes réglages et mes données ?",
+        answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre handicap, et aucune de ces informations n’est envoyée à l’assistant.",
+      },
+      install: {
+        question: "Comment installer l’application sur Android ?",
+        answer: "Scannez le QR code de la page d’installation avec l’appareil photo de votre téléphone, puis ouvrez le fichier APK téléchargé.",
+      },
+    },
+  },
 };
 
 export type SiteMessages = typeof site;

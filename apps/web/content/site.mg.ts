@@ -145,6 +145,71 @@ const site: SiteMessages = {
       },
     },
   },
+  scenarios: {
+    title: "Natao ho an’ny toe-javatra tena misy",
+    items: {
+      lowVision: {
+        name: "Fahitana mihena",
+        role: "Famakiana mafy",
+        content: "Mihalehibe ny soratra, mihamafy ny fifanohitra, ary vakiana mafy ny pejy rehefa sasatra ny maso.",
+      },
+      deaf: {
+        name: "Olona marenina",
+        role: "Dikanteny sy fiteny tanana",
+        content: "Misy dikanteny ny horonan-tsary, ary manampy ny manodidina hianatra ireo famantarana voalohany ny Atlas.",
+      },
+      mobility: {
+        name: "Sahirana amin’ny fihetsiketsehana",
+        role: "Fivezivezena tsy misy totozy",
+        content: "Atao amin’ny kitendry na amin’ny feo ny asa rehetra, tsy mila fihetsika marina tsara na bokotra madinika.",
+      },
+      literacy: {
+        name: "Tsy dia mahay mamaky teny",
+        role: "Teny tsotra",
+        content: "Fehezanteny iray, hevitra iray: averin’ny mpanampy amin’ny teny tsotra ny lahatsoratra sarotra ary vakiny mafy.",
+      },
+      network: {
+        name: "Tambajotra tsy azo antoka",
+        role: "Fomba maivana sy tsy misy tambajotra",
+        content: "Raha miadana ny tambajotra, mihamaivana ny haino aman-jery ary mijanona azo ampiasaina tsy misy tambajotra ny tena ilaina.",
+      },
+      malagasy: {
+        name: "Miteny malagasy",
+        role: "Fiteny telo",
+        content: "Mifamadika amin’ny frantsay, malagasy na anglisy ny fampiharana, indray mikitika na amin’ny fangatahana tsotra.",
+      },
+    },
+  },
+  faq: {
+    title: "Fanontaniana matetika",
+    intro: "Izay tokony ho fantatra alohan’ny hanokafanao ny Olympe voalohany.",
+    items: {
+      account: {
+        question: "Mila mamorona kaonty ve aho vao mampiasa ny Olympe?",
+        answer: "Tsia. Azonao ampiasaina ho vahiny avokoa. Ny kaonty dia ilaina fotsiny mba hahitanao ny fikirakiranao amin’ny fitaovana hafa.",
+      },
+      team: {
+        question: "Iza no namorona ny Olympe?",
+        answer: "Ekipa iray tamin’ny hackathon « Fampidirana amin’ny alalan’ny nomerika » tany Antananarivo, nokarakarain’ny Red Shalk Inclusion, JCI Antananarivo ary In Charge Madagascar.",
+      },
+      languages: {
+        question: "Inona avy ireo fiteny misy?",
+        answer: "Frantsay, malagasy ary anglisy. Ovay ao amin’ny menio ny fiteny, na angataho amin’ny mpanampy.",
+      },
+      offline: {
+        question: "Mandeha tsy misy internet ve ny fampiharana?",
+        answer: "Eny, ho an’ny tena ilaina. Rehefa nosokafana indray mandeha, mitazona ireo pejy lehibe tsy misy tambajotra ny web app, ary mahay manatanteraka baiko fototra tsy misy tambajotra ny fampiharana Android.",
+      },
+      data: {
+        question: "Inona no hanjo ny fikirakirako sy ny angon-drakitro?",
+        answer: "Mijanona ao amin’ny fitaovanao ny safidinao amin’ny famakiana. Tsy misy mamaritra ny fahasalamanao na ny fahasembananao, ary tsy misy alefa any amin’ny mpanampy izany.",
+      },
+      install: {
+        question: "Ahoana no hametrahana ny fampiharana amin’ny Android?",
+        answer: "Scanneo amin’ny fakan-tsarin’ny findainao ny QR code eo amin’ny pejy fametrahana, avy eo sokafy ilay rakitra APK voaray.",
+      },
+    },
+  },
 };
 
 export default site;
