@@ -179,6 +179,52 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 
 `pnpm --filter mobile test` covers the telemetry queue and the dictation lifecycle; `typecheck` and `lint` run in CI.
 
+## Browser extension
+
+`apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
+any website: text size (normal, large, extra large), contrast (standard, high contrast,
+soft sepia), a readable font, reduced motion, read-aloud and "Simplify selection". The
+popup is available in French, Malagasy and English and works fully from the keyboard.
+
+### Build and load it
+
+1. `pnpm install`, then `pnpm --filter extension build`. To make simplification call a
+   deployed app by default, set `WXT_WEBAPP_URL` (e.g. the Vercel URL) before building.
+   Without it, the default is `http://localhost:3000`, and users can change it under
+   **Settings** in the popup.
+2. In Chrome, Edge or Brave, open `chrome://extensions` (`edge://extensions`,
+   `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose
+   `apps/extension/.output/chrome-mv3`.
+3. Open any website, click the Olympe icon and pick your settings. For simplification, run
+   the web app (`pnpm --filter web dev`), select a passage and click **Simplify
+   selection**.
+
+For live reload while developing, run `pnpm --filter extension dev`. For the stores,
+`pnpm --filter extension zip` (or `zip:firefox`) writes the archive to
+`apps/extension/.output/`.
+
+### Permissions and privacy
+
+| Permission | Why |
+| --- | --- |
+| `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
+| `storage` | Keep your settings, language and app address on this device (`storage.local`). |
+| Optional: the Olympe app origin | Asked the first time you click **Simplify selection**, so the popup can call `/api/assistant`. |
+| Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
+
+- The extension holds no API key: simplification goes through the Olympe web API, which
+  keeps the AI keys on the server.
+- Page content never leaves the browser on its own. Only the passage you select (up to 900
+  characters) is sent, and only when you click **Simplify selection**. The result shows in
+  the popup and the page is not changed.
+- If the app cannot be reached, the popup shows a shorter excerpt made on the device.
+- Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
+- Browser pages such as `chrome://` pages and the web store do not accept extensions. The
+  popup says so and keeps the settings for other sites.
+
+`pnpm --filter extension test` covers the style engine, the read-aloud queue and the
+simplification client with its offline fallback.
+
 ## Accessible prompts (`@inclusion-kit/ai`)
 
 Every model call is assembled by `buildAccessiblePromptContext` (`packages/ai/src/prompts`),
