@@ -5,7 +5,7 @@ import {
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -28,12 +28,22 @@ import type {
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
 import {
+  downloadAtlasLesson,
+  getAtlasLessonCacheState,
+  refreshAtlasCache,
+  useAtlasCache,
+} from '@/lib/atlas-cache';
+import { isLessonAvailableOffline } from '@/lib/atlas-cache-core';
+import { useConnection } from '@/lib/network';
+import { useLiteMode } from '@/lib/lite-mode';
+import {
   atlasProgressActions,
   useAtlasProgress,
 } from '@/lib/atlas-progress';
 import { atlasMessage } from '@/lib/atlas-i18n';
 import { getAtlasTheme, atlasTextStyle } from '@/lib/atlas-theme';
 import { AccessibilityPanel } from '@/components/atlas/accessibility-panel';
+import { OfflineCacheCard } from '@/components/atlas/offline-cache-card';
 import { SignMedia } from '@/components/atlas/sign-media';
 
 type ChoiceExercise = Extract<AtlasExercise, { choices: unknown[] }>;
@@ -42,6 +52,9 @@ export default function AtlasScreen() {
   const router = useRouter();
   const { settings } = useAtlasAccessibility();
   const progress = useAtlasProgress();
+  const cache = useAtlasCache();
+  const connection = useConnection();
+  const liteMode = useLiteMode(connection);
   const systemScheme = useColorScheme();
   const theme = getAtlasTheme(settings.contrast, systemScheme);
   const t = (key: string, values?: Record<string, string | number>) =>
@@ -61,6 +74,8 @@ export default function AtlasScreen() {
     choiceId: string;
     correct: boolean;
   } | null>(null);
+  const [offlinePlayable, setOfflinePlayable] = useState<Record<string, boolean>>({});
+  const [offlineAvailabilityError, setOfflineAvailabilityError] = useState(false);
 
   const session = progress.session;
   const lesson = session
@@ -77,6 +92,77 @@ export default function AtlasScreen() {
     session?.phase === 'exercises'
       ? lessonExercises[session.exerciseIndex]
       : undefined;
+  const lessonStepCount = lesson
+    ? lesson.signIds.length + lesson.exerciseIds.length
+    : 0;
+  const currentLessonStep =
+    session?.phase === 'summary'
+      ? lessonStepCount
+      : session?.phase === 'study'
+        ? session.studyIndex
+        : session && lesson
+          ? lesson.signIds.length + session.exerciseIndex
+          : 0;
+  const nextPrefetchLessonId =
+    session?.phase === 'summary'
+      ? atlasCurriculum.lessons.find(
+          (item) =>
+            item.id !== session.lessonId &&
+            !progress.progress.completedLessonIds.includes(item.id) &&
+            isLessonUnlocked(atlasCurriculum, progress.progress, item),
+        )?.id
+      : undefined;
+
+  useEffect(() => {
+    void refreshAtlasCache().catch((error: unknown) => {
+      console.warn('Atlas offline cache could not be refreshed.', error);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!cache.ready) return;
+    let active = true;
+    void Promise.all(
+      atlasCurriculum.lessons.map(async (item) => {
+        const state = await getAtlasLessonCacheState(item.id);
+        return [item.id, isLessonAvailableOffline(state)] as const;
+      }),
+    )
+      .then((entries) => {
+        if (!active) return;
+        setOfflinePlayable(Object.fromEntries(entries));
+        setOfflineAvailabilityError(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.warn('Atlas offline lesson availability could not be loaded.', error);
+        setOfflineAvailabilityError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cache.mediaUris, cache.ready, cache.usageBytes]);
+
+  useEffect(() => {
+    if (
+      !nextPrefetchLessonId ||
+      !connection.online ||
+      !liteMode.ready ||
+      liteMode.lite
+    ) {
+      return;
+    }
+    void downloadAtlasLesson(nextPrefetchLessonId, { wifiOnly: true }).catch(
+      (error: unknown) => {
+        console.warn('Atlas next lesson prefetch failed.', error);
+      },
+    );
+  }, [
+    connection.online,
+    liteMode.lite,
+    liteMode.ready,
+    nextPrefetchLessonId,
+  ]);
   function textStyle(size: number, color = theme.text) {
     return [atlasTextStyle(settings, size), { color }];
   }
@@ -282,6 +368,16 @@ export default function AtlasScreen() {
             )}
           </Text>
         )}
+        {!connection.online && (
+          <Text accessibilityRole="alert" style={textStyle(14, theme.textSecondary)}>
+            {t('common.offline')}
+          </Text>
+        )}
+        {offlineAvailabilityError && (
+          <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
+            {t('cache.loadError')}
+          </Text>
+        )}
         <AccessibilityPanel theme={theme} />
 
         {atlasCurriculum.tracks.map((track) => {
@@ -316,6 +412,8 @@ export default function AtlasScreen() {
                   : isCompleted
                     ? t('path.replay')
                     : t('path.start');
+                const unavailableOffline =
+                  !connection.online && offlinePlayable[trackLesson.id] !== true;
                 return (
                   <View key={trackLesson.id} style={styles.lessonBlock}>
                     {card(
@@ -340,11 +438,21 @@ export default function AtlasScreen() {
                             {t('path.lockedHint')}
                           </Text>
                         )}
+                        {unavailableOffline && (
+                          <Text style={textStyle(13, theme.textSecondary)}>
+                            {t('cache.notAvailable')}
+                          </Text>
+                        )}
                         {button(
                           action,
                           () => beginLesson(trackLesson),
-                          { disabled: !unlocked },
+                          { disabled: !unlocked || unavailableOffline },
                         )}
+                        <OfflineCacheCard
+                          lessonId={trackLesson.id}
+                          theme={theme}
+                          showClearAll={trackLesson.id === atlasCurriculum.lessons[0]?.id}
+                        />
                       </>,
                     )}
                   </View>
@@ -411,6 +519,7 @@ export default function AtlasScreen() {
               })}
           </>,
         )}
+        <OfflineCacheCard lessonId={activeLesson.id} theme={theme} />
       </>
     );
   }
@@ -815,12 +924,8 @@ export default function AtlasScreen() {
           accessibilityRole="progressbar"
           accessibilityValue={{
             min: 0,
-            max:
-              lesson.signIds.length + lesson.exerciseIds.length,
-            now:
-              session.phase === 'study'
-                ? session.studyIndex
-                : lesson.signIds.length + session.exerciseIndex,
+            max: lessonStepCount,
+            now: currentLessonStep,
           }}
           style={[styles.progressTrack, { backgroundColor: theme.backgroundSelected }]}
         >
@@ -829,13 +934,7 @@ export default function AtlasScreen() {
               styles.progressFill,
               {
                 backgroundColor: theme.brand,
-                width: `${
-                  ((session.phase === 'study'
-                    ? session.studyIndex
-                    : lesson.signIds.length + session.exerciseIndex) /
-                    (lesson.signIds.length + lesson.exerciseIds.length)) *
-                  100
-                }%`,
+                width: `${(currentLessonStep / lessonStepCount) * 100}%`,
               },
             ]}
           />

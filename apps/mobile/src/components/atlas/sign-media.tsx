@@ -10,6 +10,7 @@ import {
 } from '@olympe/contracts';
 import { getLearningAids } from '@olympe/atlas';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
+import { useAtlasCache } from '@/lib/atlas-cache';
 import { atlasMessage } from '@/lib/atlas-i18n';
 import { atlasTextStyle, type AtlasTheme } from '@/lib/atlas-theme';
 
@@ -23,6 +24,7 @@ export function SignMedia({
   theme: AtlasTheme;
 }) {
   const { settings } = useAtlasAccessibility();
+  const cache = useAtlasCache();
   const locale = settings.locale;
   const t = (key: string) => atlasMessage(locale, key);
   const [preferSecondAngle, setPreferSecondAngle] = useState(false);
@@ -36,7 +38,7 @@ export function SignMedia({
   });
   const secondAngle = preferSecondAngle ? sign.media.secondAngle : undefined;
   const mediaSource = secondAngle?.src ?? sign.media.src;
-  const source = mediaSource;
+  const source = cache.mediaUris[mediaSource] ?? mediaSource;
   const failed = failedSource === source;
   const onFailure = useCallback(() => setFailedSource(source), [source]);
   const canSlowDown =
