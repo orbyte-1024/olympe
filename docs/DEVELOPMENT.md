@@ -285,8 +285,9 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 
 `apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
 any website: text size (normal, large, extra large), contrast (standard, high contrast,
-soft sepia), a readable font, reduced motion, read-aloud and "Simplify selection". The
-popup is available in French, Malagasy and English and works fully from the keyboard.
+soft sepia), a readable font, reduced motion, read-aloud, "Simplify selection" and
+automatic subtitles for the videos of a page. The popup is available in French, Malagasy
+and English and works fully from the keyboard.
 
 ### Build and load it
 
@@ -311,7 +312,7 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
 | --- | --- |
 | `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
 | `storage` | Keep your settings, language and app address on this device (`storage.local`). |
-| Optional: the Olympe app origin | Asked the first time you click **Simplify selection**, so the popup can call `/api/assistant`. |
+| Optional: the Olympe app origin | Asked the first time you click **Simplify selection** or **Start subtitles**, so the extension can call `/api/assistant` and `/api/stt`. |
 | Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
 
 - The extension holds no API key: simplification goes through the Olympe web API, which
@@ -321,11 +322,57 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
   the popup and the page is not changed.
 - If the app cannot be reached, the popup shows a shorter excerpt made on the device.
 - Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
+- Subtitles send the chosen video's sound, and nothing else, to `/api/stt`, only while they
+  are on and the video plays. Chunks stay in memory, are dropped once transcribed, and the
+  server does not keep them either.
 - Browser pages such as `chrome://` pages and the web store do not accept extensions. The
   popup says so and keeps the settings for other sites.
 
-`pnpm --filter extension test` covers the style engine, the read-aloud queue and the
-simplification client with its offline fallback.
+### Automatic subtitles
+
+Open a page with a video, open the popup and choose **Start subtitles** (pick the video
+first when the page has several). Subtitles appear on the video and keep running once the
+popup is closed. **Subtitle appearance** sets the text size, text and background colours,
+background opacity, position and alignment, with a live preview; settings are saved on
+the device and apply to the video straight away.
+
+How it works:
+
+1. The content script captures the chosen video's own sound with
+   `HTMLMediaElement.captureStream()`. No microphone or tab capture is involved.
+2. While the video plays, `MediaRecorder` records 8 second Opus chunks; a pause, a seek or
+   the end of the video closes the current chunk early. Silent chunks are skipped, because
+   Whisper tends to invent text for silence.
+3. The background worker sends each chunk to `/api/stt` (Whisper, language detected
+   automatically). Content scripts follow the page's CORS rules, so they cannot call the
+   API themselves.
+4. The text is cut into cues of one sentence or two lines and placed on the video's
+   timeline. Live, each chunk shows a few seconds after the speech (chunk length plus
+   transcription time). After a seek back, cues show exactly in sync and the moment is not
+   sent again. The overlay sits in a shadow root above the video and never takes clicks.
+   When a player puts its container in fullscreen, the overlay moves into it.
+
+Limits:
+
+- **Chrome, Edge and Brave only.** Firefox only offers `mozCaptureStream()`, which mutes
+  the page while it records; there, **Start subtitles** answers that the browser is not
+  supported.
+- A bare `<video>` put in fullscreen with the browser's own controls hides the overlay:
+  nothing can be drawn over that element. Players that make their container fullscreen
+  (most video sites) are not affected.
+- **Videos from another site or with DRM** (most streaming services) refuse capture. The
+  popup and the video say so. Capturing the whole tab with `tabCapture` and an offscreen
+  document would lift the cross-origin limit, but not DRM.
+- Videos inside iframes or shadow roots are not found.
+- A word cut at a chunk boundary may be misheard, and timing within a chunk is
+  estimated from text length, because `/api/stt` returns text without timestamps.
+- Each chunk is one `/api/stt` request: about 8 per minute of video, under the quota
+  of 20 per minute that the route shares with web dictation.
+
+`pnpm --filter extension test` covers the style engine, the read-aloud queue, the
+simplification client with its offline fallback, video detection, the caption timeline,
+the subtitle session (chunks, pauses, seeks, silence, errors), the transcription relay,
+the overlay and the subtitle appearance settings.
 
 ## Accessible prompts (`@inclusion-kit/ai`)
 

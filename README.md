@@ -48,6 +48,7 @@ Trois principes guident chaque choix :
 | Dicter au lieu de taper (Écho) | oui | oui, même hors ligne | |
 | Écouter la voix d’accueil avec sous-titres (Calliope) | oui | | |
 | Lire la page à voix haute | oui | | oui |
+| Sous-titrer automatiquement les vidéos d’une page | | | oui (Chrome, Edge, Brave) |
 | Apprendre la langue des signes (Atlas) | oui, en cours | | |
 | Utiliser l’application hors ligne | oui (PWA) | oui (mode léger) | |
 | Se connecter : e-mail et mot de passe, code par e-mail, Google, passkey ou invité | oui | oui, sans passkey | |
@@ -289,7 +290,7 @@ Tous les appels aux modèles passent par `buildAccessiblePromptContext` (`packag
 | **Web** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, next-intl 4, Framer Motion, GSAP, Three.js avec React Three Fiber, Radix UI, lucide |
 | **Hors ligne** | Serwist (service worker et PWA), page hors ligne traduite, mode léger sur mobile |
 | **Mobile** | Expo SDK 58, React Native 0.88, Expo Router, Reanimated 4, expo-audio, expo-network, expo-secure-store, whisper.rn |
-| **Extension** | WXT 0.21, Manifest V3, React 19, `speechSynthesis` du navigateur |
+| **Extension** | WXT 0.21, Manifest V3, React 19, `speechSynthesis` du navigateur, `captureStream` et `MediaRecorder` pour les sous-titres |
 | **API et contrats** | Route handlers Next.js, Zod 4, client typé partagé `@olympe/contracts` |
 | **Comptes** | Better Auth 1.7 : e-mail et mot de passe, code par e-mail (Resend), Google, passkeys, invité, plugin Expo |
 | **Données** | Neon Postgres 18 (pilote serverless en WebSocket), Drizzle ORM 0.45, Postgres dans Docker en local |
