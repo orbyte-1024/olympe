@@ -182,6 +182,8 @@ const site: SiteMessages = {
   faq: {
     title: "Frequently asked questions",
     intro: "What to know before opening Olympe for the first time.",
+    search: "Search the questions",
+    noResults: "No question matches. Try another word.",
     items: {
       account: {
         question: "Do I need an account to use Olympe?",
@@ -237,6 +239,10 @@ const site: SiteMessages = {
   },
   installPage: {
     metaTitle: "Android install — Olympe",
+  },
+  profileNotes: {
+    label: "My notes",
+    hint: "Kept on this device only, never sent.",
   },
   dictation: {
     record: "Dictate",

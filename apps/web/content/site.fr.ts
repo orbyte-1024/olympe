@@ -181,6 +181,8 @@ const site = {
   faq: {
     title: "Questions fréquentes",
     intro: "Ce qu’il faut savoir avant d’ouvrir Olympe pour la première fois.",
+    search: "Chercher dans les questions",
+    noResults: "Aucune question ne correspond. Essayez un autre mot.",
     items: {
       account: {
         question: "Faut-il créer un compte pour utiliser Olympe ?",
@@ -236,6 +238,10 @@ const site = {
   },
   installPage: {
     metaTitle: "Installation Android — Olympe",
+  },
+  profileNotes: {
+    label: "Mes notes",
+    hint: "Gardées uniquement sur cet appareil, jamais envoyées.",
   },
   dictation: {
     record: "Dicter",

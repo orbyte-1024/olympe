@@ -183,6 +183,8 @@ const site: SiteMessages = {
   faq: {
     title: "Fanontaniana matetika",
     intro: "Izay tokony ho fantatra alohan’ny hanokafanao ny Olympe voalohany.",
+    search: "Hikaroka ao amin’ny fanontaniana",
+    noResults: "Tsy misy fanontaniana mifanaraka. Andramo teny hafa.",
     items: {
       account: {
         question: "Mila mamorona kaonty ve aho vao mampiasa ny Olympe?",
@@ -238,6 +240,10 @@ const site: SiteMessages = {
   },
   installPage: {
     metaTitle: "Fametrahana Android — Olympe",
+  },
+  profileNotes: {
+    label: "Ny fanamarihako",
+    hint: "Voatahiry amin’ity fitaovana ity ihany, tsy alefa mihitsy.",
   },
   dictation: {
     record: "Tenenina",
