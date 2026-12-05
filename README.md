@@ -102,6 +102,49 @@ text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/as
 - Limited to 20 requests per minute and client, kept in memory per server instance.
   Guests are allowed; session checks plug in at the route.
 
+## Voice dictation (speech-to-text)
+
+Users who cannot type can fill the main text fields by voice: the assistant field and the
+profile notes in the reading comfort panel, and the FAQ search on web and mobile. The flow
+is the same everywhere: **Record → Stop → edit the transcript → Insert**, with **Undo** of
+the last insertion while the field still holds it. The field always stays usable with the
+keyboard.
+
+**Web (server Whisper).** `VoiceDictation` (`apps/web/components/voice`) records with
+`MediaRecorder` (webm/ogg Opus, mp4 on Safari) and posts the audio and the active locale
+(`fr`, `mg`, `en`) as a language hint to `POST /api/stt`. The route transcribes with Groq
+`whisper-large-v3-turbo` (`GROQ_STT_MODEL` overrides it, e.g. `whisper-large-v3`) and reuses
+`GROQ_API_KEYS` rotation from `@inclusion-kit/ai`: a key that answers `429` or `5xx` sits out
+and the next key retries. Keys never leave the server. Denied microphone access shows how to
+allow it in the browser.
+
+**Mobile (offline `whisper.rn`).** The app records a 16 kHz mono WAV with `expo-audio`.
+When the native module and the model are present, it transcribes on the device with
+`whisper.rn`, with no network needed. Otherwise, when online, it falls back to `/api/stt`.
+
+- The model (`ggml-base-q5_1.bin`, about 57 MB) is downloaded on request from the home
+  screen ("Dictée hors ligne", Wi-Fi advised) into the app's document directory. A partial
+  download never replaces it.
+- Expo Go has no `whisper.rn` native code. There, dictation uses the server only, and
+  needs a development build (`eas build --profile development`) to run offline.
+- Malagasy is weaker on the small offline model. The server model handles it better.
+
+**Limits and zero audio retention.**
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Recording duration | 60 s, then recording stops by itself | `STT_MAX_SECONDS` in `@olympe/contracts` |
+| Upload size | 5 MB, else `413` (checked on `Content-Length` and on the file) | `STT_MAX_BYTES` |
+| Audio types | webm, ogg, mp4/m4a/aac, wav, mpeg, else `415` | `STT_AUDIO_TYPES` |
+| Rate | 20 dictations per minute and client | `/api/stt` |
+
+- The server keeps the upload in memory only, sends it to the provider and drops it with
+  the request. Nothing is written to disk or logged.
+- On mobile, the WAV recording is deleted in a `finally` block after every transcription,
+  whether it succeeded or failed. It is also deleted when the screen closes mid-recording.
+- The browser releases the microphone and drops the recorded chunks as soon as a
+  recording stops or the component unmounts.
+
 ## Mobile app (Expo)
 
 The app calls the web API through the same typed client as the web
@@ -134,7 +177,7 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
    ligne" with the cached answers. Turn the network back on: the FAQ reloads and queued
    telemetry is sent once.
 
-`pnpm --filter mobile test` covers the telemetry queue; `typecheck` and `lint` run in CI.
+`pnpm --filter mobile test` covers the telemetry queue and the dictation lifecycle; `typecheck` and `lint` run in CI.
 
 ## Accessible prompts (`@inclusion-kit/ai`)
 
