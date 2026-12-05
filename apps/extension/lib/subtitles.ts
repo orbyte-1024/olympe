@@ -18,7 +18,7 @@ const MIME_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/we
 
 type CapturableVideo = HTMLVideoElement & { captureStream?: () => MediaStream };
 type Recorder = Pick<MediaRecorder, "start" | "stop" | "state" | "mimeType" | "ondataavailable" | "onstop">;
-type Chunk = { recorder: Recorder; start: number; gen: number; end?: number; discard?: boolean; peak: number; samples: number };
+type Chunk = { recorder: Recorder; start: number; gen: number; source: number; end?: number; discard?: boolean; peak: number; samples: number };
 type Level = { connect(tracks: MediaStreamTrack[]): void; sample(): number; running(): boolean; close(): void };
 
 export type SubtitleDeps = {
@@ -85,6 +85,8 @@ export function createSubtitleSession({
   let lastTime = video.currentTime;
   // Bumped on every seek or source change, so late answers know their timing no longer holds.
   let generation = 0;
+  // Bumped when the video loads a new source: answers for the old one must not land on its timeline.
+  let source = 0;
   let current: Chunk | undefined;
   let cutTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -97,10 +99,10 @@ export function createSubtitleSession({
     state = { status: "error", error };
   }
 
-  async function finish(parts: Blob[], mime: string, start: number, end: number, gen: number, silent: boolean) {
+  async function finish(parts: Blob[], mime: string, start: number, end: number, gen: number, from: number, silent: boolean) {
     if (end - start < MIN_CHUNK_SECONDS || silent || track.covered(start, end)) return;
     const result = await transcribe(new Blob(parts, { type: mime }));
-    if (stopped) return;
+    if (stopped || from !== source) return;
     if ("error" in result) {
       if (FATAL.includes(result.error)) return fail(result.error);
       state = { ...state, error: result.error };
@@ -136,7 +138,7 @@ export function createSubtitleSession({
       level = undefined; // no meter: this chunk is sent whatever its loudness
     }
     const parts: Blob[] = [];
-    const chunk: Chunk = { recorder, start: video.currentTime, gen: generation, peak: 0, samples: 0 };
+    const chunk: Chunk = { recorder, start: video.currentTime, gen: generation, source, peak: 0, samples: 0 };
     current = chunk;
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) parts.push(event.data);
@@ -146,7 +148,7 @@ export function createSubtitleSession({
       if (current === chunk) current = undefined;
       if (chunk.discard) return;
       const silent = chunk.samples > 0 && chunk.peak < SILENCE_RMS;
-      void finish(parts, recorder.mimeType, chunk.start, chunk.end ?? lastTime, chunk.gen, silent);
+      void finish(parts, recorder.mimeType, chunk.start, chunk.end ?? lastTime, chunk.gen, chunk.source, silent);
       startChunk();
     };
     cutTimer = setTimeout(() => cut(video.currentTime), chunkMs);
@@ -187,6 +189,7 @@ export function createSubtitleSession({
     // A new source (next video in a playlist, an ad): the old captions no longer belong to it.
     loadstart: () => {
       generation += 1;
+      source += 1;
       track.clear();
       cut(lastTime, true);
       lastTime = 0;

@@ -156,6 +156,17 @@ describe("subtitle session", () => {
     expect(h.session.textAt(8.5)).toBe("");
   });
 
+  it("drops a transcription that arrives after the video changed source", async () => {
+    const h = harness();
+    h.play();
+    h.advance(8);
+    h.fire("loadstart");
+    await h.pending[0]!.answer({ text: "From the previous video." });
+    h.seek(4);
+    expect(h.session.textAt(4)).toBe("");
+    expect(h.session.state).toEqual({ status: "loading" });
+  });
+
   it("reports videos it cannot capture", () => {
     const silent = harness({ tracks: [] });
     silent.play();
