@@ -7,18 +7,18 @@ import { FlowerAccent } from "@/components/ui/flower-accent"
 const highlights = [
   {
     icon: AudioLines,
-    title: "Lorem ipsum",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    title: "Écouter la page",
+    description: "Chaque texte se lit à voix haute, à la demande, et reprend là où vous vous êtes arrêté.",
   },
   {
     icon: Keyboard,
-    title: "Dolor sit amet",
-    description: "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    title: "Naviguer sans souris",
+    description: "Clavier, doigt ou voix : chaque action reste atteignable, avec un repère toujours visible.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Consectetur",
-    description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    title: "Régler l'affichage",
+    description: "Taille du texte, contraste et animations s'ajustent en un geste et restent mémorisés.",
   },
 ]
 
