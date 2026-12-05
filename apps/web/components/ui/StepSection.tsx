@@ -3,7 +3,7 @@
 import { landing } from "@/content/landing.fr";
 import type { Step } from "@/lib/journey";
 import { CtaWall } from "./CtaWall";
-import { VoiceWelcome } from "./VoiceWelcome";
+import { WelcomeAudioPlayer } from "@/components/voice/WelcomeAudioPlayer";
 
 type Props = {
   step: Step;
@@ -55,7 +55,7 @@ export function StepSection({ step, total, nextId, ctaAnchored }: Props) {
             </div>
 
             <div data-reveal-block className="mt-3">
-              <VoiceWelcome />
+              <WelcomeAudioPlayer locale="fr" />
             </div>
 
             <p data-reveal-block className="mt-8 flex items-center gap-2.5 font-ui text-[0.625rem] uppercase tracking-[0.18em] text-muted">

@@ -4,18 +4,43 @@
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
-## Languages and reading comfort (web)
+## Voice & Audio Generation
 
-- The interface speaks French, Malagasy and English. The locale comes from the
-  `NEXT_LOCALE` cookie set by the header language select, then the browser's
-  `Accept-Language`, then French (`apps/web/i18n/request.ts`, `apps/web/lib/locale.ts`).
-- Landing texts live in `apps/web/content/site.{fr,en,mg}.ts`, next to the hero texts in
-  `hero.*.ts`. `en` and `mg` are typed against `fr`: a missing key fails `pnpm typecheck`.
-  Malagasy texts must be proofread by a native speaker before release.
-- The reading comfort panel (header) sets text size, high contrast, reduced motion
-  and a dyslexia-friendly font. Its colour-blind palette choice is stored but not yet
-  styled on the landing. Choices stay in `localStorage`
-  and are applied before first paint by an inline script (`lib/preferences-script.ts`).
+The welcome message is pre-generated once per language (`fr`, `mg`, `en`) and served as a static mp3 with a manifest of synchronized subtitle cues. The web player reads `apps/web/public/audio/manifest.json` and falls back to the browser `speechSynthesis` API when an audio file is missing, invalid, or unavailable offline.
+
+### Environment variables
+
+Add these values to your local `.env` or `.env.local` file:
+
+```bash
+# Comma-separated ElevenLabs API keys used with circular rotation.
+ELEVENLABS_API_KEYS=key-one,key-two,key-three
+ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM
+ELEVENLABS_MODEL_ID=eleven_multilingual_v2
+
+# Optional: overrides the product name used in the generated scripts.
+APP_NAME=Inclusion Kit
+```
+
+Never commit real API keys. The generator reads them only from the environment.
+
+### Generate or update the static audio
+
+```bash
+pnpm voice:generate
+```
+
+This writes `apps/web/public/audio/welcome-fr.mp3`, `welcome-mg.mp3`, `welcome-en.mp3`, and regenerates `apps/web/public/audio/manifest.json` with the public paths, estimated duration, size, SHA-256 hash, transcript, and subtitle cues.
+
+To refresh only the manifest without calling ElevenLabs (useful in CI or without credentials):
+
+```bash
+pnpm voice:generate --dry-run
+```
+
+### Attribution
+
+When the ElevenLabs free plan is used, keep the required attribution visible in the product: **Voice powered by ElevenLabs**.
 
 ## CI/CD Pipeline
 

@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "vitest run --passWithNoTests",
     "build": "turbo run build",
+    "voice:generate": "tsx apps/web/scripts/generate-welcome-audio.ts",
     "prepare": "husky || true"
   },
   "packageManager": "pnpm@10.16.0",
@@ -17,6 +18,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
+    "tsx": "^4.23.15",
     "turbo": "^2.5.8",
     "vitest": "^5.1.2"
   }
