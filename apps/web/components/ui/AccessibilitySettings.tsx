@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
-import { initPreferences, setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
+import { setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
 function parseTextSize(value: string): TextSize | null {
   return value === "s" || value === "m" || value === "l" ? value : null;
@@ -21,13 +21,17 @@ function parsePalette(value: string): ColorPalette | null {
   }
 }
 
+/** Opens the panel and focuses its toggle; used by in-page links and the assistant. */
+export function openComfortPanel() {
+  const settings = document.querySelector<HTMLDetailsElement>('[data-settings-bar="true"]');
+  if (!settings) return;
+  settings.open = true;
+  settings.querySelector("summary")?.focus();
+}
+
 export function AccessibilitySettings() {
   const preferences = usePreferences();
   const settingsRef = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    initPreferences();
-  }, []);
 
   return (
     <details
@@ -98,6 +102,15 @@ export function AccessibilitySettings() {
               onChange={(event) => setPreferences({ reduceMotion: event.currentTarget.checked })}
             />
             <span>Réduire les animations</span>
+          </label>
+
+          <label className={styles.contrastSetting}>
+            <input
+              type="checkbox"
+              checked={preferences.dyslexiaFont}
+              onChange={(event) => setPreferences({ dyslexiaFont: event.currentTarget.checked })}
+            />
+            <span>Police adaptée à la dyslexie</span>
           </label>
         </div>
       </div>

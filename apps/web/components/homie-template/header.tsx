@@ -4,6 +4,7 @@ import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { Menu, X, ArrowUpRight, ArrowRight } from "lucide-react"
 import Link from "next/link"
+import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -124,6 +125,8 @@ export function Header() {
             </a>
           </nav>
 
+          <div className="flex items-center gap-2">
+            <AccessibilitySettings />
           <div className="hidden md:flex items-center gap-1">
             <Link
               href="/login"
@@ -168,6 +171,7 @@ export function Header() {
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
+          </div>
         </div>
 
         {isOpen && (
