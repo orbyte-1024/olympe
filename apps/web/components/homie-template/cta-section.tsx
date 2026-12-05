@@ -1,4 +1,5 @@
 import { ArrowUpRight, ArrowRight } from "lucide-react"
+import Link from "next/link"
 
 export function CTASection() {
   return (
@@ -19,12 +20,12 @@ export function CTASection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#demo" className="relative flex items-center justify-center gap-0 bg-brand text-brand-foreground rounded-full pl-6 pr-1.5 py-1.5 transition-all duration-300 group overflow-hidden">
-              <span className="text-sm pr-4">Voir l’application</span>
+            <Link href="/login" className="relative flex items-center justify-center gap-0 bg-brand text-brand-foreground rounded-full pl-6 pr-1.5 py-1.5 transition-all duration-300 group overflow-hidden">
+              <span className="text-sm pr-4">Accéder à Olympe</span>
               <span className="w-10 h-10 bg-background rounded-full flex items-center justify-center">
                 <ArrowUpRight className="w-4 h-4 text-foreground" />
               </span>
-            </a>
+            </Link>
 
             <a href="/install" className="relative flex items-center justify-center gap-0 border border-border rounded-full pl-6 pr-1.5 py-1.5 transition-all duration-300 group overflow-hidden">
               <span className="absolute inset-0 bg-brand rounded-full scale-x-0 origin-right group-hover:scale-x-100 transition-transform duration-300" />
