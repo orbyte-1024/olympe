@@ -1,6 +1,6 @@
 import "server-only";
 import { createTranscriberFromEnv } from "@inclusion-kit/ai";
-import { clientKey, rateLimit } from "@/lib/assistant/rate-limit";
+import { limitRequest } from "@/lib/assistant/rate-limit";
 import { rateLimited, withRequest } from "@/lib/api/http";
 import { handleTranscription } from "@/lib/voice/stt";
 
@@ -8,7 +8,7 @@ import { handleTranscription } from "@/lib/voice/stt";
 const transcriber = createTranscriberFromEnv();
 
 export const POST = withRequest(async (request) => {
-  const retryAfter = rateLimit(`stt:${clientKey(request)}`);
+  const retryAfter = limitRequest(request, "stt");
   if (retryAfter !== null) {
     return rateLimited(retryAfter);
   }

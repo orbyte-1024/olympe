@@ -1,4 +1,5 @@
-import { apiError, withRequest } from "@/lib/api/http";
+import { apiError, rateLimited, withRequest } from "@/lib/api/http";
+import { limitRequest } from "@/lib/assistant/rate-limit";
 import { ElevenLabsClient, ElevenLabsError } from "@/lib/voice/elevenlabs-client";
 
 const MAX_CHARS = 900;
@@ -10,6 +11,10 @@ function getClient() {
 }
 
 export const POST = withRequest(async (request) => {
+  // ElevenLabs bills per character: the same quota as the other AI routes.
+  const retryAfter = limitRequest(request, "tts");
+  if (retryAfter !== null) return rateLimited(retryAfter);
+
   const payload = (await request.json().catch(() => null)) as { text?: unknown } | null;
   const text = typeof payload?.text === "string" ? payload.text.trim() : "";
 
