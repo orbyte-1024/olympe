@@ -6,6 +6,10 @@
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
+## Brand
+
+Logo, symbol, colours, type and every icon size live in [`brand/`](brand/README.md).
+
 ## Database (local development)
 
 Postgres runs in Docker on port 5433 so it never collides with a local instance:
