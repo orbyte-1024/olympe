@@ -64,6 +64,23 @@ function createAuth() {
     baseURL: webUrl,
     database: drizzleAdapter(db(), { provider: "pg", usePlural: true }),
     emailAndPassword: { enabled: true },
+    // Right to erasure: the account page deletes the user; rows that reference it cascade.
+    user: { deleteUser: { enabled: true } },
+    // Brute-force guard on every auth route, stricter where a guess or an email is at stake.
+    // shortcut: counters live in this instance's memory; switch to storage "database" (one more
+    // table) if auth ever runs on many concurrent instances.
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 100,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 5 },
+        "/sign-in/email-otp": { window: 60, max: 5 },
+        "/email-otp/send-verification-otp": { window: 60, max: 3 },
+        "/sign-in/anonymous": { window: 60, max: 10 },
+      },
+    },
     socialProviders:
       process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
         ? {

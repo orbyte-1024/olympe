@@ -36,7 +36,7 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
   },
   {
     key: "help",
-    links: [{ key: "faq", href: "#faq" }, { key: "languages" }, { key: "localSettings" }, { key: "noAccount" }],
+    links: [{ key: "faq", href: "#faq" }, { key: "languages" }, { key: "privacy", href: "/privacy" }, { key: "noAccount" }],
   },
 ]
 

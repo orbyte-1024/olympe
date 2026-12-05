@@ -1,10 +1,10 @@
 import { ai } from "@/lib/ai";
 import { handleAssistant } from "@/lib/assistant/handle";
-import { clientKey, rateLimit } from "@/lib/assistant/rate-limit";
+import { limitRequest } from "@/lib/assistant/rate-limit";
 import { rateLimited, withRequest } from "@/lib/api/http";
 
 export const POST = withRequest(async (request) => {
-  const retryAfter = rateLimit(clientKey(request));
+  const retryAfter = limitRequest(request, "assistant");
   if (retryAfter !== null) {
     return rateLimited(retryAfter);
   }

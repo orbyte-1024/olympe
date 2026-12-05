@@ -11,7 +11,8 @@ import { authClient } from "@/lib/auth-client"
 type AuthMode = "login" | "register"
 type AuthMethod = "password" | "otp"
 
-function authErrorMessageKey(code: string | undefined) {
+function authErrorMessageKey(code: string | undefined, status?: number) {
+  if (status === 429) return "tooManyAttempts"
   switch (code) {
     case "INVALID_EMAIL_OR_PASSWORD":
     case "INVALID_OTP":
@@ -51,8 +52,8 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
     router.refresh()
   }
 
-  const showError = (code?: string) => {
-    setFeedback({ kind: "error", text: t(authErrorMessageKey(code)) })
+  const showError = (code?: string, status?: number) => {
+    setFeedback({ kind: "error", text: t(authErrorMessageKey(code, status)) })
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -68,7 +69,7 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
             type: "sign-in",
           })
           if (result.error) {
-            showError(result.error.code)
+            showError(result.error.code, result.error.status)
             return
           }
           setOtpSent(true)
@@ -83,7 +84,7 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
           callbackURL: "/account",
         })
         if (result.error) {
-          showError(result.error.code)
+          showError(result.error.code, result.error.status)
           return
         }
         completeSignIn()
@@ -103,7 +104,7 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
             callbackURL: "/account",
           })
       if (result.error) {
-        showError(result.error.code)
+        showError(result.error.code, result.error.status)
         return
       }
       completeSignIn()
@@ -127,7 +128,8 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
 
       if (result.error) {
         const code = "code" in result.error ? result.error.code : undefined
-        showError(typeof code === "string" ? code : undefined)
+        const status = "status" in result.error ? result.error.status : undefined
+        showError(typeof code === "string" ? code : undefined, typeof status === "number" ? status : undefined)
         return
       }
       if (provider !== "google") completeSignIn()
@@ -414,6 +416,14 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
                   className="rounded-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {isRegister ? t("toLogin") : t("toRegister")}
+                </Link>
+              </p>
+              <p className="mt-3 text-center text-sm">
+                <Link
+                  href="/privacy"
+                  className="rounded-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("privacyLink")}
                 </Link>
               </p>
             </motion.section>
