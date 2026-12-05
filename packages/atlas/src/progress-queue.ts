@@ -110,18 +110,22 @@ export function createAtlasProgressQueue({
     let parsedJson: unknown;
     try {
       parsedJson = JSON.parse(stored);
-    } catch (error) {
-      throw new AtlasProgressQueueStorageError(
-        "Stored Atlas progress queue is not valid JSON.",
-        { cause: error },
-      );
+    } catch {
+      parsedJson = undefined;
     }
     const parsed = queueSnapshotSchema.safeParse(parsedJson);
     if (!parsed.success) {
-      throw new AtlasProgressQueueStorageError(
-        "Stored Atlas progress queue does not match the queue schema.",
-        { cause: parsed.error },
-      );
+      try {
+        await storage.setItem(`${key}:corrupt`, stored);
+        await storage.setItem(key, JSON.stringify([]));
+      } catch (error) {
+        throw new AtlasProgressQueueStorageError(
+          "Could not back up the corrupt Atlas progress queue.",
+          { cause: error },
+        );
+      }
+      entries = [];
+      return entries;
     }
     entries = parsed.data;
     return entries;

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ATLAS_PROGRESS_QUEUE_STORAGE_KEY,
-  AtlasProgressQueueStorageError,
   createAtlasProgressQueue,
   type AtlasProgressQueueStorage,
   type NewAtlasProgressSyncEvent,
@@ -91,16 +90,27 @@ describe("createAtlasProgressQueue", () => {
     expect(await queue.pending()).toEqual([created]);
   });
 
-  it("surfaces corrupted storage instead of silently clearing queued events", async () => {
-    const storage = new MemoryStorage();
-    storage.values.set(ATLAS_PROGRESS_QUEUE_STORAGE_KEY, "{");
-    const queue = createAtlasProgressQueue({ storage });
+  it.each(["{", '[{"status":"pending"}]'])(
+    "backs up corrupt stored data and continues with an empty queue (%s)",
+    async (corruptPayload) => {
+      const storage = new MemoryStorage();
+      storage.values.set(ATLAS_PROGRESS_QUEUE_STORAGE_KEY, corruptPayload);
+      const queue = createAtlasProgressQueue({
+        storage,
+        createEventId: () => "c902ce6e-a02c-44da-a74a-35d610625e80",
+        now: () => "2026-12-05T12:00:00.000Z",
+      });
 
-    await expect(queue.pending()).rejects.toBeInstanceOf(
-      AtlasProgressQueueStorageError,
-    );
-    expect(storage.values.get(ATLAS_PROGRESS_QUEUE_STORAGE_KEY)).toBe("{");
-  });
+      expect(await queue.pending()).toEqual([]);
+      expect(
+        storage.values.get(`${ATLAS_PROGRESS_QUEUE_STORAGE_KEY}:corrupt`),
+      ).toBe(corruptPayload);
+      expect(storage.values.get(ATLAS_PROGRESS_QUEUE_STORAGE_KEY)).toBe("[]");
+
+      const created = await queue.enqueue(event);
+      expect(await queue.pending()).toEqual([created]);
+    },
+  );
 
   it("rejects batch limits outside the contract bound", async () => {
     const queue = createAtlasProgressQueue({ storage: new MemoryStorage() });
