@@ -15,11 +15,9 @@ const site: SiteMessages = {
     home: "Olympe, hiverina any ambony",
     nav: {
       howItWorks: "Ahoana no fiasany",
-      signLanguage: "Fiteny tanana",
+      signLanguage: "Mianatra",
       features: "Ireo asany",
       accessibility: "Fidirana ho an’ny rehetra",
-      audience: "Ho an’iza",
-      faq: "Fanontaniana",
     },
     cta: "Hiditra ao amin’ny Olympe",
     openMenu: "Sokafy ny menio",
@@ -39,7 +37,6 @@ const site: SiteMessages = {
     icons: {
       discover: "Fantaro ny fampiharana",
       install: "Rohy fametrahana Android",
-      faq: "Fanontaniana matetika",
       webapp: "Sokafy ny web app",
     },
     columns: {
@@ -52,13 +49,11 @@ const site: SiteMessages = {
       howItWorks: "Ahoana no fiasany",
       features: "Ireo asany",
       accessibility: "Fidirana ho an’ny rehetra",
-      audience: "Ho an’iza",
       webapp: "Sokafy ny web app",
       install: "Apetraho amin’ny Android",
       comfort: "Fampiononana amin’ny famakiana",
       login: "Hiditra ao amin’ny Olympe",
       city: "Antananarivo, Madagasikara",
-      faq: "Fanontaniana matetika",
       languages: "Frantsay, malagasy, anglisy",
       privacy: "Fiarovana ny tsiambaratelo",
       noAccount: "Tsy mila kaonty",
@@ -71,7 +66,7 @@ const site: SiteMessages = {
     eyebrow: "Nahoana ny Olympe",
     title: "Mbola maro loatra ny olona avelan’ny nomerika",
     problem: "Soratra kely loatra, toromarika amin’ny teny vahiny, horonan-tsary tsy misy dikanteny: ampy ho an’ny antsipiriany iray mba hahatonga ny dingana an-tserasera ho rindrina.",
-    answer: "Esorin’ny Olympe ireo sakana ireo ho an’ny olona tsy mahita na malemy fahitana, marenina, sahirana amin’ny fihetsiketsehana na tsy dia mahay mamaky teny, na dia amin’ny finday tsotra sy tambajotra malemy aza.",
+    answer: "Esorin’ny Olympe ireo sakana ireo ho an’ny olona tsy mahita na malemy fahitana, mampiasa fiteny tanana, sahirana amin’ny fihetsiketsehana na tsy dia mahay mamaky teny, na dia amin’ny finday tsotra sy tambajotra malemy aza.",
     waysTitle: "Fomba telo hamakiana amin’ny fomba hafa",
     waysIntro: "Henoy, mivezivezena ary amboary ny fisehon’ny fampiharana araka izay ilainao, tsy mila kaonty ary tsy misy fikirakirana sarotra.",
     items: {
@@ -150,41 +145,6 @@ const site: SiteMessages = {
       },
     },
   },
-  scenarios: {
-    title: "Natao ho an’ny toe-javatra tena misy",
-    items: {
-      lowVision: {
-        name: "Fahitana mihena",
-        role: "Famakiana mafy",
-        content: "Mihalehibe ny soratra, mihamafy ny fifanohitra, ary vakiana mafy ny pejy rehefa sasatra ny maso.",
-      },
-      deaf: {
-        name: "Olona marenina",
-        role: "Dikanteny sy fiteny tanana",
-        content: "Misy dikanteny ny horonan-tsary, ary manampy ny manodidina hianatra ireo famantarana voalohany ny lesona fiteny tanana.",
-      },
-      mobility: {
-        name: "Sahirana amin’ny fihetsiketsehana",
-        role: "Fivezivezena tsy misy totozy",
-        content: "Atao amin’ny kitendry na amin’ny feo ny asa rehetra, tsy mila fihetsika marina tsara na bokotra madinika.",
-      },
-      literacy: {
-        name: "Tsy dia mahay mamaky teny",
-        role: "Teny tsotra",
-        content: "Fehezanteny iray, hevitra iray: averin’ny mpanampy amin’ny teny tsotra ny lahatsoratra sarotra ary vakiny mafy.",
-      },
-      network: {
-        name: "Tambajotra tsy azo antoka",
-        role: "Fomba maivana sy tsy misy tambajotra",
-        content: "Raha miadana ny tambajotra, mihamaivana ny haino aman-jery ary mijanona azo ampiasaina tsy misy tambajotra ny tena ilaina.",
-      },
-      malagasy: {
-        name: "Miteny malagasy",
-        role: "Fiteny telo",
-        content: "Mifamadika amin’ny frantsay, malagasy na anglisy ny fampiharana, indray mikitika na amin’ny fangatahana tsotra.",
-      },
-    },
-  },
   faq: {
     title: "Fanontaniana matetika",
     intro: "Izay tokony ho fantatra alohan’ny hanokafanao ny Olympe voalohany.",
@@ -209,7 +169,7 @@ const site: SiteMessages = {
       },
       data: {
         question: "Inona no hanjo ny fikirakirako sy ny angon-drakitro?",
-        answer: "Mijanona ao amin’ny fitaovanao ny safidinao amin’ny famakiana. Tsy misy mamaritra ny fahasalamanao na ny fahasembananao, ary tsy misy alefa any amin’ny mpanampy izany.",
+        answer: "Mijanona ao amin’ny fitaovanao ny safidinao amin’ny famakiana. Tsy misy mamaritra ny fahasalamanao na ny toe-javatra manokana mahakasika anao, ary tsy misy alefa any amin’ny mpanampy izany.",
       },
       install: {
         question: "Ahoana no hametrahana ny fampiharana amin’ny Android?",
@@ -361,7 +321,7 @@ const site: SiteMessages = {
           "Mba hiarovana ny kaontinao, ny fidirana tsirairay dia mitahiry ny daty, ny adiresy IP ary ny karazana navigateur. Lany daty aorian’ny 7 andro ny fidirana.",
           "Raha manampy passkey ianao, ny lakile ampahibemaso ihany no tehirizinay. Amin’ny Google, mahazo ny anaranao sy ny adiresy mailakao izahay.",
           "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Voatahiry ao koa ny fandrosoanao amin’ny fiteny tanana (lesona vita, XP, famantarana efa fantatra).",
-          "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny fahasembananao izahay.",
+          "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny toe-javatra manokana mahakasika anao izahay.",
         ],
       },
       {
