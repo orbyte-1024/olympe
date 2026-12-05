@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { atlasCurriculumSchema, type AtlasCurriculum } from "@olympe/contracts";
-import { atlasCurriculum } from "./index";
+import {
+  atlasCurriculumSchema,
+  signItemSchema,
+  type AtlasCurriculum,
+} from "@olympe/contracts";
+import { atlasCurriculum, DEMO_SIGN_LANGUAGE } from "./index";
 
 function clone(curriculum: AtlasCurriculum): AtlasCurriculum {
   return structuredClone(curriculum);
@@ -51,6 +55,23 @@ describe("seed curriculum", () => {
     }
   });
 
+  it("uses one undetermined ISO 639-3 language code and valid movement media", () => {
+    expect(new Set(atlasCurriculum.signs.map((sign) => sign.signLanguage))).toEqual(
+      new Set([DEMO_SIGN_LANGUAGE]),
+    );
+    expect(DEMO_SIGN_LANGUAGE).toMatch(/^[a-z]{3}$/);
+
+    for (const sign of atlasCurriculum.signs) {
+      if (sign.movementType === "dynamic") {
+        expect(["video", "gif"]).toContain(sign.media.kind);
+      }
+      if (sign.difficulty === 3) {
+        expect(sign.media.kind).toBe("video");
+        expect(sign.media.secondAngle?.kind ?? "video").toBe("video");
+      }
+    }
+  });
+
   it("gives every exercise a text alternative for its media", () => {
     for (const exercise of atlasCurriculum.exercises) {
       expect(exercise.textAlternative.en.length).toBeGreaterThan(0);
@@ -80,6 +101,39 @@ describe("seed curriculum", () => {
 });
 
 describe("curriculum validation failures", () => {
+  it("accepts a static sign with image media", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.movementType = "static";
+    sign.media.kind = "image";
+    sign.media.src = "/media/atlas/placeholder/static.png";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(true);
+  });
+
+  it("rejects dynamic signs with image media", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.movementType = "dynamic";
+    sign.media.kind = "image";
+    sign.media.src = "/media/atlas/placeholder/dynamic.png";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
+  it("rejects difficulty 3 signs without video media", () => {
+    const sign = clone(atlasCurriculum).signs.find((item) => item.difficulty === 3)!;
+    sign.media.kind = "gif";
+    sign.media.src = "/media/atlas/placeholder/difficulty-three.gif";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
+  it("rejects non ISO 639-3 language codes", () => {
+    const sign = clone(atlasCurriculum).signs[0]!;
+    sign.signLanguage = "en";
+
+    expect(signItemSchema.safeParse(sign).success).toBe(false);
+  });
+
   it("rejects duplicate ids", () => {
     const broken = clone(atlasCurriculum);
     const firstSign = broken.signs[0];

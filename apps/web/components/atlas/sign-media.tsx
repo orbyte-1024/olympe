@@ -2,6 +2,7 @@
 
 import type { MediaSource } from "@olympe/contracts";
 import { resolveMediaPresentation } from "@olympe/contracts";
+import type { LearningAids } from "@olympe/atlas";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotionPreference } from "@/lib/preferences";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 type SignMediaProps = {
   media: MediaSource;
+  learningAids?: LearningAids;
   /** Word shown in the accessible name of the media. */
   word?: string;
   /** Hides the playback controls, for compact choice cards. */
@@ -27,13 +29,20 @@ type SignMediaProps = {
  * sound. The parent should key this component by sign id so the local
  * controls reset when the sign changes.
  */
-export function SignMedia({ media, word, compact = false, className }: SignMediaProps) {
+export function SignMedia({
+  media,
+  learningAids,
+  word,
+  compact = false,
+  className,
+}: SignMediaProps) {
   const t = useTranslations("atlas.media");
   const locale = useLocale();
   const reducedMotion = useReducedMotionPreference();
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [slowMotion, setSlowMotion] = useState(false);
+  const [slowMotionOverride, setSlowMotionOverride] = useState<boolean>();
+  const slowMotion = slowMotionOverride ?? learningAids?.slowMotion ?? false;
   const [preferSecondAngle, setPreferSecondAngle] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -129,7 +138,9 @@ export function SignMedia({ media, word, compact = false, className }: SignMedia
             <button
               type="button"
               aria-pressed={slowMotion}
-              onClick={() => setSlowMotion((value) => !value)}
+              onClick={() =>
+                setSlowMotionOverride((value) => !(value ?? learningAids?.slowMotion ?? false))
+              }
               className={cn(
                 "rounded-full border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                 slowMotion
@@ -159,6 +170,12 @@ export function SignMedia({ media, word, compact = false, className }: SignMedia
       )}
 
       <figcaption className="text-center text-sm text-muted-foreground">{captions}</figcaption>
+      {learningAids?.textHint !== undefined &&
+        learningAids.textHint !== null && (
+          <p className="text-center text-sm text-muted-foreground">
+            {learningAids.textHint[locale]}
+          </p>
+        )}
     </figure>
   );
 }

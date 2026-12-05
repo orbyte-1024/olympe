@@ -175,4 +175,30 @@ describe("SignMedia", () => {
     expect(screen.queryByRole("button")).toBeNull();
     expect(container.querySelector("video")).not.toBeNull();
   });
+
+  it("starts with the learning aid slow motion and shows its localized hint", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        learningAids={{
+          slowMotion: true,
+          textHint: {
+            en: "Move the hand forward.",
+            fr: "Avancez la main.",
+            mg: "Alefaso aloha ny tanana.",
+          },
+        }}
+        media={media({
+          kind: "video",
+          src: "/media/a.mp4",
+          slowMotionAvailable: true,
+        })}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Ralenti" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(screen.getByText("Avancez la main.")).toBeTruthy();
+    expect(container.querySelector("video")?.getAttribute("src")).toBe("/media/a.mp4");
+  });
 });

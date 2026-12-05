@@ -34,6 +34,15 @@ export const signDifficultySchema = z.union([
 ]);
 export type SignDifficulty = z.infer<typeof signDifficultySchema>;
 
+/** ISO 639-3 language identifiers are three lowercase letters. */
+export const signLanguageCodeSchema = z
+  .string()
+  .regex(/^[a-z]{3}$/, "Expected a three-letter ISO 639-3 code.");
+export type SignLanguageCode = z.infer<typeof signLanguageCodeSchema>;
+
+export const signMovementTypeSchema = z.enum(["static", "dynamic"]);
+export type SignMovementType = z.infer<typeof signMovementTypeSchema>;
+
 export const mediaKindSchema = z.enum(["image", "video", "gif"]);
 export type MediaKind = z.infer<typeof mediaKindSchema>;
 
@@ -77,6 +86,8 @@ export const signItemSchema = z
     id: z.string().min(1),
     slug: z.string().min(1),
     category: signCategorySchema,
+    signLanguage: signLanguageCodeSchema,
+    movementType: signMovementTypeSchema,
     difficulty: signDifficultySchema,
     /** Short label of the sign, per locale. */
     translations: localizedTextSchema,
@@ -91,6 +102,33 @@ export const signItemSchema = z
     status: z.enum(["draft", "validated"]),
   })
   .superRefine((sign, ctx) => {
+    if (
+      sign.movementType === "dynamic" &&
+      sign.media.kind !== "video" &&
+      sign.media.kind !== "gif"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "kind"],
+        message: "A dynamic sign requires video or gif media.",
+      });
+    }
+    if (sign.difficulty === 3 && sign.media.kind !== "video") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "kind"],
+        message: "A difficulty 3 sign requires video media.",
+      });
+    }
+    if (sign.difficulty === 3 && sign.media.secondAngle?.kind !== undefined &&
+      sign.media.secondAngle.kind !== "video"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["media", "secondAngle", "kind"],
+        message: "A difficulty 3 sign requires video for its second angle.",
+      });
+    }
     if (sign.status === "validated" && !sign.validatedBySigner) {
       ctx.addIssue({
         code: "custom",
