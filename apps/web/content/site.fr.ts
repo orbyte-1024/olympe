@@ -237,6 +237,14 @@ const site = {
     registerMetaDescription: "Créez votre compte Olympe.",
   },
   installPage: {
+    title: "Installer Olympe sur Android",
+    intro: "Scannez ce code avec l’appareil photo du téléphone, ou touchez le bouton si vous êtes déjà sur le téléphone.",
+    qrLabel: "Code QR qui ouvre le téléchargement de l’application Android",
+    button: "Télécharger l’application (APK)",
+    stepsTitle: "Après le téléchargement",
+    steps: ["Ouvrez le fichier téléchargé.", "Si Android le demande, autorisez l’installation depuis cette source.", "Ouvrez Olympe : l’essentiel marche aussi sans réseau."],
+    unavailable: "L’application Android n’est pas encore publiée. En attendant, la version web fait la même chose dans le navigateur.",
+    back: "Retour à l’accueil",
     metaTitle: "Installation Android — Olympe",
   },
   profileNotes: {
@@ -277,6 +285,12 @@ const site = {
     notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
     unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
     fallbackDone: "C’est fait. L’assistant complet n’est pas disponible pour le moment, mais cette commande marche toujours.",
+  },
+  offlinePage: {
+    metaTitle: "Hors ligne — Olympe",
+    title: "Vous êtes hors ligne",
+    body: "Cette page n’a pas encore été ouverte sur cet appareil. Les pages déjà visitées et l’accueil restent disponibles sans réseau ; le reste revient dès que la connexion revient.",
+    home: "Retour à l’accueil",
   },
 };
 
