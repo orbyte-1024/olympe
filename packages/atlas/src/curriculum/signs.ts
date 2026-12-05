@@ -3,6 +3,49 @@ import type { SignItem } from "@olympe/contracts";
 /** Undetermined until the demo sign language has been selected. */
 export const DEMO_SIGN_LANGUAGE = "und" as const;
 
+const ALPHABET_LETTERS = [
+  { letter: "A", french: "Lettre A", malagasy: "Litera A" },
+  { letter: "B", french: "Lettre B", malagasy: "Litera B" },
+  { letter: "C", french: "Lettre C", malagasy: "Litera C" },
+] as const;
+
+const alphabetPlaceholderSigns: SignItem[] = ALPHABET_LETTERS.map(
+  ({ letter, french, malagasy }) => {
+    const name = {
+      en: `Letter ${letter}`,
+      fr: french,
+      mg: malagasy,
+    };
+    const pendingDescription = {
+      en: `The handshape for letter ${letter} has not been selected or reviewed. This placeholder is not a signing instruction.`,
+      fr: `La configuration manuelle de la lettre ${letter} reste à définir et à faire valider. Ce placeholder n'est pas une instruction de signe.`,
+      mg: `Mbola tsy voafaritra sy nodinihina ny endriky ny tanana ho an'ny litera ${letter}. Tsy toromarika amin'ny tenin'ny tanana ity santionany ity.`,
+    };
+
+    return {
+      id: `sign-letter-${letter.toLowerCase()}`,
+      slug: `letter-${letter.toLowerCase()}`,
+      category: "alphabet",
+      signLanguage: DEMO_SIGN_LANGUAGE,
+      movementType: "static",
+      difficulty: 1,
+      translations: name,
+      gestureDescription: pendingDescription,
+      media: {
+        kind: "image",
+        src: `/media/atlas/placeholder/letter-${letter.toLowerCase()}.png`,
+        alt: pendingDescription,
+        captions: pendingDescription,
+        placeholder: true,
+        loop: false,
+        slowMotionAvailable: false,
+      },
+      validatedBySigner: false,
+      status: "draft",
+    };
+  },
+);
+
 /**
  * Seed signs for the Atlas curriculum.
  *
@@ -526,4 +569,5 @@ export const seedSigns: SignItem[] = [
     validatedBySigner: false,
     status: "draft",
   },
+  ...alphabetPlaceholderSigns,
 ];

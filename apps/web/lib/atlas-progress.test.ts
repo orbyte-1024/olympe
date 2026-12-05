@@ -25,7 +25,9 @@ function perfectSession(curriculum: AtlasCurriculum, target: AtlasLesson) {
     session = answerExercise(
       session,
       exerciseId,
-      exercise.correctChoiceId,
+      exercise.type === "match-pairs"
+        ? "all-pairs-matched"
+        : exercise.correctChoiceId,
       true,
     );
   }
@@ -67,12 +69,12 @@ describe("computeLessonCompletion", () => {
       day,
     });
 
-    // Two correct answers at difficulty 1: 20 XP plus the perfect bonus.
-    expect(completion.xpGained).toBe(35);
-    expect(progress.xp).toBe(35);
+    // Three correct answers at difficulty 1: 30 XP plus the perfect bonus.
+    expect(completion.xpGained).toBe(45);
+    expect(progress.xp).toBe(45);
     expect(progress.level).toBe(1);
-    expect(completion.correct).toBe(2);
-    expect(completion.total).toBe(2);
+    expect(completion.correct).toBe(3);
+    expect(completion.total).toBe(3);
 
     expect(progress.streak.current).toBe(1);
     expect(progress.streak.lastCompletedDate).toBe(day);
@@ -80,6 +82,7 @@ describe("computeLessonCompletion", () => {
     expect(progress.completedLessonIds).toEqual(["lesson-greetings-1"]);
     expect(progress.mastery["sign-hello"]).toBeCloseTo(0.75);
     expect(progress.mastery["sign-thank-you"]).toBeCloseTo(0.75);
+    expect(progress.mastery["sign-goodbye"]).toBeUndefined();
 
     const queued = progress.reviewQueue.map((item) => item.signId);
     expect(queued).toContain("sign-hello");

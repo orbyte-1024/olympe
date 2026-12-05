@@ -146,7 +146,7 @@ export const signItemSchema = z
   });
 export type SignItem = z.infer<typeof signItemSchema>;
 
-/** The three exercise types shipped by the first Atlas iteration. */
+/** Exercise formats supported by the Atlas lesson player. */
 export const atlasExerciseTypeSchema = z.enum([
   /** Recognise the sign shown in a video or image among several words. */
   "video-recognition",
@@ -154,8 +154,16 @@ export const atlasExerciseTypeSchema = z.enum([
   "sign-to-word",
   /** Pick the sign that matches a shown word. */
   "word-to-sign",
+  /** Match each sign demonstration to its translated word. */
+  "match-pairs",
 ]);
 export type AtlasExerciseType = z.infer<typeof atlasExerciseTypeSchema>;
+
+const choiceExerciseTypeSchema = z.enum([
+  "video-recognition",
+  "sign-to-word",
+  "word-to-sign",
+]);
 
 export const atlasExerciseChoiceSchema = z.object({
   id: z.string().min(1),
@@ -165,11 +173,11 @@ export const atlasExerciseChoiceSchema = z.object({
 });
 export type AtlasExerciseChoice = z.infer<typeof atlasExerciseChoiceSchema>;
 
-export const atlasExerciseSchema = z
+export const atlasChoiceExerciseSchema = z
   .object({
     id: z.string().min(1),
     lessonId: z.string().min(1),
-    type: atlasExerciseTypeSchema,
+    type: choiceExerciseTypeSchema,
     /** Instruction shown above the exercise, per locale. */
     prompt: localizedTextSchema,
     /** The sign the exercise is about. */
@@ -231,6 +239,43 @@ export const atlasExerciseSchema = z
       }
     }
   });
+
+export const atlasMatchPairSchema = z.strictObject({
+  id: z.string().min(1),
+  media: mediaSourceSchema,
+  label: localizedTextSchema,
+});
+export type AtlasMatchPair = z.infer<typeof atlasMatchPairSchema>;
+
+export const atlasMatchPairsExerciseSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    lessonId: z.string().min(1),
+    type: z.literal("match-pairs"),
+    prompt: localizedTextSchema,
+    pairs: z.array(atlasMatchPairSchema).min(2),
+  })
+  .superRefine((exercise, ctx) => {
+    const pairIds = new Set<string>();
+    for (const [index, pair] of exercise.pairs.entries()) {
+      if (pairIds.has(pair.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["pairs", index, "id"],
+          message: `Duplicate pair id "${pair.id}" in exercise "${exercise.id}".`,
+        });
+      }
+      pairIds.add(pair.id);
+    }
+  });
+export type AtlasMatchPairsExercise = z.infer<
+  typeof atlasMatchPairsExerciseSchema
+>;
+
+export const atlasExerciseSchema = z.discriminatedUnion("type", [
+  atlasChoiceExerciseSchema,
+  atlasMatchPairsExerciseSchema,
+]);
 export type AtlasExercise = z.infer<typeof atlasExerciseSchema>;
 
 /** How a lesson becomes available to the learner. */
@@ -624,21 +669,23 @@ function checkExercises(
       });
     }
 
-    if (!signById.has(exercise.signId)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["exercises", exerciseIndex, "signId"],
-        message: `Exercise "${exercise.id}" references unknown sign "${exercise.signId}".`,
-      });
-    }
-
-    for (const [choiceIndex, choice] of exercise.choices.entries()) {
-      if (choice.signId !== undefined && !signById.has(choice.signId)) {
+    if (exercise.type !== "match-pairs") {
+      if (!signById.has(exercise.signId)) {
         ctx.addIssue({
           code: "custom",
-          path: ["exercises", exerciseIndex, "choices", choiceIndex, "signId"],
-          message: `Choice "${choice.id}" of exercise "${exercise.id}" references unknown sign "${choice.signId}".`,
+          path: ["exercises", exerciseIndex, "signId"],
+          message: `Exercise "${exercise.id}" references unknown sign "${exercise.signId}".`,
         });
+      }
+
+      for (const [choiceIndex, choice] of exercise.choices.entries()) {
+        if (choice.signId !== undefined && !signById.has(choice.signId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["exercises", exerciseIndex, "choices", choiceIndex, "signId"],
+            message: `Choice "${choice.id}" of exercise "${exercise.id}" references unknown sign "${choice.signId}".`,
+          });
+        }
       }
     }
   }

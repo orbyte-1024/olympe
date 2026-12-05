@@ -109,7 +109,7 @@ export function computeLessonCompletion(input: {
   const mastery = { ...input.progress.mastery };
   for (const answer of session.answers) {
     const exercise = exerciseById.get(answer.exerciseId);
-    if (exercise === undefined) continue;
+    if (exercise === undefined || exercise.type === "match-pairs") continue;
     const gain = answer.correct ? CORRECT_MASTERY_GAIN : WRONG_MASTERY_GAIN;
     mastery[exercise.signId] = clampMastery((mastery[exercise.signId] ?? 0) + gain);
   }
