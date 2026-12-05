@@ -4,6 +4,19 @@
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
+## Languages and reading comfort (web)
+
+- The interface speaks French, Malagasy and English. The locale comes from the
+  `NEXT_LOCALE` cookie set by the header language select, then the browser's
+  `Accept-Language`, then French (`apps/web/i18n/request.ts`, `apps/web/lib/locale.ts`).
+- Landing texts live in `apps/web/content/site.{fr,en,mg}.ts`, next to the hero texts in
+  `hero.*.ts`. `en` and `mg` are typed against `fr`: a missing key fails `pnpm typecheck`.
+  Malagasy texts must be proofread by a native speaker before release.
+- The reading comfort panel (header) sets text size, high contrast, reduced motion
+  and a dyslexia-friendly font. Its colour-blind palette choice is stored but not yet
+  styled on the landing. Choices stay in `localStorage`
+  and are applied before first paint by an inline script (`lib/preferences-script.ts`).
+
 ## CI/CD Pipeline
 
 The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
