@@ -42,7 +42,8 @@
         {
           "microphonePermission": "Olympe utilise le micro pour dicter du texte quand écrire au clavier est difficile."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

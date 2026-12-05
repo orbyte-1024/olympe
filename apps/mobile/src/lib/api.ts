@@ -1,5 +1,9 @@
+import { expoClient } from '@better-auth/expo/client';
 import { createApiClient } from '@olympe/contracts';
+import { anonymousClient, emailOTPClient } from 'better-auth/client/plugins';
+import { createAuthClient } from 'better-auth/react';
 import Constants from 'expo-constants';
+import * as SecureStore from 'expo-secure-store';
 
 /**
  * EXPO_PUBLIC_API_URL is inlined in the bundle: it holds the public web URL, never a secret.
@@ -14,6 +18,17 @@ function apiBaseUrl() {
 }
 
 export const API_BASE_URL = apiBaseUrl();
+
+/** Better Auth on the web server. The session cookie is kept in the device keychain (SecureStore). */
+export const authClient = createAuthClient({
+  baseURL: API_BASE_URL,
+  plugins: [
+    // Same scheme as app.json, which the server lists in its trusted origins.
+    expoClient({ scheme: 'mobile', storagePrefix: 'olympe', storage: SecureStore }),
+    emailOTPClient(),
+    anonymousClient(),
+  ],
+});
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -36,7 +51,11 @@ const countingFetch: typeof fetch = async (input, init) => {
   const started = Date.now();
   stats = { ...stats, requests: stats.requests + 1 };
   listeners.forEach((listener) => listener());
-  const response = await fetch(input, init);
+  // Signed in: send the session so /api/me and the per-session quotas know the account.
+  const cookie = await authClient.getCookie();
+  const headers = new Headers(init?.headers);
+  if (cookie) headers.set('Cookie', cookie);
+  const response = await fetch(input, { ...init, headers, credentials: 'omit' });
   stats = { ...stats, lastLatencyMs: Date.now() - started };
   listeners.forEach((listener) => listener());
   return response;

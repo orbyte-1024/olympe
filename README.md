@@ -247,6 +247,14 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   Vercel URL. It is inlined in the bundle, so it must never hold a secret: AI and voice
   keys stay on the web server. Left empty in development, the app calls port 3000 of the
   computer running Metro.
+- **Accounts.** The sign-in screen uses the web server's Better Auth through
+  `@better-auth/expo`: email and password, a 6-digit email code, Google (in the system
+  browser; it needs the same Google keys as the web) or a guest session. Passkeys stay
+  web-only. The session cookie is kept in the device keychain (`expo-secure-store`) and
+  sent with every API call, so `/api/me` and the per-session quotas know the account. The
+  server trusts the app's scheme `mobile://`, plus `exp://` in development for Expo Go.
+  Offline, "Continuer sans compte" opens the app without a session, and a saved session
+  opens it directly.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy
