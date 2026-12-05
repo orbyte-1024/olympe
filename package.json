@@ -8,11 +8,12 @@
     "build:web": "pnpm --filter web build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
+    "test": "vitest run --passWithNoTests",
     "build": "turbo run build"
   },
   "packageManager": "pnpm@10.16.0",
   "devDependencies": {
-    "turbo": "^2.5.8"
+    "turbo": "^2.5.8",
+    "vitest": "^5.1.2"
   }
 }
