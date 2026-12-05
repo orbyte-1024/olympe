@@ -11,7 +11,7 @@ const post = (body: unknown, ip = "10.0.0.1") =>
 
 describe("GET /api/faq", () => {
   it.each(["fr", "mg", "en"])("lists the FAQ in %s", async (locale) => {
-    const response = faq(new Request(`http://localhost/api/faq?locale=${locale}`));
+    const response = await faq(new Request(`http://localhost/api/faq?locale=${locale}`));
     const body = await response.json();
     expect(body.locale).toBe(locale);
     expect(body.items.length).toBeGreaterThan(0);
@@ -19,7 +19,7 @@ describe("GET /api/faq", () => {
   });
 
   it("refuses an unknown locale", async () => {
-    expect(faq(new Request("http://localhost/api/faq?locale=de")).status).toBe(400);
+    expect((await faq(new Request("http://localhost/api/faq?locale=de"))).status).toBe(400);
   });
 });
 

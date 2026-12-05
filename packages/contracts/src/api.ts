@@ -60,3 +60,30 @@ export const STT_MAX_BYTES = 5 * 1024 * 1024;
 export const STT_AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/aac", "audio/wav", "audio/x-wav", "audio/mpeg"] as const;
 export const transcriptionResponseSchema = z.object({ text: z.string() });
 export type TranscriptionResponse = z.infer<typeof transcriptionResponseSchema>;
+
+// Error envelope of every route: a stable code, field paths for invalid input, never a stack.
+export const apiErrorBodySchema = z.object({
+  error: z.string(),
+  issues: z.array(z.object({ path: z.string(), code: z.string() })).optional(),
+});
+export type ApiErrorBody = z.infer<typeof apiErrorBodySchema>;
+
+// Reading comfort settings saved with an account. Only display settings: the health-related
+// columns of the profile (vision, hearing, motor, cognitive) are never sent or accepted here.
+export const readingPreferencesSchema = z
+  .object({
+    textSize: z.enum(["s", "m", "l"]),
+    contrast: z.boolean(),
+    reduceMotion: z.boolean(),
+    dyslexiaFont: z.boolean(),
+    palette: z.enum(["neutral", "protanopia", "deuteranopia", "tritanopia"]),
+  })
+  .strict();
+export type ReadingPreferences = z.infer<typeof readingPreferencesSchema>;
+
+export const meResponseSchema = z.object({
+  user: z.object({ id: z.string(), name: z.string(), email: z.string(), isAnonymous: z.boolean() }),
+  /** Null until the account saves its settings once. */
+  preferences: readingPreferencesSchema.nullable(),
+});
+export type MeResponse = z.infer<typeof meResponseSchema>;

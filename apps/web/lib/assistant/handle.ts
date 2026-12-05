@@ -10,7 +10,7 @@ import {
 import en from "../../content/site.en";
 import fr from "../../content/site.fr";
 import mg from "../../content/site.mg";
-import { assistantRequestSchema, type AssistantResponse } from "@olympe/contracts";
+import { assistantRequestSchema, type ApiErrorBody, type AssistantResponse } from "@olympe/contracts";
 import { ASSISTANT_TOOLS, FAQ_KEYS, interpretToolCalls } from "./tools";
 
 export type Generate = (request: GenerateRequest, options?: GenerateOptions) => Promise<GenerateResult>;
@@ -27,12 +27,15 @@ function appInstructions(): string[] {
   ];
 }
 
-type Outcome = { status: number; body: AssistantResponse | { error: string } };
+type Outcome = { status: number; body: AssistantResponse | ApiErrorBody };
 
 /** Route logic, kept free of Next.js and of the env so it can be tested with a fake generate(). */
 export async function handleAssistant(body: unknown, generate: Generate, signal?: AbortSignal): Promise<Outcome> {
   const parsed = assistantRequestSchema.safeParse(body);
-  if (!parsed.success) return { status: 400, body: { error: "invalid_request" } };
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((issue) => ({ path: issue.path.join("."), code: issue.code }));
+    return { status: 400, body: { error: "invalid_request", issues } };
+  }
   const { message, locale } = parsed.data;
 
   try {

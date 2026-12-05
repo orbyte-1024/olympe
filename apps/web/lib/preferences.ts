@@ -82,6 +82,13 @@ export function getPreferences() {
   return preferences;
 }
 
+export function subscribePreferences(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function reducedMotionRequested() {
   if (preferences.reduceMotion) return true;
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
