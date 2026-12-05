@@ -1,0 +1,174 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { MediaSource } from "@olympe/contracts";
+import { SignMedia } from "./sign-media";
+import { renderWithI18n } from "./test-utils";
+
+function media(overrides: Partial<MediaSource> = {}): MediaSource {
+  return {
+    kind: "image",
+    src: "/media/atlas/placeholder/demo.png",
+    alt: {
+      en: "An open hand waving once.",
+      fr: "Une main ouverte qui fait un geste.",
+      mg: "Ny tanana misokatra mitodika iray.",
+    },
+    captions: {
+      en: "The hand moves in one slow arc.",
+      fr: "La main décrit un arc lent.",
+      mg: "Ny tanana mody am-ringana iray.",
+    },
+    placeholder: false,
+    loop: false,
+    slowMotionAvailable: false,
+    ...overrides,
+  };
+}
+
+describe("SignMedia", () => {
+  it("renders an image format with its alternative text and no controls", () => {
+    const { container } = renderWithI18n(
+      <SignMedia media={media({ kind: "image", src: "/media/a.png" })} word="Bonjour" />,
+    );
+
+    const image = screen.getByAltText("Une main ouverte qui fait un geste.");
+    expect(image.getAttribute("loading")).toBe("lazy");
+    expect(image.getAttribute("src")).toBe("/media/a.png");
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      "La main décrit un arc lent.",
+    );
+    expect(container.querySelector("figure")?.getAttribute("data-media-kind")).toBe(
+      "image",
+    );
+  });
+
+  it("renders a gif format as a looping image without playback controls", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        media={media({ kind: "gif", src: "/media/a.gif", loop: true })}
+        word="Au revoir"
+      />,
+    );
+
+    const image = screen.getByAltText("Une main ouverte qui fait un geste.");
+    expect(image.getAttribute("src")).toBe("/media/a.gif");
+    expect(container.querySelector("video")).toBeNull();
+    // A gif loops on its own: no replay or slow motion control is offered.
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("figure")?.getAttribute("data-media-kind")).toBe(
+      "gif",
+    );
+  });
+
+  it("renders a video format with loop, replay and slow motion controls", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        media={media({
+          kind: "video",
+          src: "/media/a.mp4",
+          loop: true,
+          slowMotionAvailable: true,
+        })}
+        word="Bonjour"
+      />,
+    );
+
+    const video = container.querySelector("video");
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute("src")).toBe("/media/a.mp4");
+    expect(video?.hasAttribute("loop")).toBe(true);
+    expect(video?.hasAttribute("autoplay")).toBe(true);
+    expect(video?.getAttribute("playsinline")).not.toBeNull();
+
+    const replay = screen.getByRole("button", { name: "Rejouer" });
+    const slowMotion = screen.getByRole("button", { name: "Ralenti" });
+    expect(slowMotion.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      screen.queryByRole("button", { name: "Deuxième angle" }),
+    ).toBeNull();
+
+    fireEvent.click(slowMotion);
+    expect(screen.getByRole("button", { name: "Ralenti" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    fireEvent.click(replay);
+    expect(video?.getAttribute("src")).toBe("/media/a.mp4");
+  });
+
+  it("toggles to the second angle when the asset provides one", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        media={media({
+          kind: "video",
+          src: "/media/primary.mp4",
+          loop: true,
+          secondAngle: { kind: "video", src: "/media/second.mp4" },
+        })}
+        word="Bonjour"
+      />,
+    );
+
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(
+      "/media/primary.mp4",
+    );
+
+    const toggle = screen.getByRole("button", { name: "Deuxième angle" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(toggle);
+
+    const switched = screen.getByRole("button", { name: "Deuxième angle" });
+    expect(switched.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(
+      "/media/second.mp4",
+    );
+  });
+
+  it("shows a clearly marked placeholder panel instead of the asset", () => {
+    const { container } = renderWithI18n(
+      <SignMedia media={media({ placeholder: true })} word="Bonjour" />,
+    );
+
+    expect(container.querySelector("[data-media-kind]")).toBeNull();
+    expect(screen.queryByAltText("Une main ouverte qui fait un geste.")).toBeNull();
+    expect(screen.getByText("Placeholder")).toBeTruthy();
+    expect(
+      screen.getByText(/vidéo du signe sera ajoutée après validation/),
+    ).toBeTruthy();
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      "La main décrit un arc lent.",
+    );
+  });
+
+  it("falls back to the unavailable panel when the asset fails to load", () => {
+    const { container } = renderWithI18n(
+      <SignMedia media={media({ kind: "image", src: "/media/broken.png" })} />,
+    );
+
+    const image = screen.getByAltText("Une main ouverte qui fait un geste.");
+    fireEvent.error(image);
+
+    expect(screen.getByText("Média indisponible pour le moment.")).toBeTruthy();
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("Placeholder")).toBeTruthy();
+  });
+
+  it("hides the playback controls in compact mode", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        compact
+        media={media({
+          kind: "video",
+          src: "/media/a.mp4",
+          loop: true,
+          slowMotionAvailable: true,
+          secondAngle: { kind: "video", src: "/media/b.mp4" },
+        })}
+      />,
+    );
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("video")).not.toBeNull();
+  });
+});

@@ -1,3 +1,4 @@
+import type atlas from "./content/atlas.fr";
 import type hero from "./content/hero.fr";
 import type site from "./content/site.fr";
 import type { Locale } from "./lib/locale";
@@ -9,6 +10,6 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 declare module "next-intl" {
   interface AppConfig {
     Locale: Locale;
-    Messages: Widen<typeof hero> & typeof site;
+    Messages: Widen<typeof hero> & typeof site & typeof atlas;
   }
 }

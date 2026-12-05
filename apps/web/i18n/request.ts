@@ -1,5 +1,8 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import atlasEn from "@/content/atlas.en";
+import atlasFr from "@/content/atlas.fr";
+import atlasMg from "@/content/atlas.mg";
 import en from "@/content/hero.en";
 import fr from "@/content/hero.fr";
 import mg from "@/content/hero.mg";
@@ -9,9 +12,9 @@ import siteMg from "@/content/site.mg";
 import { LOCALE_COOKIE, isLocale, negotiateLocale } from "@/lib/locale";
 
 const translations = {
-  fr: { ...fr, ...siteFr },
-  mg: { ...mg, ...siteMg },
-  en: { ...en, ...siteEn },
+  fr: { ...fr, ...siteFr, ...atlasFr },
+  mg: { ...mg, ...siteMg, ...atlasMg },
+  en: { ...en, ...siteEn, ...atlasEn },
 };
 
 // Locale order: explicit route segment (sketch variant), saved choice, browser language, French.
