@@ -8,6 +8,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./wikisigns-mg": {
+      "types": "./src/curriculum/malagasy-wikisigns.ts",
+      "default": "./src/curriculum/malagasy-wikisigns.ts"
     }
   },
   "scripts": {
