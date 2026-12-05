@@ -62,6 +62,7 @@ ci: run lint and typecheck on pull requests
 Rules:
 
 - **Multiple atomic commits per issue**: Break down every issue into several small, logical, and self-contained conventional commits. Do not push a single massive commit for an entire feature.
+- **Final commit footer required**: The last atomic commit of each branch must include a footer line after a blank line: `Closes #<issue-number>` (example: `Closes #8`).
 - **Imperative mood**: Use `add`, not `added` or `adds`.
 - **Subject length**: Keep the subject line under 72 characters.
 - **Context**: Explain the *why* in the commit body when the change is not obvious.

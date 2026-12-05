@@ -1,71 +1,42 @@
-# Olympe
+# Inclusion Kit
 
-Monorepo du projet : une landing 3D sur le web, une application mobile Expo, et une extension navigateur.
+[![CI](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml/badge.svg)](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml)
 
-État complet de la base (migration, dépendances, corrections, vérifications) :
-voir [BASE.md](./BASE.md).
+Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
-## Prérequis
+## CI/CD Pipeline
 
-- Node.js 20 ou plus (testé avec Node 26).
-- pnpm 10 (`corepack enable` si besoin).
+The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
 
-## Installer
+- `pnpm turbo lint`
+- `pnpm turbo typecheck`
+- `pnpm turbo test`
+- `pnpm turbo build`
 
-```bash
-pnpm install
-```
+Pull requests do not require repository secrets for the standard validation workflow; placeholder environment variables are provided in CI to allow builds to complete.
 
-## Démarrer
+## Docker Fallback (Local)
 
-```bash
-pnpm dev:web      # http://localhost:3000
-pnpm dev:mobile   # Expo (téléphone, émulateur ou navigateur)
-```
+You can build and run the web application locally with Docker when you prefer a containerized workflow.
 
-## Vérifier
+### Build the web image
 
 ```bash
-pnpm typecheck    # web + mobile
-pnpm build:web
+docker build -f apps/web/Dockerfile -t inclusion-web .
 ```
 
-## Variables d'environnement
+### Run the web container
 
-- Web : copier `apps/web/.env.example` vers `apps/web/.env.local`.
-  - `ELEVENLABS_*` : voix de bienvenue (facultatif, repli sur le mp3 puis la voix du navigateur).
-  - `AI_*` : fournisseurs IA déjà lus par `lib/ai` (facultatif, repli sur le stub local).
-- Mobile : rien à configurer pour le premier écran.
+```bash
+docker run --rm -p 3000:3000 --env-file apps/web/.env inclusion-web
+```
 
-## Contenu
+If you do not have an `apps/web/.env` file, create one from `apps/web/.env.example` (if present) or pass the required environment variables directly with `-e`.
 
-- `apps/web` — landing 3D (Next.js 16, React 19, Three.js, Tailwind v4).
-- `apps/mobile` — premier écran Expo Router avec la bienvenue préchargée.
-- `apps/extension` — extension navigateur (starter WXT).
-- `packages/` — packages partagés : a11y, ai, contracts, i18n, atlas.
-- `content/` — audios MP3 pré-générés, base FAQ, logos HD, médias Atlas.
-- `docker/` — Dockerfile de secours.
+### Use Docker Compose (fallback)
 
-## Notes
+```bash
+docker compose up --build
+```
 
-- `.npmrc` utilise `node-linker=hoisted` : Next et Expo partagent le même `node_modules`.
-- `ABOUT.md` est versionné pour que `pnpm typecheck` marche sans lancer la doc d'abord.
-- Les packages `apps/extension` est un starter WXT rattaché au monorepo (son ancien dépôt Git vide a été retiré).
-- Le nom « Olympe » et les textes sont des placeholders à remplacer le jour J.
-
-## Vérifié
-
-- `pnpm typecheck` : web + mobile OK.
-- `pnpm --filter web lint` et `pnpm --filter mobile lint` : OK.
-- `pnpm build:web` : OK.
-- `expo-doctor` : 20/20.
-- `pnpm dev:web` : page servie en 200.
-
-## À venir
-
-- Initialisation des packages partagés (`packages/contracts`, `packages/ai`, `packages/a11y`, `packages/i18n`)
-- Initialisation du package `packages/atlas` pour la logique du module langue des signes
-- Configuration du backend (Better Auth, Drizzle ORM, Neon Postgres)
-- Configuration des variables d'environnement
-- Écriture des pipelines CI/CD
-- Tests finaux et déploiement
+This starts the services defined in `compose.yaml` for local development and validation.

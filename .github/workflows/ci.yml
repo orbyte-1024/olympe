@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Lint, typecheck, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_WEBAPP_URL: "http://localhost:3000"
+      APK_URL: https://example.com/app-release.apk
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/inclusion_ci"
+      BETTER_AUTH_SECRET: "ci-placeholder-secret-key-minimum-32-characters-long"
+      BETTER_AUTH_URL: "http://localhost:3000"
+      GOOGLE_CLIENT_ID: ci-placeholder-google-client-id
+      GOOGLE_CLIENT_SECRET: ci-placeholder-google-client-secret
+      RESEND_API_KEY: ci-placeholder-resend-api-key
+      GEMINI_API_KEYS: ci-placeholder-gemini-key
+      GROQ_API_KEYS: ci-placeholder-groq-key
+      OPENROUTER_API_KEYS: ci-placeholder-openrouter-key
+      NVIDIA_API_KEYS: ci-placeholder-nvidia-key
+      ELEVENLABS_API_KEYS: ci-placeholder-elevenlabs-key
+      ELEVENLABS_VOICE_ID: 21m00Tcm4TlvDq8ikWAM
+      ELEVENLABS_MODEL_ID: eleven_multilingual_v2
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm turbo lint
+
+      - name: Typecheck
+        run: pnpm turbo typecheck
+
+      - name: Test
+        run: pnpm turbo test
+
+      - name: Build
+        run: pnpm turbo build
