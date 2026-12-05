@@ -9,7 +9,9 @@ const atlas: AtlasMessages = {
   path: {
     title: "Learning path",
     description: "Pick a module and keep your progression going, one lesson at a time.",
+    backHome: "Back to Olympe home",
     progressHeading: "Your progression",
+    lessonProgress: "Lessons completed",
     level: "Level {level}",
     xp: "{xp} XP",
     streak:
