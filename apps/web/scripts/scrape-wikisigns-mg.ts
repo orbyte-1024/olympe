@@ -18,7 +18,9 @@ async function main() {
   let page = 0;
   while (true) {
     const html = page === 0 ? indexHtml : await fetchText(`${LIST_URL}?page=${page}`);
-    const found = [...html.matchAll(/href="(\/madagascar\/malagasy\/[^"]+)"/g)].map((m) => m[1]);
+    const found = [...html.matchAll(/href="(\/madagascar\/malagasy\/[^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((l): l is string => l !== undefined);
     if (found.length === 0) break;
     found.forEach((l) => links.add(l));
     // check next page link
@@ -31,12 +33,12 @@ async function main() {
   let i = 0;
   for (const href of links) {
     i++;
-    const glose = decodeURIComponent(href.split("/").pop() ?? "").replace(/%20/g, " ");
+    const glose = decodeURIComponent((href.split("/").pop() ?? "").replace(/%20/g, " "));
     let youtubeId: string | null = null;
     try {
       const html = await fetchText(`https://www.wikisigns.org${href}`);
       const m = html.match(/youtube\.com\/embed\/([A-Za-z0-9_-]+)/);
-      youtubeId = m ? m[1] : null;
+      youtubeId = m ? (m[1] ?? null) : null;
     } catch {}
     entries.push({
       id: `mg-${glose}`,
