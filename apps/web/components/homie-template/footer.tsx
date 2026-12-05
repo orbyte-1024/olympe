@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { AtSign, Globe, Link2, Share2 } from "lucide-react"
+import { OlympeMark } from "@/components/ui/olympe-mark"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 import type { SiteMessages } from "@/content/site.fr"
@@ -58,16 +59,7 @@ export function Footer() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
               <Link href="/" className="flex items-center gap-2 mb-4">
-                <svg
-                  className="w-5 h-5 text-foreground"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
+                <OlympeMark className="h-6 w-auto text-foreground" />
                 <span className="text-base font-medium text-foreground">Olympe</span>
               </Link>
               <p className="text-sm text-muted-foreground mb-6">{t("tagline")}</p>
