@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -91,7 +92,10 @@ function createAuth() {
           }
         : {},
     // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
-    trustedOrigins: [...new Set([webOrigin, "http://localhost:3000", "mobile://"])],
+    // mobile:// is the app's scheme (apps/mobile/app.json); Expo Go uses exp:// in development only.
+    trustedOrigins: [
+      ...new Set([webOrigin, "http://localhost:3000", "mobile://", ...(process.env.NODE_ENV === "development" ? ["exp://**"] : [])]),
+    ],
     plugins: [
       emailOTP({
         expiresIn: 300,
@@ -107,6 +111,8 @@ function createAuth() {
           await transferLearnerData(anonymousUser.user.id, newUser.user.id);
         },
       }),
+      // Lets the mobile app sign in: it sends its scheme as origin and keeps the session in SecureStore.
+      expo(),
       nextCookies(),
     ],
   });
