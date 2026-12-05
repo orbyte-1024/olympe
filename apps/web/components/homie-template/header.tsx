@@ -71,7 +71,7 @@ export function Header() {
             <span
               className="text-lg font-medium tracking-tight text-foreground transition-colors duration-300"
             >
-              Lorem Ipsum
+              Olympe
             </span>
           </a>
 
@@ -83,7 +83,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Lorem
+              Comment ça marche
             </a>
             <a
               href="#features"
@@ -92,7 +92,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Ipsum
+              Fonctionnalités
             </a>
             <a
               href="#inclusion"
@@ -101,7 +101,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Dolor
+              Accessibilité
             </a>
             <a
               href="#testimonials"
@@ -110,7 +110,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Sit
+              Pour qui
             </a>
             <a
               href="#faq"
@@ -119,7 +119,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Amet
+              Questions
             </a>
           </nav>
 
@@ -140,7 +140,7 @@ export function Header() {
                   "text-foreground group-hover:text-brand-foreground"
                 }`}
               >
-                Lorem Ipsum
+                Voir l'application
               </span>
               <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                 <ArrowRight
@@ -183,7 +183,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Lorem
+              Comment ça marche
             </a>
             <a
               href="#features"
@@ -192,7 +192,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Ipsum
+              Fonctionnalités
             </a>
             <a
               href="#inclusion"
@@ -201,7 +201,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Dolor
+              Accessibilité
             </a>
             <a
               href="#testimonials"
@@ -210,7 +210,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Sit
+              Pour qui
             </a>
             <a
               href="#faq"
@@ -219,7 +219,7 @@ export function Header() {
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Amet
+              Questions
             </a>
             <div
               className="mt-4 flex flex-col gap-3 border-t border-border pt-4"
@@ -240,7 +240,7 @@ export function Header() {
                     "text-foreground group-hover:text-brand-foreground"
                   }`}
                 >
-                  Lorem Ipsum
+                  Voir l'application
                 </span>
                 <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                   <ArrowRight
