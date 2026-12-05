@@ -27,9 +27,29 @@ import Animated, {
 
 import { Colors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { authClient } from '@/lib/api';
 
 type AuthMode = 'login' | 'register';
 type Feedback = { kind: 'error' | 'info'; text: string };
+type Method = 'password' | 'otp';
+
+const NETWORK_ERROR = 'Connexion impossible. Vérifiez votre réseau et réessayez.';
+
+/** Same wording as the web sign-in for the same Better Auth error codes. */
+function errorText(error: { code?: string; status?: number }) {
+  if (error.status === 429) return 'Trop de tentatives. Attendez un instant avant de réessayer.';
+  switch (error.code) {
+    case 'INVALID_EMAIL_OR_PASSWORD':
+    case 'INVALID_OTP':
+    case 'OTP_EXPIRED':
+      return 'Adresse e-mail, mot de passe ou code incorrect.';
+    case 'USER_ALREADY_EXISTS':
+    case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL':
+      return 'Un compte existe déjà avec cette adresse. Connectez-vous.';
+    default:
+      return 'La demande n’a pas abouti. Vérifiez vos informations et réessayez.';
+  }
+}
 
 const HERO_BACKGROUND = require('../../assets/images/hero-bg.png');
 const PANEL_TRAVEL = 40;
@@ -53,8 +73,13 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [method, setMethod] = useState<Method>('password');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [pending, setPending] = useState(false);
 
   const isRegister = mode === 'register';
+  const useOtp = !isRegister && method === 'otp';
   const panelBackground = isDark ? '#111111' : 'rgba(244, 244, 244, 0.97)';
   const inputBackground = isDark ? '#1c1c1c' : '#ffffff';
   const panelAnimatedStyle = useAnimatedStyle(() => ({
@@ -71,6 +96,9 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
     setPassword('');
     setFeedback(null);
     setPasswordVisible(false);
+    setMethod('password');
+    setOtp('');
+    setOtpSent(false);
     router.replace(nextMode === 'register' ? '/register' : '/login');
   };
 
@@ -127,8 +155,50 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
     );
   };
 
+  /** Runs one auth call; on success the session is in SecureStore and the app opens. */
+  const run = async (call: () => Promise<{ error: { code?: string; status?: number } | null }>, onSuccess = () => router.replace('/home')) => {
+    if (pending) return;
+    Keyboard.dismiss();
+    setPending(true);
+    setFeedback(null);
+    try {
+      const { error } = await call();
+      if (error) setFeedback({ kind: 'error', text: errorText(error) });
+      else onSuccess();
+    } catch {
+      setFeedback({ kind: 'error', text: NETWORK_ERROR });
+    } finally {
+      setPending(false);
+    }
+  };
+
   const submit = () => {
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    const trimmedEmail = email.trim();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
+    if (useOtp) {
+      if (!validEmail) {
+        setFeedback({ kind: 'error', text: 'Vérifiez votre adresse e-mail.' });
+        return;
+      }
+      if (!otpSent) {
+        void run(
+          () => authClient.emailOtp.sendVerificationOtp({ email: trimmedEmail, type: 'sign-in' }),
+          () => {
+            setOtpSent(true);
+            setFeedback({ kind: 'info', text: 'Un code à 6 chiffres vient d’être envoyé à votre adresse e-mail.' });
+          },
+        );
+        return;
+      }
+      if (!/^\d{6}$/.test(otp)) {
+        setFeedback({ kind: 'error', text: 'Entrez le code à 6 chiffres reçu par e-mail.' });
+        return;
+      }
+      void run(() => authClient.signIn.emailOtp({ email: trimmedEmail, otp }));
+      return;
+    }
+
     if ((isRegister && !fullName.trim()) || !validEmail || password.length < 8) {
       setFeedback({
         kind: 'error',
@@ -136,11 +206,39 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
       });
       return;
     }
+    void run(() =>
+      isRegister
+        ? authClient.signUp.email({ name: fullName.trim(), email: trimmedEmail, password })
+        : authClient.signIn.email({ email: trimmedEmail, password }),
+    );
+  };
 
-    setFeedback({
-      kind: 'info',
-      text: 'La connexion sera disponible lorsque le service Olympe sera relié à l’application.',
-    });
+  const signInWithGoogle = () =>
+    void run(
+      () => authClient.signIn.social({ provider: 'google', callbackURL: '/home' }),
+      // The browser may have been closed without signing in: open the app only with a session.
+      () => void authClient.getSession().then(({ data }) => data && router.replace('/home')),
+    );
+
+  const switchMethod = () => {
+    setMethod((current) => (current === 'otp' ? 'password' : 'otp'));
+    setOtp('');
+    setOtpSent(false);
+    setFeedback(null);
+  };
+
+  /** A guest session when the server answers; offline, the app still opens without one. */
+  const continueAsGuest = async () => {
+    if (pending) return;
+    setPending(true);
+    try {
+      await authClient.signIn.anonymous();
+    } catch {
+      // Offline: everything in the app works without an account.
+    } finally {
+      setPending(false);
+      router.replace('/home');
+    }
   };
 
   return (
@@ -226,37 +324,62 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
                   />
                 </View>
 
-                <View style={styles.fieldGroup}>
-                  <View style={styles.passwordLabelRow}>
-                    <Text style={[styles.fieldLabel, { color: theme.text }]}>Mot de passe</Text>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                      accessibilityState={{ selected: passwordVisible }}
-                      hitSlop={8}
-                      onPress={() => setPasswordVisible((visible) => !visible)}
-                    >
-                      <Text style={styles.passwordToggle}>{passwordVisible ? 'Masquer' : 'Afficher'}</Text>
-                    </Pressable>
+                {useOtp ? (
+                  otpSent && (
+                    <View style={styles.fieldGroup}>
+                      <Text style={[styles.fieldLabel, { color: theme.text }]}>Code reçu par e-mail</Text>
+                      <TextInput
+                        accessibilityLabel="Code reçu par e-mail"
+                        autoComplete="one-time-code"
+                        keyboardType="number-pad"
+                        maxLength={6}
+                        onChangeText={(value) => setOtp(value.replace(/\D/g, ''))}
+                        onSubmitEditing={submit}
+                        placeholder="123456"
+                        placeholderTextColor={theme.textSecondary}
+                        returnKeyType="done"
+                        style={[
+                          styles.input,
+                          { backgroundColor: inputBackground, borderColor: theme.backgroundSelected, color: theme.text },
+                        ]}
+                        textContentType="oneTimeCode"
+                        value={otp}
+                      />
+                    </View>
+                  )
+                ) : (
+                  <View style={styles.fieldGroup}>
+                    <View style={styles.passwordLabelRow}>
+                      <Text style={[styles.fieldLabel, { color: theme.text }]}>Mot de passe</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        accessibilityState={{ selected: passwordVisible }}
+                        hitSlop={8}
+                        onPress={() => setPasswordVisible((visible) => !visible)}
+                      >
+                        <Text style={styles.passwordToggle}>{passwordVisible ? 'Masquer' : 'Afficher'}</Text>
+                      </Pressable>
+                    </View>
+                    <TextInput
+                      accessibilityLabel="Mot de passe"
+                      autoCapitalize="none"
+                      autoComplete={isRegister ? 'new-password' : 'current-password'}
+                      onChangeText={setPassword}
+                      onSubmitEditing={submit}
+                      placeholder="8 caractères minimum"
+                      placeholderTextColor={theme.textSecondary}
+                      returnKeyType="done"
+                      secureTextEntry={!passwordVisible}
+                      style={[
+                        styles.input,
+                        { backgroundColor: inputBackground, borderColor: theme.backgroundSelected, color: theme.text },
+                      ]}
+                      textContentType={isRegister ? 'newPassword' : 'password'}
+                      value={password}
+                    />
                   </View>
-                  <TextInput
-                    accessibilityLabel="Mot de passe"
-                    autoCapitalize="none"
-                    autoComplete={isRegister ? 'new-password' : 'current-password'}
-                    onChangeText={setPassword}
-                    onSubmitEditing={submit}
-                    placeholder="8 caractères minimum"
-                    placeholderTextColor={theme.textSecondary}
-                    returnKeyType="done"
-                    secureTextEntry={!passwordVisible}
-                    style={[
-                      styles.input,
-                      { backgroundColor: inputBackground, borderColor: theme.backgroundSelected, color: theme.text },
-                    ]}
-                    textContentType={isRegister ? 'newPassword' : 'password'}
-                    value={password}
-                  />
-                </View>
+                )}
 
                 {feedback && (
                   <Text
@@ -272,17 +395,52 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
 
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityState={{ busy: pending, disabled: pending }}
+                  disabled={pending}
                   onPress={submit}
-                  style={({ pressed }) => [styles.submitButton, { opacity: pressed ? 0.86 : 1 }]}
+                  style={({ pressed }) => [styles.submitButton, { opacity: pending ? 0.6 : pressed ? 0.86 : 1 }]}
                 >
                   <Text style={styles.submitButtonText}>
-                    {isRegister ? 'Créer mon compte' : 'Accéder à Olympe'}
+                    {pending
+                      ? 'Patientez…'
+                      : isRegister
+                        ? 'Créer mon compte'
+                        : useOtp
+                          ? otpSent
+                            ? 'Se connecter avec le code'
+                            : 'Recevoir un code'
+                          : 'Accéder à Olympe'}
                   </Text>
+                </Pressable>
+
+                {!isRegister && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={switchMethod}
+                    style={({ pressed }) => [styles.guestLink, { opacity: pressed ? 0.65 : 1 }]}
+                  >
+                    <Text style={styles.modeLink}>
+                      {useOtp ? 'Utiliser un mot de passe' : 'Recevoir un code par e-mail'}
+                    </Text>
+                  </Pressable>
+                )}
+
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={pending}
+                  onPress={signInWithGoogle}
+                  style={({ pressed }) => [
+                    styles.googleButton,
+                    { borderColor: theme.backgroundSelected, backgroundColor: inputBackground, opacity: pressed ? 0.86 : 1 },
+                  ]}
+                >
+                  <Text style={[styles.googleButtonText, { color: theme.text }]}>Continuer avec Google</Text>
                 </Pressable>
 
                 <Pressable
                   accessibilityRole="link"
-                  onPress={() => router.replace('/home')}
+                  disabled={pending}
+                  onPress={() => void continueAsGuest()}
                   style={({ pressed }) => [styles.guestLink, { opacity: pressed ? 0.65 : 1 }]}
                 >
                   <Text style={styles.modeLink}>Continuer sans compte</Text>
@@ -436,6 +594,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '700',
+  },
+  googleButton: {
+    minHeight: 54,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: Spacing.two,
+  },
+  googleButtonText: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
   },
   guestLink: {
     minHeight: 44,
