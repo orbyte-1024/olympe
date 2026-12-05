@@ -86,6 +86,22 @@ and in the Vercel project settings in production:
 - `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
   full-chain failure.
 
+## Accessibility assistant (web)
+
+The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
+text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/assistant`).
+
+- Tools: `set_language`, `increase_text_size`, `read_page_aloud`, `stop_reading`,
+  `simplify_text`, `answer_faq`. Each tool has one Zod schema that is both sent to the model
+  and applied before dispatch. Unknown tools and invalid arguments are rejected and listed
+  in `rejected`.
+- FAQ answers come from `content/site.*.ts` in the user's language, not from the model.
+- When no provider answers, or the browser is offline, a deterministic parser
+  (`@inclusion-kit/ai/commands`) still handles language, text size and read/stop commands
+  in French, Malagasy and English.
+- Limited to 20 requests per minute and client, kept in memory per server instance.
+  Guests are allowed; session checks plug in at the route.
+
 ## CI/CD Pipeline
 
 The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
