@@ -40,6 +40,24 @@ Designed as a modular, rapidly themeable platform, it removes digital barriers f
 
 ---
 
+## The AI Family of Olympe
+
+Each AI feature carries the name of a Greek figure whose story matches its job. The names are
+for people (team, jury, users); code identifiers, routes and environment variables keep their
+technical names.
+
+| Name | Feature | Why this figure | Status |
+| --- | --- | --- | --- |
+| **Hermès** | Assistant that acts on the interface: language, text size, read aloud | Messenger and guide of the gods: understands the request, then acts | Live (web) |
+| **Ariane** | Text simplification | Her thread leads out of the labyrinth, as a plain rewrite leads out of a dense text | Live, through Hermès |
+| **Pythie** | Answers to the event FAQ in fr, mg and en | The oracle people came to question | Live, through Hermès and `GET /api/faq` |
+| **Écho** | Voice dictation (Whisper) | The nymph who repeats what she hears | Live |
+| **Calliope** | Welcome voice (ElevenLabs) | The muse whose name means "beautiful voice" | Live |
+| **Iris** | Translation between fr, mg and en | The rainbow messenger linking worlds | Ready in `packages/ai`, not yet in the app |
+| **Hydre** | Fallback chain across Groq, Gemini, OpenRouter and NVIDIA | Cut one head and another takes over | Live (server) |
+| **Hestia** | On-device AI that works offline on Android | Goddess of the hearth, who never leaves home | Planned |
+| **Atlas** | Sign language learning | Carries the world; named by the team for the learning module | In progress |
+
 ## System Architecture
 
 ```text
