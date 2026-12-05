@@ -43,8 +43,8 @@ export function Footer() {
   const t = useTranslations("footer")
   return (
     <div className="relative mt-[20vw]">
-      <div className="absolute -top-[20vw] left-0 right-0 w-full h-[50vw] z-0 overflow-hidden">
-        <Image src="/images/footer-bg.png" alt="" fill className="object-cover" priority />
+      <div className="absolute -top-[20vw] left-0 right-0 w-full h-[20vw] z-0 overflow-hidden">
+        <Image src="/images/inclusion-coast.webp" alt="" fill sizes="100vw" className="object-cover object-[center_85%]" />
       </div>
 
       <footer id="contact" className="relative z-20 border-t border-border py-16 px-6 bg-background">
@@ -83,7 +83,7 @@ export function Footer() {
 
             {columns.map((column) => (
               <div key={column.key}>
-                <h4 className="text-sm font-medium text-foreground mb-4 uppercase tracking-wider">{t(`columns.${column.key}`)}</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
                 <ul className="space-y-3">
                   {column.links.map((link) => {
                     const label = "name" in link ? link.name : t(`links.${link.key}`)

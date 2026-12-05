@@ -73,11 +73,6 @@ export function ServicesSection() {
 
   return (
     <section id="how-it-works" className="py-32 px-6 pb-24 relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 flex justify-center pointer-events-none z-0">
-        <span className="font-bold text-center text-[18vw] sm:text-[16vw] md:text-[14vw] lg:text-[12vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          {t("watermark")}
-        </span>
-      </div>
 
       <style jsx>{`
         @keyframes drawPath {
@@ -100,10 +95,10 @@ export function ServicesSection() {
       `}</style>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div ref={sectionRef} className="relative px-6 lg:px-8 py-16 lg:py-10 mb-32 overflow-hidden rounded-3xl">
+        <div ref={sectionRef} className="relative flex min-h-[32rem] items-end px-6 lg:px-10 py-10 mb-32 overflow-hidden rounded-[28px]">
           <div className="absolute inset-0 w-full h-full">
             <Image
-              src="/images/inclusion-footer.webp"
+              src="/images/inclusion-coast.webp"
               alt=""
               fill
               sizes="(max-width: 1280px) 100vw, 1280px"
@@ -113,18 +108,17 @@ export function ServicesSection() {
             />
           </div>
 
-          {/* Text content on top */}
-          <div className="relative z-10 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div className="order-1 lg:order-1">
-              <p className="text-sm uppercase tracking-[0.2em] text-white/80 font-medium mb-4">{t("eyebrow")}</p>
-              <h2 className="font-sans md:text-4xl lg:text-5xl font-medium text-white text-balance mb-8 text-5xl">
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]" />
+          <div className="relative z-10 grid w-full lg:grid-cols-2 gap-8 lg:gap-20 items-end">
+            <div>
+              <p className="text-sm font-medium text-white/90 mb-4 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{t("eyebrow")}</p>
+              <h2 className="font-serif font-normal text-white text-balance text-4xl md:text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]">
                 {t("title")}
               </h2>
-              <div className="space-y-6 text-white/90 leading-relaxed">
-                <p>{t("problem")}</p>
-                <p>{t("answer")}</p>
-              </div>
-              <div className="mt-10"></div>
+            </div>
+            <div className="space-y-4 rounded-[28px] border border-border/70 bg-background/95 p-6 leading-relaxed text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+              <p>{t("problem")}</p>
+              <p className="text-muted-foreground">{t("answer")}</p>
             </div>
           </div>
         </div>
