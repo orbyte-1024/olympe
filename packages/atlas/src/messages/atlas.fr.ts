@@ -96,6 +96,7 @@ const atlas = {
     progressLoadError: "La progression enregistrée n’a pas pu être chargée.",
     progressSaveError: "La progression n’a pas pu être enregistrée sur cet appareil.",
     accessibilityLoadError: "Les réglages d’accessibilité n’ont pas pu être lus.",
+    retry: "Réessayer",
     cancel: "Annuler",
   },
   accessibility: {

@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AccessibilityInfo,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,6 +28,7 @@ import type {
 } from '@olympe/contracts';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
+import { getAtlasStepAnnouncement } from '@/lib/atlas-announcements';
 import {
   downloadAtlasLesson,
   getAtlasLessonCacheState,
@@ -76,11 +78,22 @@ export default function AtlasScreen() {
   } | null>(null);
   const [offlinePlayable, setOfflinePlayable] = useState<Record<string, boolean>>({});
   const [offlineAvailabilityError, setOfflineAvailabilityError] = useState(false);
+  const [availabilityRefreshToken, setAvailabilityRefreshToken] = useState(0);
 
   const session = progress.session;
   const lesson = session
     ? atlasCurriculum.lessons.find((item) => item.id === session.lessonId)
     : undefined;
+  const stepAnnouncement =
+    session !== null && lesson !== undefined
+      ? getAtlasStepAnnouncement(
+          session,
+          lesson,
+          settings.locale,
+          retryAttempt,
+          matchFeedback,
+        )
+      : null;
   const lessonExercises = useMemo(
     () =>
       lesson?.exerciseIds
@@ -114,6 +127,12 @@ export default function AtlasScreen() {
       : undefined;
 
   useEffect(() => {
+    if (progress.ready && stepAnnouncement !== null) {
+      AccessibilityInfo.announceForAccessibility(stepAnnouncement);
+    }
+  }, [progress.ready, stepAnnouncement]);
+
+  useEffect(() => {
     void refreshAtlasCache().catch((error: unknown) => {
       console.warn('Atlas offline cache could not be refreshed.', error);
     });
@@ -141,7 +160,12 @@ export default function AtlasScreen() {
     return () => {
       active = false;
     };
-  }, [cache.mediaUris, cache.ready, cache.usageBytes]);
+  }, [
+    availabilityRefreshToken,
+    cache.mediaUris,
+    cache.ready,
+    cache.usageBytes,
+  ]);
 
   useEffect(() => {
     if (
@@ -360,13 +384,18 @@ export default function AtlasScreen() {
         )}
 
         {progress.error !== null && (
-          <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
-            {t(
-              progress.error === 'save'
-                ? 'common.progressSaveError'
-                : 'common.progressLoadError',
-            )}
-          </Text>
+          <>
+            <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
+              {t(
+                progress.error === 'save'
+                  ? 'common.progressSaveError'
+                  : 'common.progressLoadError',
+              )}
+            </Text>
+            {button(t('common.retry'), atlasProgressActions.retryStorage, {
+              secondary: true,
+            })}
+          </>
         )}
         {!connection.online && (
           <Text accessibilityRole="alert" style={textStyle(14, theme.textSecondary)}>
@@ -374,10 +403,27 @@ export default function AtlasScreen() {
           </Text>
         )}
         {offlineAvailabilityError && (
-          <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
-            {t('cache.loadError')}
-          </Text>
+          <>
+            <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
+              {t('cache.loadError')}
+            </Text>
+            {button(t('common.retry'), () => {
+              setOfflineAvailabilityError(false);
+              setAvailabilityRefreshToken((value) => value + 1);
+            }, { secondary: true })}
+          </>
         )}
+        {atlasCurriculum.lessons.length === 0 &&
+          card(
+            <>
+              <Text accessibilityRole="alert" style={textStyle(15, theme.textSecondary)}>
+                {t('path.empty')}
+              </Text>
+              {button(t('path.backHome'), () => router.replace('/home'), {
+                secondary: true,
+              })}
+            </>,
+          )}
         <AccessibilityPanel theme={theme} />
 
         {atlasCurriculum.tracks.map((track) => {
@@ -489,7 +535,13 @@ export default function AtlasScreen() {
                 total: activeLesson.signIds.length,
               })}
             </Text>
-            <Text style={textStyle(19)}>{sign.translations[settings.locale]}</Text>
+            <Text
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              style={textStyle(19)}
+            >
+              {sign.translations[settings.locale]}
+            </Text>
             {!revealed ? (
               button(t('lesson.study'), () => atlasProgressActions.revealSign(sign.id))
             ) : (
@@ -557,7 +609,11 @@ export default function AtlasScreen() {
 
     return (
       <>
-        <Text style={textStyle(14, theme.textSecondary)}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={textStyle(14, theme.textSecondary)}
+        >
           {exercise.prompt[settings.locale]}
         </Text>
         {isWordToSign ? (
@@ -683,7 +739,11 @@ export default function AtlasScreen() {
       (storedAnswer !== undefined && !retrying) || matchRetryCorrect === true;
     return (
       <>
-        <Text style={textStyle(14, theme.textSecondary)}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={textStyle(14, theme.textSecondary)}
+        >
           {exercise.prompt[settings.locale]}
         </Text>
         <Text style={textStyle(13, theme.textSecondary)}>
@@ -846,7 +906,11 @@ export default function AtlasScreen() {
     const completion = progress.lastCompletion;
     return card(
       <>
-        <Text accessibilityRole="header" style={[textStyle(25), styles.cardTitle]}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={[textStyle(25), styles.cardTitle]}
+        >
           {t('summary.title')}
         </Text>
         {completion && (
@@ -910,14 +974,24 @@ export default function AtlasScreen() {
         <Text accessibilityRole="header" style={[textStyle(26), styles.title]}>
           {lesson.title[settings.locale]}
         </Text>
-        {progress.error !== null && (
-          <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
-            {t(
-              progress.error === 'save'
-                ? 'common.progressSaveError'
-                : 'common.progressLoadError',
-            )}
+        {!connection.online && (
+          <Text accessibilityRole="alert" style={textStyle(14, theme.textSecondary)}>
+            {t('common.offline')}
           </Text>
+        )}
+        {progress.error !== null && (
+          <>
+            <Text accessibilityRole="alert" style={textStyle(14, theme.danger)}>
+              {t(
+                progress.error === 'save'
+                  ? 'common.progressSaveError'
+                  : 'common.progressLoadError',
+              )}
+            </Text>
+            {button(t('common.retry'), atlasProgressActions.retryStorage, {
+              secondary: true,
+            })}
+          </>
         )}
         <AccessibilityPanel theme={theme} />
         <View

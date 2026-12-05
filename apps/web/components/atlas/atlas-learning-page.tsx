@@ -31,6 +31,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useEffect,
@@ -44,6 +45,7 @@ import Link from "next/link";
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings";
 import { SignMedia } from "@/components/atlas/sign-media";
 import { useAtlasProgress } from "@/lib/atlas-progress";
+import { useReducedMotionPreference } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 
 function shuffled<T>(items: readonly T[]): T[] {
@@ -108,6 +110,53 @@ function ProgressStat({
   );
 }
 
+function LessonStepTransition({
+  stepKey,
+  reducedMotion,
+  children,
+}: {
+  stepKey: string;
+  reducedMotion: boolean;
+  children: ReactNode;
+}) {
+  if (reducedMotion) {
+    return <div data-atlas-motion="reduced">{children}</div>;
+  }
+
+  return (
+    <motion.div
+      key={stepKey}
+      data-atlas-motion="slide"
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function FeedbackTransition({
+  reducedMotion,
+  children,
+}: {
+  reducedMotion: boolean;
+  children: ReactNode;
+}) {
+  if (reducedMotion) return <>{children}</>;
+
+  return (
+    <motion.div
+      data-atlas-motion="feedback"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function AtlasFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("atlas");
 
@@ -133,6 +182,7 @@ function AtlasFrame({ children }: { children: ReactNode }) {
           </Link>
           <AccessibilitySettings />
         </div>
+        <OfflineNotice />
         {children}
       </div>
     </main>
@@ -157,10 +207,37 @@ function OfflineNotice() {
   return online ? null : (
     <p
       role="status"
-      className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
     >
       {t("offline")}
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("retry")}
+      </button>
     </p>
+  );
+}
+
+function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
+  const t = useTranslations("atlas");
+
+  return (
+    <div
+      role="alert"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-card-foreground"
+    >
+      <span>{t("common.progressLoadError")}</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("common.retry")}
+      </button>
+    </div>
   );
 }
 
@@ -168,12 +245,16 @@ export function AtlasLearningPage() {
   const locale = useLocale();
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
+  const hydrationError = useAtlasProgress((state) => state.hydrationError);
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
+  const retryHydration = useAtlasProgress((state) => state.retryHydration);
+  const reducedMotion = useReducedMotionPreference();
   const lesson = atlasCurriculum.lessons.find(
     (item) => item.id === session?.lessonId,
   );
-  const focusedHeading = useRef<HTMLHeadingElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const feedbackFocus = useRef<HTMLDivElement>(null);
   const sessionPhase = session?.phase;
   const studyIndex = session?.studyIndex;
   const exerciseIndex = session?.exerciseIndex;
@@ -186,19 +267,22 @@ export function AtlasLearningPage() {
 
   useEffect(() => {
     if (sessionPhase !== undefined && lesson !== undefined) {
-      focusedHeading.current?.focus();
+      stepHeading.current?.focus();
     }
   }, [exerciseIndex, lesson, sessionPhase, studyIndex]);
 
   return (
     <AtlasFrame>
+      {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
-          focusedHeading={focusedHeading}
+          feedbackFocus={feedbackFocus}
           lesson={lesson}
           locale={locale}
           progress={progress}
+          reducedMotion={reducedMotion}
           session={session}
+          stepHeading={stepHeading}
         />
       ) : (
         <LearningPath
@@ -240,8 +324,6 @@ function LearningPath({
           {t("path.description")}
         </p>
       </header>
-
-      <OfflineNotice />
 
       <section
         aria-labelledby="atlas-progress-heading"
@@ -287,6 +369,20 @@ function LearningPath({
       </p>
 
       <section aria-label={t("path.modulesLabel")} className="space-y-5">
+        {atlasCurriculum.lessons.length === 0 && (
+          <div
+            role="status"
+            className="rounded-2xl border border-dashed border-border bg-card/70 p-6 text-center"
+          >
+            <p className="text-muted-foreground">{t("path.empty")}</p>
+            <Link
+              href="/"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("path.backHome")}
+            </Link>
+          </div>
+        )}
         {atlasCurriculum.tracks.map((track, trackIndex) => (
           <article
             key={track.id}
@@ -389,17 +485,21 @@ function LearningPath({
 }
 
 function LessonPlayer({
-  focusedHeading,
+  feedbackFocus,
   lesson,
   locale,
   progress,
+  reducedMotion,
   session,
+  stepHeading,
 }: {
-  focusedHeading: RefObject<HTMLHeadingElement | null>;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   lesson: AtlasLesson;
   locale: AtlasLocale;
   progress: UserAtlasProgress;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("atlas");
   const advanceStudy = useAtlasProgress((state) => state.advanceStudy);
@@ -416,10 +516,16 @@ function LessonPlayer({
       ? session.studyIndex
       : lesson.signIds.length + session.exerciseIndex;
   const totalSteps = lesson.signIds.length + lesson.exerciseIds.length;
+  const stepKey =
+    session.phase === "study"
+      ? `${lesson.id}:study:${session.studyIndex}`
+      : session.phase === "exercises"
+        ? `${lesson.id}:exercise:${session.exerciseIndex}`
+        : `${lesson.id}:summary`;
 
   return (
+    <LessonStepTransition stepKey={stepKey} reducedMotion={reducedMotion}>
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
-      <OfflineNotice />
       <button
         type="button"
         onClick={leaveLesson}
@@ -431,8 +537,6 @@ function LessonPlayer({
 
       <header className="space-y-3">
         <h1
-          ref={focusedHeading}
-          tabIndex={-1}
           className="font-serif text-3xl font-normal leading-tight tracking-tight focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
         >
           {lesson.title[locale]}
@@ -452,7 +556,12 @@ function LessonPlayer({
               total: lesson.signIds.length,
             })}
           </p>
-          <h2 className="font-serif text-2xl font-normal sm:text-3xl">
+          <h2
+            ref={stepHeading}
+            tabIndex={-1}
+            aria-live="polite"
+            className="font-serif text-2xl font-normal focus-visible:outline-2 focus-visible:outline-ring sm:text-3xl"
+          >
             {sign.translations[locale]}
           </h2>
           {session.revealedSignIds.includes(sign.id) ? (
@@ -516,43 +625,62 @@ function LessonPlayer({
         (exercise.type === "match-pairs" ? (
           <MatchPairsExercise
             exercise={exercise}
+            feedbackFocus={feedbackFocus}
             isLast={session.exerciseIndex + 1 === lesson.exerciseIds.length}
             locale={locale}
+            reducedMotion={reducedMotion}
             session={session}
+            stepHeading={stepHeading}
             totalExercises={lesson.exerciseIds.length}
             onContinue={() => advanceExercise(atlasCurriculum, lesson)}
           />
         ) : (
           <ChoiceExercise
             exercise={exercise}
+            feedbackFocus={feedbackFocus}
             isLast={session.exerciseIndex + 1 === lesson.exerciseIds.length}
             locale={locale}
+            reducedMotion={reducedMotion}
             session={session}
+            stepHeading={stepHeading}
             totalExercises={lesson.exerciseIds.length}
             onContinue={() => advanceExercise(atlasCurriculum, lesson)}
           />
         ))}
 
       {session.phase === "summary" && (
-        <LessonSummary lesson={lesson} locale={locale} session={session} />
+        <LessonSummary
+          lesson={lesson}
+          locale={locale}
+          reducedMotion={reducedMotion}
+          session={session}
+          stepHeading={stepHeading}
+        />
       )}
     </div>
+    </LessonStepTransition>
   );
 }
 
 function ChoiceExercise({
   exercise,
+  feedbackFocus,
   isLast,
   locale,
   onContinue,
+  reducedMotion,
   session,
+  stepHeading,
   totalExercises,
 }: {
   exercise: Exclude<AtlasExercise, AtlasMatchPairsExercise>;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   isLast: boolean;
   locale: AtlasLocale;
   onContinue(): void;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
   totalExercises: number;
 }) {
   const t = useTranslations("atlas");
@@ -567,6 +695,9 @@ function ChoiceExercise({
     (answer) => answer.exerciseId === exercise.id,
   );
   const answer = manualAnswer ?? (retrying ? null : storedAnswer ?? null);
+  useEffect(() => {
+    if (manualAnswer !== null) feedbackFocus.current?.focus();
+  }, [feedbackFocus, manualAnswer]);
   const correctChoice = exercise.choices.find(
     (choice) => choice.id === exercise.correctChoiceId,
   );
@@ -595,7 +726,14 @@ function ChoiceExercise({
           })}
         </p>
         <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
-        <p>{exercise.prompt[locale]}</p>
+        <h3
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {exercise.prompt[locale]}
+        </h3>
         <p className="text-sm text-muted-foreground">{t("exercises.chooseHint")}</p>
       </header>
 
@@ -655,7 +793,14 @@ function ChoiceExercise({
       </div>
 
       {answer !== null && (
-        <div role="status" aria-live="polite" className="space-y-3">
+        <FeedbackTransition reducedMotion={reducedMotion}>
+        <div
+          ref={feedbackFocus}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          className="space-y-3 focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <p
             className="flex items-center gap-2 font-semibold text-foreground"
           >
@@ -700,6 +845,7 @@ function ChoiceExercise({
             <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
+        </FeedbackTransition>
       )}
     </section>
   );
@@ -707,17 +853,23 @@ function ChoiceExercise({
 
 function MatchPairsExercise({
   exercise,
+  feedbackFocus,
   isLast,
   locale,
   onContinue,
+  reducedMotion,
   session,
+  stepHeading,
   totalExercises,
 }: {
   exercise: AtlasMatchPairsExercise;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   isLast: boolean;
   locale: AtlasLocale;
   onContinue(): void;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
   totalExercises: number;
 }) {
   const t = useTranslations("atlas");
@@ -733,6 +885,9 @@ function MatchPairsExercise({
   );
   const feedback =
     attemptResult ?? (retrying ? null : storedAnswer?.correct ?? null);
+  useEffect(() => {
+    if (attemptResult !== null) feedbackFocus.current?.focus();
+  }, [attemptResult, feedbackFocus]);
 
   function selectWord(wordId: string) {
     if (selectedSignId === null || feedback !== null) return;
@@ -766,7 +921,14 @@ function MatchPairsExercise({
           })}
         </p>
         <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
-        <p>{exercise.prompt[locale]}</p>
+        <h3
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {exercise.prompt[locale]}
+        </h3>
         <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">
           {t("exercises.matchStatus", {
             count: matchedCount,
@@ -828,7 +990,14 @@ function MatchPairsExercise({
       </div>
 
       {feedback !== null && (
-        <div role="status" aria-live="polite" className="space-y-3">
+        <FeedbackTransition reducedMotion={reducedMotion}>
+        <div
+          ref={feedbackFocus}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          className="space-y-3 focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <p
             className="flex items-center gap-2 font-semibold text-foreground"
           >
@@ -872,6 +1041,7 @@ function MatchPairsExercise({
             <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
+        </FeedbackTransition>
       )}
     </section>
   );
@@ -880,11 +1050,15 @@ function MatchPairsExercise({
 function LessonSummary({
   lesson,
   locale,
+  reducedMotion,
   session,
+  stepHeading,
 }: {
   lesson: AtlasLesson;
   locale: AtlasLocale;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("atlas");
   const progress = useAtlasProgress((state) => state.progress);
@@ -906,9 +1080,27 @@ function LessonSummary({
 
   return (
     <section className="space-y-6 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
-      <h2 tabIndex={-1} className="font-serif text-3xl font-normal sm:text-4xl">
-        {t("summary.title")}
-      </h2>
+      <header className="flex items-center gap-3">
+        {!reducedMotion && (
+          <motion.span
+            aria-hidden="true"
+            data-atlas-celebration="true"
+            initial={{ opacity: 0, scale: 0.7, rotate: -12 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+          >
+            <Sparkles className="size-7 text-brand" />
+          </motion.span>
+        )}
+        <h2
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-serif text-3xl font-normal focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
+        >
+          {t("summary.title")}
+        </h2>
+      </header>
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-brand-soft/55 p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-full bg-brand text-brand-foreground shadow-sm">
