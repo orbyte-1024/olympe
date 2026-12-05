@@ -182,6 +182,8 @@ const site: SiteMessages = {
   faq: {
     title: "Frequently asked questions",
     intro: "What to know before opening Olympe for the first time.",
+    search: "Search the questions",
+    noResults: "No question matches. Try another word.",
     items: {
       account: {
         question: "Do I need an account to use Olympe?",
@@ -237,6 +239,31 @@ const site: SiteMessages = {
   },
   installPage: {
     metaTitle: "Android install — Olympe",
+  },
+  profileNotes: {
+    label: "My notes",
+    hint: "Kept on this device only, never sent.",
+  },
+  dictation: {
+    record: "Dictate",
+    stop: "Stop dictation",
+    recording: "Recording, {limit} maximum. Press Stop dictation to finish.",
+    transcribing: "Transcribing…",
+    previewReady: "Transcript ready: check and edit it before inserting.",
+    preview: "Dictated text (editable)",
+    insert: "Insert",
+    discard: "Discard",
+    undo: "Undo insertion",
+    errors: {
+      denied: "Microphone blocked. Allow the microphone in the site settings (icon left of the address bar), then try again. You can also type with the keyboard.",
+      no_microphone: "No microphone found. Plug one in or type with the keyboard.",
+      unsupported: "Dictation isn’t available in this browser. Type with the keyboard.",
+      empty: "No speech detected. Speak closer to the microphone and try again.",
+      too_large: "Recording too long. Dictate a shorter sentence.",
+      offline: "No connection: dictation needs the internet. Type with the keyboard or try again later.",
+      rate_limited: "Too many dictations at once. Try again in a minute.",
+      failed: "Dictation didn’t go through. Try again or type with the keyboard.",
+    },
   },
   assistant: {
     label: "Ask the assistant",

@@ -3,6 +3,7 @@ import {
   assistantResponseSchema,
   faqResponseSchema,
   telemetryResponseSchema,
+  transcriptionResponseSchema,
   type ApiLocale,
   type AssistantRequest,
   type TelemetryEvent,
@@ -100,6 +101,9 @@ export function createApiClient({
       request(`/api/faq?locale=${locale}`, faqResponseSchema, { method: "GET" }, options),
     telemetry: (events: TelemetryEvent[], options?: CallOptions) =>
       request("/api/telemetry", telemetryResponseSchema, post({ events }), options),
+    /** `form` carries the `audio` file and an optional `language` (fr, mg, en). */
+    transcribe: (form: FormData, options?: CallOptions) =>
+      request("/api/stt", transcriptionResponseSchema, { method: "POST", body: form }, options),
   };
 }
 

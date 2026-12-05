@@ -183,6 +183,8 @@ const site: SiteMessages = {
   faq: {
     title: "Fanontaniana matetika",
     intro: "Izay tokony ho fantatra alohan’ny hanokafanao ny Olympe voalohany.",
+    search: "Hikaroka ao amin’ny fanontaniana",
+    noResults: "Tsy misy fanontaniana mifanaraka. Andramo teny hafa.",
     items: {
       account: {
         question: "Mila mamorona kaonty ve aho vao mampiasa ny Olympe?",
@@ -238,6 +240,31 @@ const site: SiteMessages = {
   },
   installPage: {
     metaTitle: "Fametrahana Android — Olympe",
+  },
+  profileNotes: {
+    label: "Ny fanamarihako",
+    hint: "Voatahiry amin’ity fitaovana ity ihany, tsy alefa mihitsy.",
+  },
+  dictation: {
+    record: "Tenenina",
+    stop: "Ajanony ny fanononana",
+    recording: "Mandrakitra, {limit} farafahabetsany. Tsindrio ny Ajanony ny fanononana rehefa vita.",
+    transcribing: "Am-panoratana ny feo…",
+    previewReady: "Vonona ny soratra: vakio sy ahitsio alohan’ny hampidirana azy.",
+    preview: "Soratra notenenina (azo ovaina)",
+    insert: "Ampidiro",
+    discard: "Foano",
+    undo: "Foano ny fampidirana",
+    errors: {
+      denied: "Voarara ny mikrô. Avelao ny mikrô ao amin’ny fikirakirana ny tranonkala (sary eo ankavian’ny adiresy), dia andramo indray. Afaka manoratra amin’ny kitendry ihany koa ianao.",
+      no_microphone: "Tsy misy mikrô hita. Ampifandraiso iray na soraty amin’ny kitendry.",
+      unsupported: "Tsy misy ny fanononana amin’ity mpitety ity. Soraty amin’ny kitendry.",
+      empty: "Tsy nisy feo re. Akaikezo kokoa ny mikrô dia andramo indray.",
+      too_large: "Lava loatra ny firaketana. Fehezanteny fohy kokoa no tenenina.",
+      offline: "Tsy misy tambajotra: mila Internet ny fanononana. Soraty amin’ny kitendry na andramo indray rehefa avy eo.",
+      rate_limited: "Be loatra ny fanononana miaraka. Andramo indray afaka iray minitra.",
+      failed: "Tsy nahomby ny fanononana. Andramo indray na soraty amin’ny kitendry.",
+    },
   },
   assistant: {
     label: "Manontania ny mpanampy",
