@@ -1,0 +1,60 @@
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+
+const LIST_URL = "https://wikisigns.org/list/madagascar/malagasy";
+const OUT_FILE = "packages/atlas/src/data/signs.mg.json";
+
+async function fetchText(url: string): Promise<string> {
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  return res.text();
+}
+
+async function main() {
+  // Load existing entries (glose list) from index page
+  const indexHtml = await fetchText(LIST_URL);
+  // Collect all sign page links across paginated index
+  const links = new Set<string>();
+  let page = 0;
+  while (true) {
+    const html = page === 0 ? indexHtml : await fetchText(`${LIST_URL}?page=${page}`);
+    const found = [...html.matchAll(/href="(\/madagascar\/malagasy\/[^"]+)"/g)].map((m) => m[1]);
+    if (found.length === 0) break;
+    found.forEach((l) => links.add(l));
+    // check next page link
+    if (!html.includes(`?page=${page + 1}`)) break;
+    page++;
+    if (page > 20) break;
+  }
+
+  const entries: any[] = [];
+  let i = 0;
+  for (const href of links) {
+    i++;
+    const glose = decodeURIComponent(href.split("/").pop() ?? "").replace(/%20/g, " ");
+    let youtubeId: string | null = null;
+    try {
+      const html = await fetchText(`https://www.wikisigns.org${href}`);
+      const m = html.match(/youtube\.com\/embed\/([A-Za-z0-9_-]+)/);
+      youtubeId = m ? m[1] : null;
+    } catch {}
+    entries.push({
+      id: `mg-${glose}`,
+      glose,
+      url: `https://www.wikisigns.org${href}`,
+      youtubeId,
+      locale: "mg",
+      source: "wikisigns",
+      license: "CC BY-SA 4.0",
+    });
+    if (i % 50 === 0) console.log(`processed ${i}/${links.size}`);
+    await new Promise((r) => setTimeout(r, 200));
+  }
+
+  mkdirSync("packages/atlas/src/data", { recursive: true });
+  writeFileSync(OUT_FILE, JSON.stringify(entries, null, 2));
+  console.log(`Wrote ${entries.length} entries to ${OUT_FILE}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
