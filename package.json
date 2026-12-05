@@ -10,7 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "vitest run --passWithNoTests",
     "build": "turbo run build",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "packageManager": "pnpm@10.16.0",
   "devDependencies": {
