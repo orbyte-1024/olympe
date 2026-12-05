@@ -253,6 +253,12 @@ const site: SiteMessages = {
     unavailable: "The Android app isn’t published yet. Meanwhile, the web version does the same in the browser.",
     back: "Back to home",
     metaTitle: "Android install — Olympe",
+    heroTitle: "Olympe, in your pocket",
+    heroText: "Conversations as captions, your sentences spoken aloud and sign language lessons, even offline.",
+    fileInfo: "APK file of about 120 MB. Wi-Fi recommended.",
+    qrHint: "On a computer? Scan this code with your phone’s camera.",
+    featuresTitle: "In the app",
+    features: ["Live captions of conversations", "Type a sentence and have it spoken aloud", "Sign language lessons", "The essentials work offline"],
   },
   profileNotes: {
     label: "My notes",

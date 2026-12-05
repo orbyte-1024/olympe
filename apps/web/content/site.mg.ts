@@ -254,6 +254,12 @@ const site: SiteMessages = {
     unavailable: "Mbola tsy navoaka ny fampiharana Android. Mandritra izany, manao toy izany ihany ao amin’ny mpitety tranonkala ny dikan-teny web.",
     back: "Hiverina any amin’ny fandraisana",
     metaTitle: "Fametrahana Android — Olympe",
+    heroTitle: "Olympe, ao am-paosinao",
+    heroText: "Resaka miseho ho dikanteny, fehezanteninao vakiana mafy ary lesona fiteny tanana, na dia tsy misy tambajotra aza.",
+    fileInfo: "Rakitra APK eo amin’ny 120 Mo eo ho eo. Tsara kokoa ny Wi-Fi.",
+    qrHint: "Amin’ny solosaina ianao? Skaneo amin’ny fakan-tsarin’ny finday ity kaody ity.",
+    featuresTitle: "Ao amin’ny fampiharana",
+    features: ["Dikanteny mivantana amin’ny resaka", "Manorata fehezanteny dia hovakiana mafy", "Lesona fiteny tanana", "Mandeha na tsy misy tambajotra aza ny ilaina indrindra"],
   },
   profileNotes: {
     label: "Ny fanamarihako",

@@ -252,6 +252,12 @@ const site = {
     unavailable: "L’application Android n’est pas encore publiée. En attendant, la version web fait la même chose dans le navigateur.",
     back: "Retour à l’accueil",
     metaTitle: "Installation Android — Olympe",
+    heroTitle: "Olympe, dans votre poche",
+    heroText: "Les conversations en sous-titres, vos phrases dites à voix haute et les leçons de langue des signes, même sans réseau.",
+    fileInfo: "Fichier APK d’environ 120 Mo. Le Wi-Fi est conseillé.",
+    qrHint: "Sur un ordinateur ? Scannez ce code avec l’appareil photo du téléphone.",
+    featuresTitle: "Dans l’application",
+    features: ["Sous-titres en direct des conversations", "Écrire une phrase pour qu’elle soit dite à voix haute", "Leçons de langue des signes", "L’essentiel marche sans réseau"],
   },
   profileNotes: {
     label: "Mes notes",
