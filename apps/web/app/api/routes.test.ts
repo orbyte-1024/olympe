@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+
+// Storage has its own database test (lib/telemetry.test.ts); routes are checked in isolation.
+vi.mock("../../lib/telemetry", () => ({ storeTelemetry: vi.fn(async () => {}) }));
 import { GET as faq } from "./faq/route";
 import { POST as telemetry } from "./telemetry/route";
 
