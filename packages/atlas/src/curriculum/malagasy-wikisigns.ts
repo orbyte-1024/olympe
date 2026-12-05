@@ -10,7 +10,7 @@ export const malagasyWikisigns: SignItem[] = entries.map((e) => ({
   id: `mg-wikisigns-${e.glose.toLowerCase().replace(/\s+/g, "-")}`,
   slug: e.glose.toLowerCase().replace(/\s+/g, "-"),
   category: "greetings",
-  signLanguage: "mg",
+  signLanguage: "mlg",
   movementType: "static",
   difficulty: 1,
   translations: { en: e.glose, fr: e.glose, mg: e.glose },

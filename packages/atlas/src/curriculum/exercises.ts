@@ -6,8 +6,12 @@ import type {
   SignItem,
 } from "@olympe/contracts";
 import { seedSigns } from "./signs";
+import { malagasyWikisigns } from "./malagasy-wikisigns";
 
-const signsById = new Map<string, SignItem>(seedSigns.map((sign) => [sign.id, sign]));
+const signsById = new Map<string, SignItem>([
+  ...seedSigns.map((sign) => [sign.id, sign] as [string, SignItem]),
+  ...malagasyWikisigns.map((sign) => [sign.id, sign] as [string, SignItem]),
+]);
 
 function sign(signId: string): SignItem {
   const found = signsById.get(signId);
@@ -230,8 +234,45 @@ const greetingMatchPairs: AtlasExercise = {
   }),
 };
 
+const malagasyLessonSignIds = chunk(
+  malagasyWikisigns.map((sign) => sign.id),
+  20,
+);
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
+export const malagasyExercises: AtlasExercise[] = malagasyLessonSignIds.map(
+  (signIds, index) => {
+    const order = index + 1;
+    const lessonId = `lesson-malagasy-${order}`;
+    const signId = signIds[0]!;
+    const allSignIds = malagasyWikisigns.map((sign) => sign.id);
+    const distractors = allSignIds
+      .filter((id) => id !== signId && !signIds.includes(id))
+      .slice(0, 3);
+
+    return {
+      id: `ex-malagasy-${order}`,
+      lessonId,
+      type: "video-recognition",
+      signId,
+      prompt: PROMPTS["video-recognition"],
+      choices: buildChoices(`ex-malagasy-${order}`, signId, distractors, "word"),
+      correctChoiceId: `ex-malagasy-${order}-choice-1`,
+      textAlternative: sign(signId).media.alt,
+    };
+  },
+);
+
 /** Seed exercises cover all choice formats, pair matching and alphabet placeholders. */
 export const seedExercises: AtlasExercise[] = [
   ...choiceExercises,
   greetingMatchPairs,
+  ...malagasyExercises,
 ];

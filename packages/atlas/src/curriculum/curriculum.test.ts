@@ -17,10 +17,10 @@ describe("seed curriculum", () => {
     expect(result.success).toBe(true);
   });
 
-  it("ships four tracks, seven lessons and eighteen signs", () => {
-    expect(atlasCurriculum.tracks).toHaveLength(4);
-    expect(atlasCurriculum.lessons).toHaveLength(7);
-    expect(atlasCurriculum.signs).toHaveLength(18);
+  it("ships five tracks, fifty-one lessons and eight hundred ninety-seven signs", () => {
+    expect(atlasCurriculum.tracks).toHaveLength(5);
+    expect(atlasCurriculum.lessons).toHaveLength(51);
+    expect(atlasCurriculum.signs).toHaveLength(897);
   });
 
   it("covers every exercise type", () => {
@@ -49,18 +49,26 @@ describe("seed curriculum", () => {
     }
   });
 
-  it("keeps every sign and every media as unvalidated draft", () => {
+  it("keeps every sign as unvalidated draft", () => {
     for (const sign of atlasCurriculum.signs) {
       expect(sign.validatedBySigner).toBe(false);
       expect(sign.status).toBe("draft");
-      expect(sign.media.placeholder).toBe(true);
     }
   });
 
-  it("uses one undetermined ISO 639-3 language code and valid movement media", () => {
-    expect(new Set(atlasCurriculum.signs.map((sign) => sign.signLanguage))).toEqual(
-      new Set([DEMO_SIGN_LANGUAGE]),
-    );
+  it("marks seed media as placeholder and wikisigns media as real", () => {
+    for (const sign of atlasCurriculum.signs) {
+      if (sign.signLanguage === DEMO_SIGN_LANGUAGE) {
+        expect(sign.media.placeholder).toBe(true);
+      } else {
+        expect(sign.media.placeholder).toBe(false);
+      }
+    }
+  });
+
+  it("uses undetermined or Malagasy language codes and valid movement media", () => {
+    const languages = new Set(atlasCurriculum.signs.map((sign) => sign.signLanguage));
+    expect(languages).toEqual(new Set([DEMO_SIGN_LANGUAGE, "mlg"]));
     expect(DEMO_SIGN_LANGUAGE).toMatch(/^[a-z]{3}$/);
 
     for (const sign of atlasCurriculum.signs) {
@@ -128,8 +136,11 @@ describe("seed curriculum", () => {
     const starters = atlasCurriculum.lessons.filter(
       (lesson) => lesson.unlockRule.type === "start",
     );
-    expect(starters).toHaveLength(1);
-    expect(starters[0]?.id).toBe("lesson-greetings-1");
+    expect(starters).toHaveLength(2);
+    expect(starters.map((s) => s.id).sort()).toEqual([
+      "lesson-greetings-1",
+      "lesson-malagasy-1",
+    ]);
   });
 });
 
@@ -276,5 +287,62 @@ describe("curriculum validation failures", () => {
     if (!result.success) {
       expect(JSON.stringify(result.error.issues)).toContain("not taught by any lesson");
     }
+  });
+});
+
+describe("malagasy wikisigns integration", () => {
+  it("imports all 879 wikisigns", () => {
+    const wikisigns = atlasCurriculum.signs.filter((s) => s.signLanguage === "mlg");
+    expect(wikisigns).toHaveLength(879);
+  });
+
+  it("uses youtube embed URLs for wikisigns media", () => {
+    for (const sign of atlasCurriculum.signs) {
+      if (sign.signLanguage === "mlg") {
+        expect(sign.media.kind).toBe("video");
+        expect(sign.media.src).toMatch(/^https:\/\/www\.youtube\.com\/embed\//);
+      }
+    }
+  });
+
+  it("teaches every wikisign in at least one lesson", () => {
+    const taught = new Set<string>();
+    for (const lesson of atlasCurriculum.lessons) {
+      for (const signId of lesson.signIds) {
+        taught.add(signId);
+      }
+    }
+    for (const sign of atlasCurriculum.signs) {
+      if (sign.signLanguage === "mlg") {
+        expect(taught).toContain(sign.id);
+      }
+    }
+  });
+
+  it("has one exercise per wikisign lesson", () => {
+    const wikisignLessons = atlasCurriculum.lessons.filter(
+      (lesson) => lesson.trackId === "track-malagasy-dictionary",
+    );
+    expect(wikisignLessons).toHaveLength(44);
+    for (const lesson of wikisignLessons) {
+      expect(lesson.exerciseIds).toHaveLength(1);
+      const exercise = atlasCurriculum.exercises.find(
+        (item) => item.id === lesson.exerciseIds[0],
+      );
+      expect(exercise).toBeDefined();
+      expect(exercise?.type).toBe("video-recognition");
+    }
+  });
+
+  it("orders malagasy lessons from 1 within their track", () => {
+    const track = atlasCurriculum.tracks.find(
+      (t) => t.id === "track-malagasy-dictionary",
+    );
+    expect(track).toBeDefined();
+    const orders = track!.lessonIds.map((lessonId) => {
+      const lesson = atlasCurriculum.lessons.find((item) => item.id === lessonId);
+      return lesson?.order;
+    });
+    expect(orders).toEqual(orders.map((_, index) => index + 1));
   });
 });

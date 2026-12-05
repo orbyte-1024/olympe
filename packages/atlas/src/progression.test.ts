@@ -102,7 +102,8 @@ describe("isLessonUnlocked", () => {
 
   it("locks every later lesson at the start", () => {
     const progress = freshProgress();
-    for (const item of atlasCurriculum.lessons.slice(1)) {
+    for (const item of atlasCurriculum.lessons) {
+      if (item.unlockRule.type === "start") continue;
       expect(isLessonUnlocked(atlasCurriculum, progress, item)).toBe(false);
     }
   });

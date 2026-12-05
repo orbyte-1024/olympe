@@ -1,10 +1,54 @@
 import type { AtlasLesson, AtlasTrack } from "@olympe/contracts";
+import { malagasyWikisigns } from "./malagasy-wikisigns";
+
+const MALAGASY_SIGNS_PER_LESSON = 20;
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
+const malagasyLessonSignIds = chunk(
+  malagasyWikisigns.map((sign) => sign.id),
+  MALAGASY_SIGNS_PER_LESSON,
+);
+
+export const malagasyLessons: AtlasLesson[] = malagasyLessonSignIds.map(
+  (signIds, index) => {
+    const order = index + 1;
+    return {
+      id: `lesson-malagasy-${order}`,
+      trackId: "track-malagasy-dictionary",
+      order,
+      title: {
+        en: `Malagasy Signs ${order}`,
+        fr: `Signes malgaches ${order}`,
+        mg: `Famantarana malagasy ${order}`,
+      },
+      signIds,
+      exerciseIds: [`ex-malagasy-${order}`],
+      unlockRule:
+        order === 1
+          ? { type: "start" }
+          : {
+              type: "lesson-completed",
+              lessonId: `lesson-malagasy-${order - 1}`,
+            },
+    };
+  },
+);
 
 /**
  * Seed tracks and lessons.
  *
  * Four tracks are seeded: greetings, daily life, emergencies and an alphabet
  * introduction with draft-only letter placeholders.
+ *
+ * A fifth track holds the Malagasy Wikisigns dictionary, split into lessons
+ * of twenty signs each.
  *
  * The path is linear across tracks: the first lesson of a track unlocks once
  * the last lesson of the previous track is completed, except for the very
@@ -58,6 +102,22 @@ export const seedTracks: AtlasTrack[] = [
       mg: "Hijery santionan-litera telo mandra-pisafidianana ny tenin'ny tanana.",
     },
     lessonIds: ["lesson-alphabet-1"],
+  },
+  {
+    id: "track-malagasy-dictionary",
+    category: "greetings",
+    order: 5,
+    title: {
+      en: "Malagasy Dictionary",
+      fr: "Dictionnaire malgache",
+      mg: "Dikisionar'i malagasy",
+    },
+    description: {
+      en: "Browse signs from the Malagasy Wikisigns dictionary (CC BY-SA 4.0).",
+      fr: "Parcourez les signes du dictionnaire Wikisigns malgache (CC BY-SA 4.0).",
+      mg: "Hijery ny famantarana amin'ny Dikisonin'ny Wikisigns malagasy (CC BY-SA 4.0).",
+    },
+    lessonIds: malagasyLessons.map((lesson) => lesson.id),
   },
 ];
 
@@ -129,4 +189,5 @@ export const seedLessons: AtlasLesson[] = [
     exerciseIds: ["ex-letter-a", "ex-letter-b", "ex-letter-c"],
     unlockRule: { type: "lesson-completed", lessonId: "lesson-emergencies-2" },
   },
+  ...malagasyLessons,
 ];
