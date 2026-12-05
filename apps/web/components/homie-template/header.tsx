@@ -140,7 +140,7 @@ export function Header() {
                   "text-foreground group-hover:text-brand-foreground"
                 }`}
               >
-                Voir l'application
+                Voir l’application
               </span>
               <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                 <ArrowRight
@@ -240,7 +240,7 @@ export function Header() {
                     "text-foreground group-hover:text-brand-foreground"
                   }`}
                 >
-                  Voir l'application
+                  Voir l’application
                 </span>
                 <span className="w-8 h-8 rounded-full flex items-center justify-center relative z-10">
                   <ArrowRight

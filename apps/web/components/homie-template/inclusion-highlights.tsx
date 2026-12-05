@@ -17,8 +17,8 @@ const highlights = [
   },
   {
     icon: SlidersHorizontal,
-    title: "Régler l'affichage",
-    description: "Taille du texte, contraste et animations s'ajustent en un geste et restent mémorisés.",
+    title: "Régler l’affichage",
+    description: "Taille du texte, contraste et animations s’ajustent en un geste et restent mémorisés.",
   },
 ]
 

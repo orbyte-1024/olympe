@@ -17,8 +17,8 @@ const services = [
   },
   {
     icon: SlidersHorizontal,
-    title: "Régler l'affichage",
-    description: "Taille du texte, contraste et animations s'ajustent en un geste et restent mémorisés.",
+    title: "Régler l’affichage",
+    description: "Taille du texte, contraste et animations s’ajustent en un geste et restent mémorisés.",
   },
 ]
 
@@ -132,12 +132,12 @@ export function ServicesSection() {
               </h2>
               <div className="space-y-6 text-white/90 leading-relaxed">
                 <p>
-                  Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d'un détail
-                  pour qu'une démarche en ligne devienne un mur.
+                  Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail
+                  pour qu’une démarche en ligne devienne un mur.
                 </p>
                 <p>
-                  Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l'aise
-                  avec l'écrit, y compris avec un téléphone modeste et une connexion fragile.
+                  Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l’aise
+                  avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.
                 </p>
               </div>
               <div className="mt-10"></div>
@@ -148,7 +148,7 @@ export function ServicesSection() {
         <div className="text-center mb-20">
           <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">Trois façons de lire autrement</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Écoutez, naviguez et ajustez l'interface comme vous en avez besoin, sans compte et sans réglage compliqué.
+            Écoutez, naviguez et ajustez l’interface comme vous en avez besoin, sans compte et sans réglage compliqué.
           </p>
         </div>
 

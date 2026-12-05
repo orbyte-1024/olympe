@@ -83,7 +83,7 @@ export function FeaturesSection() {
                 Un confort de lecture qui se règle et se retient
               </h2>
               <p className="text-muted-foreground leading-relaxed text-lg">
-                Chacun choisit ce qui l'aide à lire. Les préférences s'appliquent dès l'ouverture de la page, sans avoir à
+                Chacun choisit ce qui l’aide à lire. Les préférences s’appliquent dès l’ouverture de la page, sans avoir à
                 recommencer à chaque visite.
               </p>
             </motion.div>
