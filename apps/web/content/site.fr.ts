@@ -237,6 +237,12 @@ const site = {
   installPage: {
     metaTitle: "Installation Android — Olympe",
   },
+  assistant: {
+    done: "C’est fait.",
+    notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
+    unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
+    fallbackDone: "C’est fait. L’assistant complet n’est pas disponible pour le moment, mais cette commande marche toujours.",
+  },
 };
 
 export type SiteMessages = typeof site;

@@ -239,6 +239,12 @@ const site: SiteMessages = {
   installPage: {
     metaTitle: "Fametrahana Android — Olympe",
   },
+  assistant: {
+    done: "Vita.",
+    notUnderstood: "Tsy azoko. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy ».",
+    unavailable: "Tsy misy ny mpanampy amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
+    fallbackDone: "Vita. Tsy misy ny mpanampy feno amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
+  },
 };
 
 export default site;
