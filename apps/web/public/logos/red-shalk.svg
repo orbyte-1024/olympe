@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120" role="img" aria-label="Red Shalk Inclusion">
+  <title>Red Shalk Inclusion — logo provisoire</title>
+  <rect x="10" y="34" width="52" height="52" rx="5" fill="#262626"/>
+  <path d="M22 74V56l8-12 10 12v18z" fill="#f4f4f4"/>
+  <path d="M36 74V52l8 22z" fill="#bdbdbd"/>
+  <text x="78" y="64" font-family="Helvetica, Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="-0.5" fill="#262626">Red Shalk</text>
+  <text x="79" y="86" font-family="Helvetica, Arial, sans-serif" font-size="14" letter-spacing="3.4" fill="#6d6d6d">INCLUSION</text>
+</svg>

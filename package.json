@@ -1,0 +1,12 @@
+{
+  "name": "inclusion-kit",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "build:web": "pnpm --filter web build",
+    "typecheck": "pnpm --filter web typecheck && pnpm --filter mobile typecheck"
+  },
+  "packageManager": "pnpm@10.16.0"
+}

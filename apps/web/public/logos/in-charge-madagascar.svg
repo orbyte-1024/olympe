@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120" role="img" aria-label="In Charge Madagascar">
+  <title>In Charge Madagascar — logo provisoire</title>
+  <rect x="12" y="38" width="44" height="44" rx="3" fill="none" stroke="#262626" stroke-width="3"/>
+  <path d="M24 70V50h12v20z" fill="#262626"/>
+  <path d="M40 50h8v20h-8z" fill="#a5a5a5"/>
+  <text x="76" y="62" font-family="Helvetica, Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="-0.4" fill="#262626">In Charge</text>
+  <text x="77" y="86" font-family="Helvetica, Arial, sans-serif" font-size="14" letter-spacing="2.6" fill="#6d6d6d">MADAGASCAR</text>
+</svg>

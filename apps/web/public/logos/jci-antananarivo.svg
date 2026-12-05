@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120" role="img" aria-label="JCI Antananarivo">
+  <title>JCI Antananarivo — logo provisoire</title>
+  <circle cx="36" cy="60" r="26" fill="none" stroke="#262626" stroke-width="3"/>
+  <circle cx="36" cy="60" r="15" fill="none" stroke="#8d8d8d" stroke-width="3"/>
+  <text x="78" y="60" font-family="Helvetica, Arial, sans-serif" font-size="32" font-weight="700" letter-spacing="1" fill="#262626">JCI</text>
+  <text x="79" y="86" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="2.2" fill="#6d6d6d">ANTANANARIVO</text>
+</svg>
