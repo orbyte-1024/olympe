@@ -44,11 +44,14 @@ const atlas: AtlasMessages = {
     startExercises: "Hanomboka ny fanadinana",
     progressLabel: "Fampandrosoana lesona",
     heading: "Lesona",
+    draftGesturePending:
+      "Afenina ny famaritana ny fihetsika mandra-pankatoavan'ny mpanasonia azy.",
   },
   media: {
     placeholderBadge: "Placeholder",
     placeholderNote:
       "Ohatra fotsiny : hampidirina ny vidin'ny famantarana rehefa voankafy amin'ny mpikabary.",
+    placeholderFor: "Santionan'ny famantarana tsy mbola voamarina ho an'ny {word}",
     unavailable: "Tsy misy media eo an-kavina ankehitriny.",
     replay: "Hiverina",
     slowMotion: "Amin'ny fomba aina",
@@ -67,6 +70,9 @@ const atlas: AtlasMessages = {
     continue: "Hankany",
     finish: "Hamafy ny lesona",
     explanationLabel: "Fanazavana",
+    matchSignsLegend: "Fampisehoana famantarana",
+    matchWordsLegend: "Teny ampifandraisina",
+    matchStatus: "Paire voafaritra: {count} amin'ny {total}.",
   },
   summary: {
     title: "Lesona vita!",

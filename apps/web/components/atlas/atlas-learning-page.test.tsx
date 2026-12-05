@@ -1,0 +1,91 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import { useAtlasProgress } from "@/lib/atlas-progress";
+import { AtlasLearningPage } from "./atlas-learning-page";
+import { renderWithI18n } from "./test-utils";
+
+describe("AtlasLearningPage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    useAtlasProgress.getState().reset();
+    localStorage.clear();
+  });
+
+  it("shows module and lesson states with locked lessons disabled", () => {
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(screen.getByRole("heading", { name: "Parcours" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Salutations" })).toBeTruthy();
+    expect(screen.getByText("Disponible")).toBeTruthy();
+    expect(screen.getAllByText("Verrouillé").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Premiers mots: Commencer" }).hasAttribute("disabled")).toBe(
+      false,
+    );
+    expect(
+      screen.getByRole("button", { name: "La politesse: Commencer" }).hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("reveals only marked draft placeholders and completes an accessible lesson", () => {
+    renderWithI18n(<AtlasLearningPage />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+    );
+    expect(screen.queryByText("Placeholder")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
+
+    for (let index = 0; index < 3; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Étudier" }));
+      expect(screen.getByText("Placeholder")).toBeTruthy();
+      expect(
+        screen.getByText(
+          "La description du geste reste masquée jusqu'à sa validation par un signeur.",
+        ),
+      ).toBeTruthy();
+      expect(screen.queryByText("La main reste à hauteur d'épaule et décrit un arc lent.")).toBeNull();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: index === 2 ? "Commencer les exercices" : "Signe suivant",
+        }),
+      );
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Eau" }));
+    expect(screen.getByText("Pas tout à fait")).toBeTruthy();
+    expect(screen.getByText("Bonne réponse : Bonjour")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bonjour" }));
+    expect(screen.getByText("Correct !")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Merci" }));
+    expect(screen.getByText("Correct !")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Placeholder de signe non validé pour Bonjour",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bonjour" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Placeholder de signe non validé pour Au revoir",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Au revoir" }));
+    expect(screen.getByText("Paires associées : 2 sur 2.")).toBeTruthy();
+    expect(screen.getByText("Correct !")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Terminer la leçon" }));
+    expect(screen.getByRole("heading", { name: "Leçon terminée !" })).toBeTruthy();
+    expect(screen.getByText("Série de 1 jour")).toBeTruthy();
+    expect(screen.getByText("Signes à réviser")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Recommencer la leçon" }));
+    expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
+    expect(screen.queryByText("Placeholder")).toBeNull();
+  });
+});

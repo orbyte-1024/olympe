@@ -42,11 +42,14 @@ const atlas = {
     startExercises: "Commencer les exercices",
     progressLabel: "Progression de la leçon",
     heading: "Leçon",
+    draftGesturePending:
+      "La description du geste reste masquée jusqu'à sa validation par un signeur.",
   },
   media: {
     placeholderBadge: "Placeholder",
     placeholderNote:
       "Média de démonstration : la vidéo du signe sera ajoutée après validation par un signeur.",
+    placeholderFor: "Placeholder de signe non validé pour {word}",
     unavailable: "Média indisponible pour le moment.",
     replay: "Rejouer",
     slowMotion: "Ralenti",
@@ -65,6 +68,9 @@ const atlas = {
     continue: "Continuer",
     finish: "Terminer la leçon",
     explanationLabel: "Explication",
+    matchSignsLegend: "Démonstrations des signes",
+    matchWordsLegend: "Mots à associer",
+    matchStatus: "Paires associées : {count} sur {total}.",
   },
   summary: {
     title: "Leçon terminée !",

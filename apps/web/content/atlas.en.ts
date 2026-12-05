@@ -43,11 +43,14 @@ const atlas: AtlasMessages = {
     startExercises: "Start the exercises",
     progressLabel: "Lesson progress",
     heading: "Lesson",
+    draftGesturePending:
+      "The gesture description stays hidden until a signer validates it.",
   },
   media: {
     placeholderBadge: "Placeholder",
     placeholderNote:
       "Demonstration media: the sign video will be added once a signer validates it.",
+    placeholderFor: "Unvalidated sign placeholder for {word}",
     unavailable: "Media unavailable for now.",
     replay: "Replay",
     slowMotion: "Slow motion",
@@ -66,6 +69,9 @@ const atlas: AtlasMessages = {
     continue: "Continue",
     finish: "Finish the lesson",
     explanationLabel: "Explanation",
+    matchSignsLegend: "Sign demonstrations",
+    matchWordsLegend: "Words to match",
+    matchStatus: "Pairs matched: {count} of {total}.",
   },
   summary: {
     title: "Lesson complete!",

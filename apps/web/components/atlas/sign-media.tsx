@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 type SignMediaProps = {
   media: MediaSource;
   learningAids?: LearningAids;
+  showCaptions?: boolean;
   /** Word shown in the accessible name of the media. */
   word?: string;
   /** Hides the playback controls, for compact choice cards. */
@@ -32,6 +33,7 @@ type SignMediaProps = {
 export function SignMedia({
   media,
   learningAids,
+  showCaptions = true,
   word,
   compact = false,
   className,
@@ -169,7 +171,11 @@ export function SignMedia({
         </div>
       )}
 
-      <figcaption className="text-center text-sm text-muted-foreground">{captions}</figcaption>
+      {showCaptions && (
+        <figcaption className="text-center text-sm text-muted-foreground">
+          {captions}
+        </figcaption>
+      )}
       {learningAids?.textHint !== undefined &&
         learningAids.textHint !== null && (
           <p className="text-center text-sm text-muted-foreground">
