@@ -92,9 +92,9 @@ function createAuth() {
           }
         : {},
     // The Expo app opens OAuth in a browser, so its scheme must be trusted too.
-    // mobile:// is the app's scheme (apps/mobile/app.json); Expo Go uses exp:// in development only.
+    // olympe:// is the app's scheme (apps/mobile/app.json); Expo Go uses exp:// in development only.
     trustedOrigins: [
-      ...new Set([webOrigin, "http://localhost:3000", "mobile://", ...(process.env.NODE_ENV === "development" ? ["exp://**"] : [])]),
+      ...new Set([webOrigin, "http://localhost:3000", "olympe://", ...(process.env.NODE_ENV === "development" ? ["exp://**"] : [])]),
     ],
     plugins: [
       emailOTP({
