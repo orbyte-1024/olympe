@@ -27,6 +27,45 @@ describe("caption segmentation", () => {
 });
 
 describe("caption track", () => {
+  it("replaces cues when a newer chunk covers the full old range", () => {
+    const track = createCaptionTrack();
+    track.add("Old.", 0, 8, null);
+    track.add("New.", 0, 8, null);
+
+    expect(track.textAt(4)).toBe("New.");
+  });
+
+  it("retains old cues fully outside a partial replacement", () => {
+    const track = createCaptionTrack();
+    track.add("Unused.", 0, 12, null, [
+      { start: 0, end: 2, text: "Left." },
+      { start: 4, end: 6, text: "Old middle." },
+      { start: 10, end: 12, text: "Right." },
+    ]);
+    track.add("Unused.", 4, 8, null, [{ start: 0, end: 4, text: "New middle." }]);
+
+    expect(track.textAt(1)).toBe("Left.");
+    expect(track.textAt(5)).toBe("New middle.");
+    expect(track.textAt(11)).toBe("Right.");
+  });
+
+  it("drops cues crossing either replacement boundary without truncating them", () => {
+    const track = createCaptionTrack();
+    track.add("Unused.", 0, 12, null, [
+      { start: 1, end: 3, text: "Left." },
+      { start: 3, end: 5, text: "Crosses start." },
+      { start: 7, end: 9, text: "Crosses end." },
+      { start: 9, end: 11, text: "Right." },
+    ]);
+    track.add("Unused.", 4, 8, null, [{ start: 0, end: 4, text: "Replacement." }]);
+
+    expect(track.textAt(2)).toBe("Left.");
+    expect(track.textAt(3.5)).toBe("");
+    expect(track.textAt(5)).toBe("Replacement.");
+    expect(track.textAt(8.5)).toBe("");
+    expect(track.textAt(10)).toBe("Right.");
+  });
+
   it("falls back to proportional cues when segments are empty", () => {
     const track = createCaptionTrack();
     track.add("First. Second.", 0, 8, null, []);

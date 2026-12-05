@@ -70,10 +70,22 @@ export function createCaptionTrack() {
   return {
     /** `lag`: media seconds between the chunk's start and its arrival; null when a seek made it meaningless. */
     add(text: string, start: number, end: number, lag: number | null, segments?: readonly TimedSegment[]) {
-      // A newer transcription of the same moment replaces the older one.
-      chunks = chunks.filter((chunk) => chunk.end <= start || chunk.start >= end);
+      const retained: Chunk[] = [];
+      for (const chunk of chunks) {
+        if (chunk.end <= start || chunk.start >= end) {
+          retained.push(chunk);
+          continue;
+        }
+        if (chunk.start < start) {
+          retained.push({ ...chunk, end: start, cues: chunk.cues.filter((cue) => cue.end <= start) });
+        }
+        if (chunk.end > end) {
+          retained.push({ ...chunk, start: end, cues: chunk.cues.filter((cue) => cue.start >= end) });
+        }
+      }
       const segmentCues = segments?.length ? cuesFromSegments(segments, start, end) : [];
-      chunks.push({ start, end, cues: segmentCues.length ? segmentCues : splitCaptions(text, start, end), lag });
+      retained.push({ start, end, cues: segmentCues.length ? segmentCues : splitCaptions(text, start, end), lag });
+      chunks = retained.sort((a, b) => a.start - b.start || a.end - b.end);
     },
     /** True when this range was already transcribed, so rewatching it costs no new request. */
     covered(start: number, end: number) {
