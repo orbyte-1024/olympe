@@ -5,3 +5,5 @@ export * from "./spaced-repetition";
 export * from "./lesson-session";
 export * from "./learning-aids";
 export * from "./curriculum";
+export * from "./progress";
+export * from "./messages";
