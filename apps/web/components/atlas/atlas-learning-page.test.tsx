@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createLessonSession } from "@olympe/atlas";
 import { useAtlasProgress } from "@/lib/atlas-progress";
@@ -32,6 +32,10 @@ vi.mock("next/navigation", async (importOriginal) => {
 describe("AtlasLearningPage", () => {
   beforeEach(() => {
     motionPreference.reduced = false;
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
     localStorage.clear();
     useAtlasProgress.getState().reset();
     localStorage.clear();
@@ -63,6 +67,23 @@ describe("AtlasLearningPage", () => {
         "aria-valuenow",
       ),
     ).toBe("0");
+  });
+
+  it("shows a retry action when offline", async () => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    renderWithI18n(<AtlasLearningPage />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Vous êtes hors ligne : votre progression reste enregistrée sur cet appareil.",
+        ),
+      ).toBeTruthy();
+    });
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
   });
 
   it("moves keyboard focus to the current question, feedback, and next question", () => {

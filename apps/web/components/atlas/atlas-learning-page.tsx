@@ -182,6 +182,7 @@ function AtlasFrame({ children }: { children: ReactNode }) {
           </Link>
           <AccessibilitySettings />
         </div>
+        <OfflineNotice />
         {children}
       </div>
     </main>
@@ -206,10 +207,37 @@ function OfflineNotice() {
   return online ? null : (
     <p
       role="status"
-      className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
     >
       {t("offline")}
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("retry")}
+      </button>
     </p>
+  );
+}
+
+function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
+  const t = useTranslations("atlas");
+
+  return (
+    <div
+      role="alert"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-card-foreground"
+    >
+      <span>{t("common.progressLoadError")}</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("common.retry")}
+      </button>
+    </div>
   );
 }
 
@@ -217,8 +245,10 @@ export function AtlasLearningPage() {
   const locale = useLocale();
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
+  const hydrationError = useAtlasProgress((state) => state.hydrationError);
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
+  const retryHydration = useAtlasProgress((state) => state.retryHydration);
   const reducedMotion = useReducedMotionPreference();
   const lesson = atlasCurriculum.lessons.find(
     (item) => item.id === session?.lessonId,
@@ -243,6 +273,7 @@ export function AtlasLearningPage() {
 
   return (
     <AtlasFrame>
+      {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
           feedbackFocus={feedbackFocus}
@@ -294,8 +325,6 @@ function LearningPath({
         </p>
       </header>
 
-      <OfflineNotice />
-
       <section
         aria-labelledby="atlas-progress-heading"
         className="rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-7"
@@ -340,6 +369,20 @@ function LearningPath({
       </p>
 
       <section aria-label={t("path.modulesLabel")} className="space-y-5">
+        {atlasCurriculum.lessons.length === 0 && (
+          <div
+            role="status"
+            className="rounded-2xl border border-dashed border-border bg-card/70 p-6 text-center"
+          >
+            <p className="text-muted-foreground">{t("path.empty")}</p>
+            <Link
+              href="/"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("path.backHome")}
+            </Link>
+          </div>
+        )}
         {atlasCurriculum.tracks.map((track, trackIndex) => (
           <article
             key={track.id}
@@ -483,7 +526,6 @@ function LessonPlayer({
   return (
     <LessonStepTransition stepKey={stepKey} reducedMotion={reducedMotion}>
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
-      <OfflineNotice />
       <button
         type="button"
         onClick={leaveLesson}

@@ -99,6 +99,7 @@ const atlas: AtlasMessages = {
     progressLoadError: "Tsy voavaky ny fampandrosoana voatahiry.",
     progressSaveError: "Tsy voatahiry amin'ity fitaovana ity ny fampandrosoana.",
     accessibilityLoadError: "Tsy voavaky ny fikirana.",
+    retry: "Andramo indray",
     cancel: "Aoka",
   },
   accessibility: {

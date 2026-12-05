@@ -39,6 +39,7 @@ type AtlasProgressStore = StoreSnapshot & {
   advanceStudy(lesson: AtlasLesson): void;
   advanceExercise(lesson: AtlasLesson): void;
   leaveLesson(): void;
+  retryStorage(): void;
 };
 
 const INITIAL: StoreSnapshot = {
@@ -96,7 +97,9 @@ function isLessonCompletion(value: unknown): value is LessonCompletion {
   );
 }
 
-function hydrateStoredValue(value: unknown): AtlasProgressSnapshot | null {
+export function hydrateStoredValue(
+  value: unknown,
+): AtlasProgressSnapshot | null {
   if (!isRecord(value) || !isRecord(value.state)) return null;
   const state = value.state;
   const progress = userAtlasProgressSchema.safeParse(state.progress);
@@ -175,6 +178,16 @@ function hydrate() {
     });
 }
 
+function retryStorage() {
+  if (snapshot.error === 'save') {
+    void persist(snapshot);
+    return;
+  }
+  hydrationStarted = false;
+  publish({ ...snapshot, ready: false, error: null });
+  hydrate();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   hydrate();
@@ -244,6 +257,7 @@ export const atlasProgressActions: Omit<AtlasProgressStore, keyof StoreSnapshot>
   leaveLesson() {
     void persist({ ...snapshot, session: null, lastCompletion: null });
   },
+  retryStorage,
 };
 
 export function useAtlasProgress(): StoreSnapshot {

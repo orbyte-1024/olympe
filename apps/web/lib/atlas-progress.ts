@@ -116,11 +116,14 @@ type AtlasProgressActions = {
   advanceExercise(curriculum: AtlasCurriculum, lesson: AtlasLesson): void;
   /** Leaves the lesson player, keeping the saved progress. */
   leaveLesson(): void;
+  retryHydration(): void;
+  setHydrationError(error: boolean): void;
   /** Clears everything: used by tests. */
   reset(): void;
 };
 
-export type AtlasProgressStore = AtlasProgressSnapshot & AtlasProgressActions;
+export type AtlasProgressStore = AtlasProgressSnapshot &
+  AtlasProgressActions & { hydrationError: boolean };
 
 /**
  * Local-first progress store.
@@ -135,6 +138,16 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
       progress: initialProgress(),
       session: null,
       lastCompletion: null,
+      hydrationError: false,
+
+      retryHydration() {
+        set({ hydrationError: false });
+        void useAtlasProgress.persist.rehydrate();
+      },
+
+      setHydrationError(hydrationError) {
+        set({ hydrationError });
+      },
 
       startLesson(lessonId) {
         set((state) => {
@@ -208,6 +221,7 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
           progress: initialProgress(),
           session: null,
           lastCompletion: null,
+          hydrationError: false,
         });
       },
     }),
@@ -225,6 +239,9 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
         const snapshot = sanitizeStoredSnapshot(persisted);
         if (snapshot === null) return current;
         return { ...current, ...snapshot };
+      },
+      onRehydrateStorage: () => (state, error) => {
+        useAtlasProgress.getState().setHydrationError(error !== undefined);
       },
     },
   ),

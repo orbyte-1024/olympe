@@ -97,6 +97,7 @@ const atlas: AtlasMessages = {
     progressLoadError: "Saved progress could not be loaded from this device.",
     progressSaveError: "Progress could not be saved on this device.",
     accessibilityLoadError: "Accessibility settings could not be read.",
+    retry: "Retry",
     cancel: "Cancel",
   },
   accessibility: {
