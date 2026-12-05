@@ -15,6 +15,19 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
+vi.mock('expo-crypto', () => ({
+  randomUUID: () => 'c902ce6e-a02c-44da-a74a-35d610625e80',
+}));
+
+vi.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: vi.fn() }),
+}));
+
+vi.mock('./api', () => ({
+  API_BASE_URL: 'https://api.example.test',
+  countingFetch: vi.fn(),
+}));
+
 describe('hydrateStoredValue', () => {
   it('restores the same lesson step and saved answers after app restart', () => {
     const lesson = atlasCurriculum.lessons[0];

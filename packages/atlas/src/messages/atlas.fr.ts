@@ -88,6 +88,10 @@ const atlas = {
     backToPath: "Retour au parcours",
     replay: "Recommencer la leçon",
   },
+  sync: {
+    notSynced: "Progression pas encore synchronisée.",
+    rejected: "Certains événements de progression ont été refusés.",
+  },
   common: {
     offline:
       "Vous êtes hors ligne : votre progression reste enregistrée sur cet appareil.",

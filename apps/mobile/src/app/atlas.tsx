@@ -38,8 +38,12 @@ import {
 import { isLessonAvailableOffline } from '@/lib/atlas-cache-core';
 import { useConnection } from '@/lib/network';
 import { useLiteMode } from '@/lib/lite-mode';
+import { authClient } from '@/lib/api';
 import {
   atlasProgressActions,
+  refreshAtlasProgressSyncStatus,
+  setAtlasProgressOnline,
+  setAtlasProgressSyncActive,
   useAtlasProgress,
 } from '@/lib/atlas-progress';
 import { atlasMessage } from '@/lib/atlas-i18n';
@@ -56,6 +60,7 @@ export default function AtlasScreen() {
   const progress = useAtlasProgress();
   const cache = useAtlasCache();
   const connection = useConnection();
+  const { data: authSession, isPending: sessionPending } = authClient.useSession();
   const liteMode = useLiteMode(connection);
   const systemScheme = useColorScheme();
   const theme = getAtlasTheme(settings.contrast, systemScheme);
@@ -79,6 +84,19 @@ export default function AtlasScreen() {
   const [offlinePlayable, setOfflinePlayable] = useState<Record<string, boolean>>({});
   const [offlineAvailabilityError, setOfflineAvailabilityError] = useState(false);
   const [availabilityRefreshToken, setAvailabilityRefreshToken] = useState(0);
+  const hasSession = Boolean(authSession);
+
+  useEffect(() => {
+    setAtlasProgressOnline(connection.online);
+  }, [connection.online]);
+
+  useEffect(() => {
+    const shouldSync = progress.ready && !sessionPending && hasSession;
+    setAtlasProgressSyncActive(shouldSync);
+    if (!shouldSync) return;
+    void refreshAtlasProgressSyncStatus();
+    return () => setAtlasProgressSyncActive(false);
+  }, [hasSession, progress.ready, sessionPending]);
 
   const session = progress.session;
   const lesson = session
@@ -587,6 +605,34 @@ export default function AtlasScreen() {
     setRetryAttempt(null);
   }
 
+  function renderSyncStatus() {
+    const showPending =
+      progress.syncPendingCount > 0 || progress.syncStorageError;
+    const showRejected = progress.syncRejectedCount > 0;
+    if (!settings.locale || (!showPending && !showRejected)) return null;
+    return (
+      <View
+        accessibilityRole="text"
+        accessibilityLiveRegion="polite"
+        style={[
+          styles.syncStatus,
+          { backgroundColor: theme.backgroundSelected },
+        ]}
+      >
+        {showPending && (
+          <Text style={textStyle(13, theme.textSecondary)}>
+            {t('sync.notSynced')}
+          </Text>
+        )}
+        {showRejected && (
+          <Text style={textStyle(13, theme.textSecondary)}>
+            {t('sync.rejected')}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
   function renderChoiceExercise(exercise: ChoiceExercise) {
     const storedAnswer = session?.answers.find(
       (answer) => answer.exerciseId === exercise.id,
@@ -954,6 +1000,7 @@ export default function AtlasScreen() {
     return (
       <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]}>
         <ScrollView contentContainerStyle={styles.content}>
+          {renderSyncStatus()}
           {renderPath()}
         </ScrollView>
       </SafeAreaView>
@@ -963,6 +1010,7 @@ export default function AtlasScreen() {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
+        {renderSyncStatus()}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('lesson.back')}
@@ -1027,6 +1075,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: 20, paddingBottom: 40, gap: 18 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  syncStatus: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, gap: 4 },
   heading: { gap: 10 },
   title: { fontWeight: '700' },
   backButton: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' },

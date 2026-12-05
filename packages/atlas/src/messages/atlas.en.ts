@@ -90,6 +90,10 @@ const atlas: AtlasMessages = {
     backToPath: "Back to the path",
     replay: "Restart the lesson",
   },
+  sync: {
+    notSynced: "Progress not synced yet.",
+    rejected: "Some progress events were rejected.",
+  },
   common: {
     offline: "You are offline: your progress stays saved on this device.",
     draftLegend: "Draft, not validated",
