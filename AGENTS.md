@@ -75,5 +75,4 @@ cliffs, wildflowers). Make Atlas part of the same world.
 - One branch per issue, a PR to `main`, and merge only when CI is green.
 - Never commit `.env.local` or any key. Provider keys are server-only. Never put a secret in
   `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*`.
-- Brand assets (logo, icons, colours) live in `brand/`. Read `brand/README.md` and do not
-  draw another logo.
+- Do not create or change the logo, favicons or app icons: the team provides the final logo.

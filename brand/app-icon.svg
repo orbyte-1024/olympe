@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Olympe">
-  <title>Olympe</title>
-  <rect width="1024" height="1024" fill="#3c87f7"/>
-  <g transform="translate(235.520 235.520) scale(7.68000)">
-    <clipPath id="a"><circle cx="36" cy="36" r="31.5"/></clipPath>
-    <circle cx="36" cy="36" r="31.5" fill="none" stroke="#ffffff" stroke-width="9"/>
-    <path clip-path="url(#a)" fill="#ffffff" d="M-4 60 L43.5 28 Q46 26.3 48.4 28.3 L78 54 L78 78 L-4 78 Z"/>
-  </g>
-</svg>
