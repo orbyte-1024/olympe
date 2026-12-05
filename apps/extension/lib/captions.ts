@@ -1,6 +1,7 @@
 // Caption timeline: transcribed chunks are stored by media time, so seeking, pausing and playback speed keep them in place.
 
 export type Cue = { start: number; end: number; text: string };
+export type TimedSegment = { start: number; end: number; text: string };
 
 // Two lines of about 42 characters, the usual broadcast subtitle limit.
 export const MAX_CUE_CHARS = 84;
@@ -18,6 +19,27 @@ export function splitCaptions(text: string, start: number, end: number): Cue[] {
     at = cueEnd;
     return cue;
   });
+}
+
+/** Converts provider-relative segments to safe media-time cues, clipping and de-overlapping malformed timing. */
+export function cuesFromSegments(segments: readonly TimedSegment[], chunkStart: number, chunkEnd: number): Cue[] {
+  const duration = chunkEnd - chunkStart;
+  if (!Number.isFinite(chunkStart) || !Number.isFinite(chunkEnd) || duration <= 0) return [];
+  const sorted = segments
+    .filter((segment) => Number.isFinite(segment.start) && Number.isFinite(segment.end) && segment.end > segment.start && segment.text.trim())
+    .map((segment) => ({ ...segment, start: Math.max(0, segment.start), end: Math.min(duration, segment.end) }))
+    .filter((segment) => segment.start < segment.end)
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const cues: Cue[] = [];
+  let previousEnd = 0;
+  for (const segment of sorted) {
+    const start = Math.max(segment.start, previousEnd);
+    if (start >= segment.end) continue;
+    cues.push(...splitCaptions(segment.text, chunkStart + start, chunkStart + segment.end));
+    previousEnd = segment.end;
+  }
+  return cues;
 }
 
 /** Breaks a long sentence at a comma past the middle, else at the last space that fits. */
@@ -47,10 +69,11 @@ export function createCaptionTrack() {
 
   return {
     /** `lag`: media seconds between the chunk's start and its arrival; null when a seek made it meaningless. */
-    add(text: string, start: number, end: number, lag: number | null) {
+    add(text: string, start: number, end: number, lag: number | null, segments?: readonly TimedSegment[]) {
       // A newer transcription of the same moment replaces the older one.
       chunks = chunks.filter((chunk) => chunk.end <= start || chunk.start >= end);
-      chunks.push({ start, end, cues: splitCaptions(text, start, end), lag });
+      const segmentCues = segments?.length ? cuesFromSegments(segments, start, end) : [];
+      chunks.push({ start, end, cues: segmentCues.length ? segmentCues : splitCaptions(text, start, end), lag });
     },
     /** True when this range was already transcribed, so rewatching it costs no new request. */
     covered(start: number, end: number) {

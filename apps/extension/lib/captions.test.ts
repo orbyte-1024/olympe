@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCaptionTrack, MAX_CUE_CHARS, splitCaptions } from "./captions";
+import { createCaptionTrack, cuesFromSegments, MAX_CUE_CHARS, splitCaptions } from "./captions";
 
 describe("caption segmentation", () => {
   it("cuts at sentence ends and spreads the chunk's time by length, without gaps", () => {
@@ -27,6 +27,52 @@ describe("caption segmentation", () => {
 });
 
 describe("caption track", () => {
+  it("falls back to proportional cues when segments are empty", () => {
+    const track = createCaptionTrack();
+    track.add("First. Second.", 0, 8, null, []);
+
+    expect(track.textAt(1)).toBe("First.");
+    expect(track.textAt(4)).toBe("Second.");
+  });
+
+  it("falls back to proportional cues when all segments are invalid", () => {
+    const track = createCaptionTrack();
+    track.add("First. Second.", 0, 8, null, [
+      { start: Number.NaN, end: 2, text: "Invalid." },
+      { start: 4, end: 4, text: "Zero duration." },
+    ]);
+
+    expect(track.textAt(1)).toBe("First.");
+    expect(track.textAt(4)).toBe("Second.");
+  });
+
+  it("uses partially valid segments without adding proportional duplicates", () => {
+    const track = createCaptionTrack();
+    track.add("Fallback.", 0, 8, null, [
+      { start: 2, end: 4, text: "Segment." },
+      { start: Number.NaN, end: 5, text: "Invalid." },
+    ]);
+
+    expect(track.textAt(1)).toBe("");
+    expect(track.textAt(3)).toBe("Segment.");
+    expect(track.textAt(6)).toBe("");
+  });
+
+  it("converts valid chunk-relative segments to sorted absolute cues and rejects invalid timing", () => {
+    expect(cuesFromSegments([
+      { start: 1.5, end: 4, text: "Second." },
+      { start: 0.2, end: 2, text: "First." },
+      { start: 6, end: 9, text: "Clipped." },
+      { start: 3, end: 3, text: "Zero." },
+      { start: Number.NaN, end: 2, text: "Bad." },
+      { start: 4, end: 5, text: "   " },
+    ], 16, 24)).toEqual([
+      { start: 16.2, end: 18, text: "First." },
+      { start: 18, end: 20, text: "Second." },
+      { start: 22, end: 24, text: "Clipped." },
+    ]);
+  });
+
   it("shows a live chunk once, delayed by the time its transcription took", () => {
     const track = createCaptionTrack();
     // Speech from 0 to 8 s arrived when the video was at 10 s.
