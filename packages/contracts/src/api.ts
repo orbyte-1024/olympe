@@ -52,3 +52,11 @@ export const telemetryBatchSchema = z.object({ events: z.array(telemetryEventSch
 export const telemetryResponseSchema = z.object({ accepted: z.number().int().nonnegative() });
 
 export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
+
+// Voice dictation: audio is sent as multipart/form-data (`audio` file, optional `language`).
+// Limits are shared so clients stop recording before the server would refuse the upload.
+export const STT_MAX_SECONDS = 60;
+export const STT_MAX_BYTES = 5 * 1024 * 1024;
+export const STT_AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/aac", "audio/wav", "audio/x-wav", "audio/mpeg"] as const;
+export const transcriptionResponseSchema = z.object({ text: z.string() });
+export type TranscriptionResponse = z.infer<typeof transcriptionResponseSchema>;

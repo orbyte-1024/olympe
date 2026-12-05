@@ -27,6 +27,7 @@
         "ELEVENLABS_MODEL_ID",
         "GEMINI_API_KEYS",
         "GROQ_API_KEYS",
+        "GROQ_STT_MODEL",
         "OPENROUTER_API_KEYS",
         "NVIDIA_API_KEYS",
         "NEXT_PUBLIC_WEBAPP_URL",
