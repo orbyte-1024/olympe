@@ -58,7 +58,7 @@ describe("handleAssistant", () => {
     { message: "hi", locale: "fr", profile: { vision: "low" } },
   ])("refuses invalid input %#", async (input) => {
     const generate = answer({ text: "unused" });
-    await expect(handleAssistant(input, generate)).resolves.toEqual({ status: 400, body: { error: "invalid_request" } });
+    await expect(handleAssistant(input, generate)).resolves.toMatchObject({ status: 400, body: { error: "invalid_request", issues: expect.any(Array) } });
     expect(generate).not.toHaveBeenCalled();
   });
 
