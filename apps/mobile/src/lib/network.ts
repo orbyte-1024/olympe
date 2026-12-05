@@ -15,7 +15,7 @@ export function isWeak(type: NetworkStateType | undefined, lastLatencyMs: number
 
 export function useConnection(): Connection {
   const state = useNetworkState();
-  const { lastLatencyMs } = useSyncExternalStore(networkStats.subscribe, networkStats.get);
+  const { lastLatencyMs } = useSyncExternalStore(networkStats.subscribe, networkStats.get, networkStats.initial);
   // Unknown until the first event: assume online rather than flashing an offline screen.
   const online = state.isInternetReachable ?? state.isConnected ?? true;
   return { online, weak: online && isWeak(state.type, lastLatencyMs) };

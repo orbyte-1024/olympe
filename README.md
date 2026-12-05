@@ -102,6 +102,40 @@ text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/as
 - Limited to 20 requests per minute and client, kept in memory per server instance.
   Guests are allowed; session checks plug in at the route.
 
+## Mobile app (Expo)
+
+The app calls the web API through the same typed client as the web
+(`createApiClient` in `@olympe/contracts`): responses are validated with Zod, and failures
+come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
+`invalid_response`, each shown as a plain message with a retry.
+
+- **API URL.** `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` (see `.env.example`), e.g. the
+  Vercel URL. It is inlined in the bundle, so it must never hold a secret: AI and voice
+  keys stay on the web server. Left empty in development, the app calls port 3000 of the
+  computer running Metro.
+- **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
+  2 s counts as a weak connection.
+- **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy
+  images, skips the start-up telemetry send and reuses cached FAQ answers instead of
+  refetching. The home screen shows the session's request count.
+- **Telemetry.** Product events only (no free text, no identifiers) wait in AsyncStorage,
+  capped at 200, and are sent in batches of 50 to `POST /api/telemetry` when the app
+  starts online or the connection returns.
+
+### Test on a device
+
+1. Run the web API: `pnpm --filter web dev` (port 3000).
+2. **Expo Go**: `pnpm --filter mobile start`, then scan the QR code with Expo Go on a
+   phone on the same Wi-Fi. The app reaches the API through the computer's LAN address.
+3. **Development build** (native modules, closer to the APK):
+   `npx eas-cli@latest build --profile development --platform android`, install the
+   APK, then `pnpm --filter mobile start --dev-client`.
+4. Check offline handling with airplane mode: the home screen shows "Vous êtes hors
+   ligne" with the cached answers. Turn the network back on: the FAQ reloads and queued
+   telemetry is sent once.
+
+`pnpm --filter mobile test` covers the telemetry queue; `typecheck` and `lint` run in CI.
+
 ## Accessible prompts (`@inclusion-kit/ai`)
 
 Every model call is assembled by `buildAccessiblePromptContext` (`packages/ai/src/prompts`),

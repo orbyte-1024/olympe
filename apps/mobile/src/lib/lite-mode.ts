@@ -8,22 +8,32 @@ export type LiteSetting = 'auto' | 'on' | 'off';
 
 const KEY = 'olympe:lite-mode';
 const listeners = new Set<() => void>();
-let setting: LiteSetting = 'auto';
+type Snapshot = { setting: LiteSetting; ready: boolean };
+const INITIAL: Snapshot = { setting: 'auto', ready: false };
+let snapshot = INITIAL;
+let loaded = false;
 
-void AsyncStorage.getItem(KEY).then((stored) => {
-  if (stored === 'on' || stored === 'off' || stored === 'auto') {
-    setting = stored;
-    listeners.forEach((listener) => listener());
-  }
-});
+// Read on first use, not at import: server rendering (Expo web) has no storage.
+function load() {
+  if (loaded) return;
+  loaded = true;
+  void AsyncStorage.getItem(KEY)
+    .catch(() => null)
+    .then((stored) => {
+      const setting = stored === 'on' || stored === 'off' ? stored : snapshot.setting;
+      snapshot = { setting, ready: true };
+      listeners.forEach((listener) => listener());
+    });
+}
 
 export function setLiteSetting(next: LiteSetting) {
-  setting = next;
+  snapshot = { setting: next, ready: true };
   listeners.forEach((listener) => listener());
   void AsyncStorage.setItem(KEY, next);
 }
 
 function subscribe(listener: () => void) {
+  load();
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -32,6 +42,6 @@ function subscribe(listener: () => void) {
 
 /** Lite mode hides heavy media and skips background requests. */
 export function useLiteMode({ weak }: Connection) {
-  const current = useSyncExternalStore(subscribe, () => setting);
-  return { setting: current, lite: current === 'on' || (current === 'auto' && weak) };
+  const { setting, ready } = useSyncExternalStore(subscribe, () => snapshot, () => INITIAL);
+  return { setting, ready, lite: setting === 'on' || (setting === 'auto' && weak) };
 }
