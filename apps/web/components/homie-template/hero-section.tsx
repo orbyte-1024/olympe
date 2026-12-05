@@ -111,7 +111,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-8">
+        <div className="hidden flex-col items-center justify-center gap-8 xl:flex">
           <div className="relative" id="demo">
             <div
               className={`relative w-[234px] md:w-[281px] lg:w-[351px] will-change-transform transition-all duration-[1500ms] ease-out delay-500 ${

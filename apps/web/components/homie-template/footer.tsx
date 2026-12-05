@@ -17,7 +17,7 @@ const footerLinks: Record<"discover" | "app" | "event" | "help", FooterLink[]> =
     { label: "Ouvrir la web app", href: LINKS.webapp },
     { label: "Installer sur Android", href: "/install" },
     { label: "Confort de lecture", href: "#features" },
-    { label: "Voir l’application", href: "#demo" },
+    { label: "Accéder à Olympe", href: "/login" },
   ],
   event: [
     { label: "Red Shalk Inclusion" },
