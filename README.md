@@ -17,6 +17,28 @@ Inclusion Kit is a monorepo containing the web app, mobile app, and supporting p
   styled on the landing. Choices stay in `localStorage`
   and are applied before first paint by an inline script (`lib/preferences-script.ts`).
 
+## AI providers (server-only)
+
+`packages/ai` exposes one `generate()` used by the web server (`apps/web/lib/ai.ts`).
+It tries Groq, then Gemini, then OpenRouter, then NVIDIA, and moves to the next one on
+`429`, `5xx`, timeouts and network errors. Set the keys in `apps/web/.env.local` locally
+and in the Vercel project settings in production:
+
+| Variable | Where to get it |
+| --- | --- |
+| `GROQ_API_KEYS` | console.groq.com → API Keys |
+| `GEMINI_API_KEYS` | aistudio.google.com → Get API key |
+| `OPENROUTER_API_KEYS` | openrouter.ai → Settings → Keys |
+| `NVIDIA_API_KEYS` | build.nvidia.com → Get API Key |
+
+- Several keys per provider, comma-separated, rotate; a key that failed sits out for a
+  cooldown (60 s after a `429`) before being reused.
+- `<PROVIDER>_MODEL` overrides a default model when a provider retires it.
+- Logs are one JSON line per attempt (`ai.attempt`: provider, attempt, latency, reason),
+  never the prompt, the answer or a key.
+- `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
+  full-chain failure.
+
 ## CI/CD Pipeline
 
 The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
