@@ -155,13 +155,13 @@ export default function HomeScreen() {
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
-            Demander à Hermès
+            Demander à l’assistant
           </Text>
           <Text style={[styles.bannerText, { color: theme.textSecondary }]}>
-            Par exemple : « agrandis le texte et lis la page ». Sans réseau, Hestia répond depuis le téléphone.
+            Par exemple : « agrandis le texte et lis la page ». Sans réseau, le téléphone répond lui-même.
           </Text>
           <TextInput
-            accessibilityLabel="Votre demande à Hermès"
+            accessibilityLabel="Votre demande à l’assistant"
             placeholder="Votre demande"
             placeholderTextColor={theme.textSecondary}
             value={request}
@@ -179,12 +179,12 @@ export default function HomeScreen() {
             onPress={() => void ask()}
             style={[styles.button, { opacity: asking || !request.trim() ? 0.6 : 1 }]}
           >
-            <Text style={styles.buttonText}>{asking ? 'Hermès réfléchit…' : 'Demander'}</Text>
+            <Text style={styles.buttonText}>{asking ? 'Réflexion…' : 'Demander'}</Text>
           </Pressable>
           {answer && (
             <Text accessibilityLiveRegion="polite" style={[readable(15), { color: theme.text }]}>
               {answer.reply}
-              {answer.source === 'device' ? ' (Hestia, sur le téléphone)' : ''}
+              {answer.source === 'device' ? ' (réponse hors ligne)' : ''}
             </Text>
           )}
         </View>
