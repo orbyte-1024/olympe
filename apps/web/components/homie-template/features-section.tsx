@@ -3,18 +3,11 @@
 import { Check, Contrast, Type } from "lucide-react"
 import { motion } from "framer-motion"
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { FlowerAccent } from "@/components/ui/flower-accent"
 
-const features = [
-  "Trois tailles de texte",
-  "Contraste élevé",
-  "Police adaptée à la dyslexie",
-  "Animations réduites",
-  "Lecture à voix haute",
-  "Français, malgache et anglais",
-]
-
 export function FeaturesSection() {
+  const t = useTranslations("features")
   const [largerText, setLargerText] = useState(false)
   const [highContrast, setHighContrast] = useState(false)
 
@@ -23,7 +16,7 @@ export function FeaturesSection() {
       <FlowerAccent className="hidden -left-8 bottom-4 h-56 w-56 opacity-90 lg:block" />
       <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-center pointer-events-none z-0">
         <span className="font-bold text-center text-[20vw] sm:text-[18vw] md:text-[16vw] lg:text-[14vw] leading-none tracking-tighter text-muted whitespace-nowrap">
-          CONFORT
+          {t("watermark")}
         </span>
       </div>
 
@@ -36,11 +29,11 @@ export function FeaturesSection() {
               }`}
             >
               <div className="mb-8 flex items-center justify-between border-b border-current/15 pb-5">
-                <span className="text-sm font-semibold">Aperçu du confort</span>
+                <span className="text-sm font-semibold">{t("previewTitle")}</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    aria-label="Agrandir le texte"
+                    aria-label={t("largerText")}
                     aria-pressed={largerText}
                     onClick={() => setLargerText((current) => !current)}
                     className={`grid h-10 w-10 place-items-center rounded-full border border-current/20 transition-colors hover:bg-current/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -51,7 +44,7 @@ export function FeaturesSection() {
                   </button>
                   <button
                     type="button"
-                    aria-label="Contraste élevé"
+                    aria-label={t("highContrast")}
                     aria-pressed={highContrast}
                     onClick={() => setHighContrast((current) => !current)}
                     className={`grid h-10 w-10 place-items-center rounded-full border border-current/20 transition-colors hover:bg-current/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -62,9 +55,9 @@ export function FeaturesSection() {
                   </button>
                 </div>
               </div>
-              <p className={`mb-4 font-medium ${largerText ? "text-2xl" : "text-lg"}`}>Votre page, à votre mesure</p>
+              <p className={`mb-4 font-medium ${largerText ? "text-2xl" : "text-lg"}`}>{t("previewHeading")}</p>
               <p className={`leading-relaxed ${largerText ? "text-lg" : "text-sm"} opacity-75`}>
-                Essayez les deux boutons ci-dessus : le texte grandit, le contraste se renforce. Dans Olympe, ces choix restent sur votre appareil.
+                {t("previewBody")}
               </p>
               <div className="mt-8 h-2 overflow-hidden rounded-full bg-current/10">
                 <div className="h-full w-2/3 rounded-full bg-current/50" />
@@ -80,16 +73,15 @@ export function FeaturesSection() {
               viewport={{ once: true }}
             >
               <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">
-                Un confort de lecture qui se règle et se retient
+                {t("title")}
               </h2>
               <p className="text-muted-foreground leading-relaxed text-lg">
-                Chacun choisit ce qui l’aide à lire. Les préférences s’appliquent dès l’ouverture de la page, sans avoir à
-                recommencer à chaque visite.
+                {t("intro")}
               </p>
             </motion.div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              {features.map((feature, index) => (
+              {t.raw("list").map((feature: string, index: number) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, x: -10 }}

@@ -1,14 +1,16 @@
 "use client"
 
-import { useReducedMotionPreference } from "@/lib/preferences"
-
 import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { useReducedMotionPreference } from "@/lib/preferences"
 import { useState, type FormEvent } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 
 type AuthMode = "login" | "register"
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
+  const t = useTranslations("auth")
+  const hero = useTranslations("hero")
   const isRegister = mode === "register"
   const prefersReducedMotion = useReducedMotionPreference()
   const [fullName, setFullName] = useState("")
@@ -27,14 +29,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     ) {
       setFeedback({
         kind: "error",
-        text: "Vérifiez votre nom, votre adresse e-mail et votre mot de passe (8 caractères minimum).",
+        text: t("invalid"),
       })
       return
     }
 
     setFeedback({
       kind: "info",
-      text: "La connexion sera disponible lorsque le service Olympe sera relié à l’application.",
+      text: t("unavailable"),
     })
   }
 
@@ -61,17 +63,17 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           >
             Olympe
           </Link>
-          <p className="mb-3 text-sm text-white/90">Inclusion à travers le digital</p>
+          <p className="mb-3 text-sm text-white/90">{hero("brand")}</p>
           <h1
             id="auth-hero-title"
             className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl lg:text-6xl"
           >
-            L’inclusion,
+            {hero("headlineFirst")}
             <br />
-            à travers le digital.
+            {hero("headlineSecond")}
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">
-            Un espace numérique pensé pour accueillir chacun.
+            {t("tagline")}
           </p>
         </section>
 
@@ -105,12 +107,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               <div className="mb-7">
                 <p className="mb-2 text-sm font-medium text-brand">Olympe</p>
                 <h2 id="auth-form-title" className="text-3xl font-semibold tracking-tight text-foreground">
-                  {isRegister ? "Créer un compte" : "Connexion"}
+                  {isRegister ? t("registerTitle") : t("loginTitle")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {isRegister
-                    ? "Rejoignez Olympe et accédez à votre espace."
-                    : "Accédez à votre espace Olympe."}
+                    ? t("registerIntro")
+                    : t("loginIntro")}
                 </p>
               </div>
 
@@ -118,7 +120,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 {isRegister && (
                   <div className="space-y-2">
                     <label htmlFor="auth-name" className="text-sm font-medium text-foreground">
-                      Nom complet
+                      {t("fullName")}
                     </label>
                     <input
                       id="auth-name"
@@ -127,7 +129,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                       autoCapitalize="words"
                       value={fullName}
                       onChange={(event) => setFullName(event.target.value)}
-                      placeholder="Votre nom"
+                      placeholder={t("fullNamePlaceholder")}
                       className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                       required
                     />
@@ -136,7 +138,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
                 <div className="space-y-2">
                   <label htmlFor="auth-email" className="text-sm font-medium text-foreground">
-                    Adresse e-mail
+                    {t("email")}
                   </label>
                   <input
                     id="auth-email"
@@ -148,7 +150,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     inputMode="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="nom@exemple.com"
+                    placeholder={t("emailPlaceholder")}
                     className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                     required
                   />
@@ -157,7 +159,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-4">
                     <label htmlFor="auth-password" className="text-sm font-medium text-foreground">
-                      Mot de passe
+                      {t("password")}
                     </label>
                     <button
                       type="button"
@@ -165,7 +167,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                       onClick={() => setPasswordVisible((visible) => !visible)}
                       className="min-h-11 rounded-lg px-2 text-sm font-medium text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      {passwordVisible ? "Masquer" : "Afficher"}
+                      {passwordVisible ? t("hidePassword") : t("showPassword")}
                     </button>
                   </div>
                   <input
@@ -176,7 +178,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     minLength={8}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="8 caractères minimum"
+                    placeholder={t("passwordPlaceholder")}
                     className="h-13 w-full rounded-2xl border border-input bg-background px-4 text-base text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
                     required
                   />
@@ -195,12 +197,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   type="submit"
                   className="min-h-14 w-full rounded-2xl bg-brand px-5 text-base font-semibold text-brand-foreground transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
-                  {isRegister ? "Créer mon compte" : "Accéder à Olympe"}
+                  {isRegister ? t("registerSubmit") : t("loginSubmit")}
                 </button>
               </form>
 
               <p className="mt-7 text-center text-sm text-muted-foreground">
-                {isRegister ? "Déjà un compte ?" : "Pas encore de compte ?"}{" "}
+                {isRegister ? t("hasAccount") : t("noAccount")}{" "}
                 <Link
                   href={isRegister ? "/login" : "/register"}
                   onClick={() => {
@@ -210,7 +212,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   }}
                   className="rounded-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {isRegister ? "Se connecter" : "Créer un compte"}
+                  {isRegister ? t("toLogin") : t("toRegister")}
                 </Link>
               </p>
             </motion.section>

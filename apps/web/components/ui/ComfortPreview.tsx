@@ -1,6 +1,7 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
+import { openComfortPanel } from "@/components/ui/AccessibilitySettings";
 import { usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
 const TEXT_SIZE_LABELS: Record<TextSize, string> = {
@@ -18,13 +19,6 @@ const PALETTE_LABELS: Record<ColorPalette, string> = {
 
 export function ComfortPreview() {
   const preferences = usePreferences();
-
-  function openSettings() {
-    const settings = document.querySelector<HTMLDetailsElement>('[data-settings-bar="true"]');
-    if (!settings) return;
-    settings.open = true;
-    settings.querySelector("summary")?.focus();
-  }
 
   return (
     <div className="w-full rounded-2xl border border-border bg-background p-6 text-foreground shadow-sm md:p-8">
@@ -48,7 +42,7 @@ export function ComfortPreview() {
       <button
         className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
         type="button"
-        onClick={openSettings}
+        onClick={openComfortPanel}
       >
         <SlidersHorizontal size={16} aria-hidden="true" />
         Modifier mes réglages
