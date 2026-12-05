@@ -17,11 +17,13 @@ export const API_BASE_URL = apiBaseUrl();
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
-let stats = { requests: 0, lastLatencyMs: null as number | null };
+const INITIAL_STATS = { requests: 0, lastLatencyMs: null as number | null };
+let stats = INITIAL_STATS;
 
 /** Requests made in this session and the latency of the last answer, for lite mode and the home screen. */
 export const networkStats = {
   get: () => stats,
+  initial: () => INITIAL_STATS,
   subscribe(listener: Listener) {
     listeners.add(listener);
     return () => {
