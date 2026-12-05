@@ -6,7 +6,7 @@ import heroFr from "@/content/hero.fr";
 import siteFr from "@/content/site.fr";
 
 // Same merge order as i18n/request.ts, so tests see the real French messages.
-const messages = { ...heroFr, ...siteFr, ...atlasFr };
+const messages = { ...heroFr, ...siteFr, atlas: atlasFr };
 
 /** Renders a component inside the French next-intl provider used by the app. */
 export function renderWithI18n(ui: ReactElement, options?: RenderOptions) {

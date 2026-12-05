@@ -10,6 +10,6 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 declare module "next-intl" {
   interface AppConfig {
     Locale: Locale;
-    Messages: Widen<typeof hero> & typeof site & typeof atlas;
+    Messages: Widen<typeof hero> & typeof site & { atlas: typeof atlas };
   }
 }

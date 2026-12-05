@@ -130,8 +130,12 @@ describe("SignMedia", () => {
       <SignMedia media={media({ placeholder: true })} word="Bonjour" />,
     );
 
-    expect(container.querySelector("[data-media-kind]")).toBeNull();
+    expect(container.querySelector("[data-media-kind]")?.getAttribute("data-media-kind")).toBe(
+      "placeholder",
+    );
     expect(screen.queryByAltText("Une main ouverte qui fait un geste.")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("video")).toBeNull();
     expect(screen.getByText("Placeholder")).toBeTruthy();
     expect(
       screen.getByText(/vidéo du signe sera ajoutée après validation/),

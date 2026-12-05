@@ -4,6 +4,7 @@ import type {
   AtlasCurriculum,
   AtlasLesson,
   SignItem,
+  SignDifficulty,
   UserAtlasProgress,
 } from "@olympe/contracts";
 import {
@@ -90,8 +91,8 @@ export function computeLessonCompletion(input: {
   const lessonSigns = lesson.signIds
     .map((signId) => curriculum.signs.find((sign) => sign.id === signId))
     .filter((sign): sign is SignItem => sign !== undefined);
-  const difficulty = lessonSigns.reduce(
-    (max, sign) => Math.max(max, sign.difficulty),
+  const difficulty = lessonSigns.reduce<SignDifficulty>(
+    (max, sign) => (sign.difficulty > max ? sign.difficulty : max),
     1,
   );
 

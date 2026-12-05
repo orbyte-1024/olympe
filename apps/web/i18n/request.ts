@@ -12,9 +12,9 @@ import siteMg from "@/content/site.mg";
 import { LOCALE_COOKIE, isLocale, negotiateLocale } from "@/lib/locale";
 
 const translations = {
-  fr: { ...fr, ...siteFr, ...atlasFr },
-  mg: { ...mg, ...siteMg, ...atlasMg },
-  en: { ...en, ...siteEn, ...atlasEn },
+  fr: { ...fr, ...siteFr, atlas: atlasFr },
+  mg: { ...mg, ...siteMg, atlas: atlasMg },
+  en: { ...en, ...siteEn, atlas: atlasEn },
 };
 
 // Locale order: explicit route segment (sketch variant), saved choice, browser language, French.

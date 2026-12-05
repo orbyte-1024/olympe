@@ -103,6 +103,7 @@ export function SignMedia({ media, word, compact = false, className }: SignMedia
           onError={() => setFailed(true)}
         />
       ) : (
+        /* eslint-disable-next-line @next/next/no-img-element -- Sign demonstrations may use animated GIFs with unknown intrinsic dimensions. */
         <img
           className="aspect-video w-full rounded-2xl bg-card object-contain"
           src={presentation.src}
