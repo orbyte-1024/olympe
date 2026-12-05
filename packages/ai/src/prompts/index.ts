@@ -1,2 +1,3 @@
 export * from "./accessibility-profile";
 export * from "./profile-to-directives";
+export * from "./event-faq";
