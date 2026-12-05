@@ -15,6 +15,20 @@ jobs:
     name: Lint, typecheck, and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: inclusion_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d inclusion_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NEXT_PUBLIC_WEBAPP_URL: "http://localhost:3000"
       APK_URL: https://example.com/app-release.apk
@@ -50,6 +64,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Migrate database
+        run: pnpm --filter web db:migrate
 
       - name: Lint
         run: pnpm turbo lint

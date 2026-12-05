@@ -4,6 +4,39 @@
 
 Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
 
+## Database (local development)
+
+Postgres runs in Docker on port 5433 so it never collides with a local instance:
+
+```bash
+docker compose up -d db      # start
+docker compose stop db       # stop
+```
+
+Set `DATABASE_URL` in `apps/web/.env.local`, then apply the schema:
+
+```bash
+pnpm --filter web db:migrate
+pnpm --filter web db:seed       # demo learner, no real personal data
+pnpm --filter web db:health     # connection check
+```
+
+Docker connection string:
+
+```
+postgresql://olympe:olympe@localhost:5433/olympe
+```
+
+Production uses Neon with the same `pg` driver: only `DATABASE_URL` changes. The schema
+lives in `apps/web/db/schema.ts` and migrations in `apps/web/drizzle/`. After editing the
+schema, run `pnpm --filter web db:generate` before `db:migrate`.
+
+Reset the local database (destroys all local data, then replays migrations):
+
+```bash
+docker compose down -v && docker compose up -d db && pnpm --filter web db:migrate
+```
+
 ## Voice & Audio Generation
 
 The welcome message is pre-generated once per language (`fr`, `mg`, `en`) and served as a static mp3 with a manifest of synchronized subtitle cues. The web player reads `apps/web/public/audio/manifest.json` and falls back to the browser `speechSynthesis` API when an audio file is missing, invalid, or unavailable offline.
