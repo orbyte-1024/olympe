@@ -1,7 +1,7 @@
 import { createApiClient } from "@olympe/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { toBase64 } from "./subtitles";
-import { parseTranscribeMessage, transcribeChunk } from "./transcribe";
+import { parseTranscribeMessage, parseVideoLanguage, transcribeChunk } from "./transcribe";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const client = (fetchImpl: typeof fetch) => createApiClient({ baseUrl: "https://olympe.test", fetch: fetchImpl, retries: 0, timeoutMs: 1000 });
@@ -23,6 +23,21 @@ describe("transcription relay", () => {
     expect(file.type).toBe("audio/webm;codecs=opus");
     expect(new Uint8Array(await file.arrayBuffer())).toEqual(bytes);
     expect(form.has("language")).toBe(false);
+  });
+
+  it("sends the video language chosen in the popup so Whisper does not guess it", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => json({ text: "Manao ahoana" }));
+    const message = { type: "olympe:transcribe" as const, requestId: "mg", audio: btoa("abc"), mime: "audio/webm" };
+    await transcribeChunk(message, client(fetchImpl), undefined, "mg");
+    expect((fetchImpl.mock.calls[0]![1]!.body as FormData).get("language")).toBe("mg");
+  });
+
+  it("keeps only the languages /api/stt accepts as a video language", () => {
+    expect(parseVideoLanguage("mg")).toBe("mg");
+    expect(parseVideoLanguage("fr")).toBe("fr");
+    expect(parseVideoLanguage("")).toBeUndefined();
+    expect(parseVideoLanguage("de")).toBeUndefined();
+    expect(parseVideoLanguage(42)).toBeUndefined();
   });
 
   it.each([

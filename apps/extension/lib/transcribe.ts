@@ -1,8 +1,15 @@
 // Background worker and popup only: the content script imports types from here, never values, so Zod stays out of pages.
 import { ApiError, STT_AUDIO_TYPES, STT_MAX_BYTES, type ApiClient } from "@olympe/contracts";
+import { LOCALES, type Locale } from "./i18n";
 
 export const API_KEY = "olympe:api-url";
 export const DEFAULT_API: string = import.meta.env.WXT_WEBAPP_URL || "http://localhost:3000";
+/** Spoken language of the videos, chosen in the popup; absent means Whisper detects it on each chunk. */
+export const VIDEO_LANGUAGE_KEY = "olympe:video-language";
+
+export function parseVideoLanguage(raw: unknown): Locale | undefined {
+  return LOCALES.includes(raw as Locale) ? (raw as Locale) : undefined;
+}
 
 /** Errors a chunk can end with; the first three stop the subtitles, the others only skip that chunk. */
 export type TranscribeError = "permission" | "unconfigured" | "invalid" | "offline" | "rate_limited" | "unavailable";
@@ -28,8 +35,13 @@ export function parseTranscribeMessage(raw: unknown): TranscribeMessage | undefi
   return message as TranscribeMessage;
 }
 
-/** Sends one audio chunk to Olympe's /api/stt. Whisper detects the video's language itself. */
-export async function transcribeChunk({ audio, mime }: TranscribeMessage, client: Pick<ApiClient, "transcribe">, signal?: AbortSignal): Promise<TranscribeResult> {
+/** Sends one audio chunk to Olympe's /api/stt. Without `language`, Whisper detects it, which often fails on short Malagasy chunks. */
+export async function transcribeChunk(
+  { audio, mime }: TranscribeMessage,
+  client: Pick<ApiClient, "transcribe">,
+  signal?: AbortSignal,
+  language?: Locale,
+): Promise<TranscribeResult> {
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(audio), (char) => char.charCodeAt(0));
@@ -39,6 +51,7 @@ export async function transcribeChunk({ audio, mime }: TranscribeMessage, client
   const extension = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "mp4" : "webm";
   const form = new FormData();
   form.append("audio", new Blob([bytes as BlobPart], { type: mime }), `chunk.${extension}`);
+  if (language) form.append("language", language);
   try {
     return await client.transcribe(form, { signal });
   } catch (error) {

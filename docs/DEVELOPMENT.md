@@ -345,8 +345,10 @@ How it works:
 2. While the video plays, `MediaRecorder` records 4 second Opus chunks; a pause, a seek or
    the end of the video closes the current chunk early. Silent chunks are skipped, because
    Whisper tends to invent text for silence.
-3. The background worker sends each chunk to `/api/stt` (Whisper, language detected
-   automatically). Content scripts follow the page's CORS rules, so they cannot call the
+3. The background worker sends each chunk to `/api/stt` (Whisper). The language comes from
+   **Language spoken in the video** in the popup (French, Malagasy or English); left on
+   **Detect automatically**, Whisper guesses it per chunk, which often fails on short
+   Malagasy chunks. Content scripts follow the page's CORS rules, so they cannot call the
    API themselves.
 4. Groq segment timestamps are converted from chunk-relative to absolute media time; when
    segments are unavailable, the text is cut into cues of one sentence or two lines and

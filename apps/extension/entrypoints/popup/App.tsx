@@ -16,7 +16,7 @@ import {
   worstContrast,
   type SubtitlePrefs,
 } from "../../lib/subtitle-style";
-import { API_KEY, apiOrigin, DEFAULT_API } from "../../lib/transcribe";
+import { API_KEY, apiOrigin, DEFAULT_API, parseVideoLanguage, VIDEO_LANGUAGE_KEY } from "../../lib/transcribe";
 
 const LOCALE_KEY = "olympe:locale";
 const CONTENT_SCRIPT = "/content-scripts/content.js";
@@ -33,6 +33,7 @@ export default function App() {
   const [locale, setLocale] = useState<Locale>(() => detectLocale(navigator.language));
   const [comfort, setComfort] = useState<Comfort>(DEFAULT_COMFORT);
   const [apiUrl, setApiUrl] = useState(DEFAULT_API);
+  const [videoLanguage, setVideoLanguage] = useState<Locale>();
   const [everySite, setEverySite] = useState(false);
   const [tabId, setTabId] = useState<number>();
   const [restricted, setRestricted] = useState(false);
@@ -51,11 +52,12 @@ export default function App() {
 
   useEffect(() => {
     void (async () => {
-      const stored = await browser.storage.local.get([STORAGE_KEY, LOCALE_KEY, API_KEY, SUBTITLE_KEY]);
+      const stored = await browser.storage.local.get([STORAGE_KEY, LOCALE_KEY, API_KEY, SUBTITLE_KEY, VIDEO_LANGUAGE_KEY]);
       setComfort(parseComfort(stored[STORAGE_KEY]));
       setPrefs(parseSubtitlePrefs(stored[SUBTITLE_KEY]));
       if (LOCALES.includes(stored[LOCALE_KEY] as Locale)) setLocale(stored[LOCALE_KEY] as Locale);
       if (typeof stored[API_KEY] === "string") setApiUrl(stored[API_KEY]);
+      setVideoLanguage(parseVideoLanguage(stored[VIDEO_LANGUAGE_KEY]));
       setEverySite(await browser.permissions.contains(EVERY_SITE));
 
       const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -182,6 +184,25 @@ export default function App() {
             ))}
           </fieldset>
         )}
+        <label className="field">
+          <span>{t.videoLanguage}</span>
+          {/* Read by the background worker on every chunk, so a change applies while subtitles run. */}
+          <select
+            value={videoLanguage ?? ""}
+            onChange={(event) => {
+              const next = parseVideoLanguage(event.target.value);
+              setVideoLanguage(next);
+              void (next ? browser.storage.local.set({ [VIDEO_LANGUAGE_KEY]: next }) : browser.storage.local.remove(VIDEO_LANGUAGE_KEY));
+            }}
+          >
+            <option value="">{t.autoDetect}</option>
+            {LOCALES.map((code) => (
+              <option key={code} value={code} lang={code}>
+                {t.languages[code]}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="row">
           {live ? (
             <button type="button" onClick={() => void stopSubtitles()}>
