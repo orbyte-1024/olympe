@@ -217,7 +217,7 @@ When the native module and the model are present, it transcribes on the device w
   needs a development build (`eas build --profile development`) to run offline.
 - Malagasy is weaker on the small offline model. The server model handles it better.
 
-**Limits and zero audio retention.**
+**Limits and provider retention.**
 
 | Limit | Value | Where |
 | --- | --- | --- |
@@ -226,8 +226,12 @@ When the native module and the model are present, it transcribes on the device w
 | Audio types | webm, ogg, mp4/m4a/aac, wav, mpeg, else `415` | `STT_AUDIO_TYPES` |
 | Rate | 20 dictations per minute and client | `/api/stt` |
 
-- The server keeps the upload in memory only, sends it to the provider and drops it with
-  the request. Nothing is written to disk or logged.
+- Olympe keeps the upload in server memory only and does not store or log the audio or
+  transcript. Groq performs transcription and may temporarily retain inputs and outputs
+  for up to 30 days, depending on its policy and the organization's applicable settings.
+  Zero Data Retention may be available subject to eligibility and organization
+  configuration; Olympe does not assume it is enabled and cannot guarantee provider-side
+  deletion.
 - On mobile, the WAV recording is deleted in a `finally` block after every transcription,
   whether it succeeded or failed. It is also deleted when the screen closes mid-recording.
 - The browser releases the microphone and drops the recorded chunks as soon as a
@@ -318,8 +322,11 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
   keeps the provider keys on the server.
 - Page text never leaves the browser.
 - Subtitles send the chosen video's sound, and nothing else, to `/api/stt`, only while they
-  are on and the video plays. Chunks stay in memory, are dropped once transcribed, and the
-  server does not keep them either.
+  are on and the video plays. Chunks stay in memory and are dropped once transcribed.
+  Olympe does not store or log them; Groq may temporarily retain inputs and outputs for up
+  to 30 days under its policy and the organization's settings. Zero Data Retention may be
+  available when eligible and configured, but is not presumed active and provider-side
+  deletion is not guaranteed.
 - Browser pages such as `chrome://` pages and the web store do not accept extensions. The
   popup says so and keeps the settings for other sites.
 
