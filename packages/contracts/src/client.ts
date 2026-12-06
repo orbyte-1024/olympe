@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import {
   assistantResponseSchema,
+  composeResponseSchema,
   faqResponseSchema,
   meResponseSchema,
   readingPreferencesSchema,
@@ -8,6 +9,7 @@ import {
   transcriptionResponseSchema,
   type ApiLocale,
   type AssistantRequest,
+  type ComposeRequest,
   type ReadingPreferences,
   type TelemetryEvent,
 } from "./api";
@@ -108,6 +110,9 @@ export function createApiClient({
   return {
     assistant: (body: AssistantRequest, options?: CallOptions) =>
       request("/api/assistant", assistantResponseSchema, send("POST", body), options),
+    /** Turns a few key words into one sentence (sentence builder). */
+    compose: (body: ComposeRequest, options?: CallOptions) =>
+      request("/api/compose", composeResponseSchema, send("POST", body), options),
     faq: (locale: ApiLocale, options?: CallOptions) =>
       request(`/api/faq?locale=${locale}`, faqResponseSchema, { method: "GET" }, options),
     telemetry: (events: TelemetryEvent[], options?: CallOptions) =>

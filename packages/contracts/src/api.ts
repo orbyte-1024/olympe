@@ -32,6 +32,19 @@ export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export type AssistantAction = z.infer<typeof assistantActionSchema>;
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;
 
+// Sentence builder: a few typed words in, one sentence out. Only the words and the locale are sent.
+export const COMPOSE_MAX_CHARS = 300;
+export const composeRequestSchema = z
+  .object({
+    words: z.string().trim().min(1).max(COMPOSE_MAX_CHARS),
+    locale: localeSchema,
+  })
+  .strict();
+export const composeResponseSchema = z.object({ sentence: z.string().min(1) });
+
+export type ComposeRequest = z.infer<typeof composeRequestSchema>;
+export type ComposeResponse = z.infer<typeof composeResponseSchema>;
+
 export const faqResponseSchema = z.object({
   locale: localeSchema,
   items: z.array(z.object({ key: z.string(), question: z.string(), answer: z.string() })),

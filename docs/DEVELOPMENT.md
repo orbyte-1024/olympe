@@ -92,6 +92,7 @@ Every route lives under `apps/web/app/api` and validates its input with the Zod 
 | Route | Auth | Purpose |
 | --- | --- | --- |
 | `POST /api/assistant` | guest | Hermès: reply and interface actions |
+| `POST /api/compose` | guest | Sentence builder: key words in, one sentence out |
 | `GET /api/faq?locale=` | guest | Event FAQ in fr, mg or en |
 | `POST /api/telemetry` | guest | Anonymous product events |
 | `POST /api/stt` | guest | Voice dictation (multipart audio) |
@@ -261,22 +262,13 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   phone with the shared parser `@inclusion-kit/ai/commands` (language, text size, read aloud,
   stop, in fr, mg and en). Actions change the reading settings shared with Atlas
   (`setAtlasAccessibility`) and read aloud with `expo-speech`; the home reading text follows the
-  chosen size and font.
-- **Local model (optional).** The "Modèle local (hors ligne)" card downloads
-  Qwen2.5 0.5B Instruct (GGUF, 4-bit, 469 MB, pinned commit, size checked) into app storage,
-  over Wi-Fi only and after the user taps download; it pauses, resumes (also after a restart)
-  and deletes. Offline, Hestia then runs it through `llama.rn` with a JSON grammar limited to the
-  four commands; its output is validated with the API contract, and any failure, invalid
-  output or empty answer falls back to the parser. The model is never bundled or committed
-  (`*.gguf` is git-ignored). Supported: Android 7.0+ (API 24, the Expo minimum), 64-bit CPU
-  (`arm64-v8a` or `x86_64`), at least 3 GB of RAM, in a development or store build (not Expo
-  Go). Other phones see why and keep the parser. Logic and fallbacks are covered by
-  `src/lib/local-llm-core.test.ts`.
-- **Live captions.** `src/app/captions.tsx` keeps the microphone open and rotates the WAV file
-  every 6 s (`CAPTION_SLICE_MS`). Each slice goes through the same path as dictation (local
-  Whisper when the model is downloaded, else `POST /api/stt`), in order, then is deleted.
-  `cleanCaption` drops silence and the lines Whisper invents on it. The screen stays awake while
-  listening. "Écrire pour parler" reads a typed sentence aloud with `expo-speech`, offline.
+  chosen size and font. No model is downloaded for this.
+- **Sentence builder** (`src/app/sentence.tsx`, opened from the home screen). The user types or
+  dictates a few key words ("vouloir acheter yaourt"), presses Enter, and `POST /api/compose`
+  returns one sentence ("Je voudrais acheter un yaourt."). The user can fix it by hand, then
+  "Confirm and read" speaks the confirmed text with `expo-speech`, on the phone. Offline, the AI
+  step is skipped but the user can still write the sentence and have it read. Texts are in fr,
+  en and mg (`src/content/sentence-builder.ts`) and follow the reading-settings language.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy
