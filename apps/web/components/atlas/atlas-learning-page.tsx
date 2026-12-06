@@ -429,6 +429,8 @@ function LearningPath({
                   <div key={letter} className="rounded-2xl border border-border bg-background/70 p-4">
                     <button
                       type="button"
+                      aria-expanded={open}
+                      aria-controls={`dictionary-group-${letter}`}
                       onClick={() =>
                         setExpandedLetters((current) => {
                           const next = new Set(current);
@@ -437,13 +439,16 @@ function LearningPath({
                           return next;
                         })
                       }
-                      className="flex w-full items-center justify-between text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="flex min-h-11 w-full items-center justify-between rounded-xl text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <span>{letter}</span>
                       <span className="text-sm text-muted-foreground">{signs.length}</span>
                     </button>
                     {open && (
-                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <div
+                        id={`dictionary-group-${letter}`}
+                        className="mt-4 grid gap-4 sm:grid-cols-2"
+                      >
                         {signs.map((sign) => (
                           <div
                             key={sign.id}
