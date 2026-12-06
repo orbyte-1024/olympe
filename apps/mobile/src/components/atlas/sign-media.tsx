@@ -12,6 +12,8 @@ import { getLearningAids } from '@olympe/atlas';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
 import { useAtlasCache } from '@/lib/atlas-cache';
 import { atlasMessage } from '@/lib/atlas-i18n';
+import { shouldReduceMotion } from '@/lib/motion-preference';
+import { useSystemReducedMotion } from '@/lib/reduced-motion';
 import { atlasTextStyle, type AtlasTheme } from '@/lib/atlas-theme';
 
 export function SignMedia({
@@ -25,6 +27,7 @@ export function SignMedia({
 }) {
   const { settings } = useAtlasAccessibility();
   const cache = useAtlasCache();
+  const systemReducedMotion = useSystemReducedMotion();
   const locale = settings.locale;
   const t = (key: string) => atlasMessage(locale, key);
   const [preferSecondAngle, setPreferSecondAngle] = useState(false);
@@ -46,7 +49,10 @@ export function SignMedia({
     (sign.difficulty === 3 && presentation.kind === 'video');
   const shouldLoop = presentation.loop || sign.difficulty === 3;
   const activePlaybackRate = slowMotion && canSlowDown ? 0.5 : 1;
-  const reducedMotion = settings.reduceMotion;
+  const reducedMotion = shouldReduceMotion(
+    settings.reduceMotion,
+    systemReducedMotion,
+  );
 
   if (sign.media.placeholder) {
     return (

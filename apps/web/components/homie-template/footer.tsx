@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { AtSign, Globe, Link2, Share2 } from "lucide-react"
+import { Globe, Link2, Share2 } from "lucide-react"
 import { OlympeMark } from "@/components/ui/olympe-mark"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
@@ -18,7 +18,6 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
       { key: "howItWorks", href: "#how-it-works" },
       { key: "features", href: "#features" },
       { key: "accessibility", href: "#inclusion" },
-      { key: "audience", href: "#testimonials" },
     ],
   },
   {
@@ -36,22 +35,16 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
   },
   {
     key: "help",
-    links: [{ key: "faq", href: "#faq" }, { key: "languages" }, { key: "privacy", href: "/privacy" }, { key: "noAccount" }],
+    links: [{ key: "languages" }, { key: "privacy", href: "/privacy" }, { key: "noAccount" }],
   },
 ]
 
 export function Footer() {
   const t = useTranslations("footer")
   return (
-    <div className="relative">
-      <div className="absolute -top-[20vw] left-0 right-0 w-full h-[50vw] z-0 overflow-hidden">
-        <Image src="/images/footer-bg.png" alt="" fill className="object-cover" priority />
-      </div>
-
-      <div className="absolute -top-[15vw] left-0 right-0 flex items-end justify-center overflow-visible pointer-events-none z-10">
-        <h2 className="font-bold text-center text-[14vw] leading-[0.85] tracking-tighter text-white whitespace-nowrap">
-          OLYMPE
-        </h2>
+    <div className="relative mt-[20vw]">
+      <div className="absolute -top-[20vw] left-0 right-0 w-full h-[20vw] z-0 overflow-hidden">
+        <Image src="/images/inclusion-coast.webp" alt="" fill sizes="100vw" className="object-cover object-[center_85%]" />
       </div>
 
       <footer id="contact" className="relative z-20 border-t border-border py-16 px-6 bg-background">
@@ -79,13 +72,6 @@ export function Footer() {
                   <Link2 className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="#faq"
-                  aria-label={t("icons.faq")}
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
-                >
-                  <AtSign className="w-4 h-4" />
-                </Link>
-                <Link
                   href={LINKS.webapp}
                   aria-label={t("icons.webapp")}
                   className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
@@ -97,7 +83,7 @@ export function Footer() {
 
             {columns.map((column) => (
               <div key={column.key}>
-                <h4 className="text-sm font-medium text-foreground mb-4 uppercase tracking-wider">{t(`columns.${column.key}`)}</h4>
+                <h4 className="text-sm font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
                 <ul className="space-y-3">
                   {column.links.map((link) => {
                     const label = "name" in link ? link.name : t(`links.${link.key}`)

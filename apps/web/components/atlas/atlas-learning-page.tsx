@@ -21,16 +21,17 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Check,
   CircleCheck,
-  CircleDot,
-  CirclePlay,
   CircleX,
   Flame,
   Info,
   LockKeyhole,
   Sparkles,
+  Star,
   type LucideIcon,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useEffect,
@@ -44,6 +45,7 @@ import Link from "next/link";
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings";
 import { SignMedia } from "@/components/atlas/sign-media";
 import { useAtlasProgress } from "@/lib/atlas-progress";
+import { useReducedMotionPreference } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 
 function shuffled<T>(items: readonly T[]): T[] {
@@ -108,18 +110,63 @@ function ProgressStat({
   );
 }
 
+function LessonStepTransition({
+  stepKey,
+  reducedMotion,
+  children,
+}: {
+  stepKey: string;
+  reducedMotion: boolean;
+  children: ReactNode;
+}) {
+  if (reducedMotion) {
+    return <div data-atlas-motion="reduced">{children}</div>;
+  }
+
+  return (
+    <motion.div
+      key={stepKey}
+      data-atlas-motion="slide"
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function FeedbackTransition({
+  reducedMotion,
+  children,
+}: {
+  reducedMotion: boolean;
+  children: ReactNode;
+}) {
+  if (reducedMotion) return <>{children}</>;
+
+  return (
+    <motion.div
+      data-atlas-motion="feedback"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function AtlasFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("atlas");
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="relative min-h-svh overflow-hidden bg-background text-foreground">
+      {/* The landscape behind the whole app; fixed because Atlas pages scroll. */}
+      <div aria-hidden="true" className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[34rem]"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse at 18% 0%, var(--brand-soft) 0%, transparent 58%), radial-gradient(ellipse at 88% 8%, var(--accent) 0%, transparent 46%)",
-        }}
+        className="fixed inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]"
       />
       <div className="relative z-10">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
@@ -133,6 +180,7 @@ function AtlasFrame({ children }: { children: ReactNode }) {
           </Link>
           <AccessibilitySettings />
         </div>
+        <OfflineNotice />
         {children}
       </div>
     </main>
@@ -157,23 +205,56 @@ function OfflineNotice() {
   return online ? null : (
     <p
       role="status"
-      className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
     >
       {t("offline")}
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("retry")}
+      </button>
     </p>
+  );
+}
+
+function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
+  const t = useTranslations("atlas");
+
+  return (
+    <div
+      role="alert"
+      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-card-foreground"
+    >
+      <span>{t("common.progressLoadError")}</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 rounded-full border border-border px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("common.retry")}
+      </button>
+    </div>
   );
 }
 
 export function AtlasLearningPage() {
   const locale = useLocale();
+  const tSync = useTranslations("atlasSync");
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
+  const syncStatus = useAtlasProgress((state) => state.syncStatus);
+  const hydrationError = useAtlasProgress((state) => state.hydrationError);
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
+  const retryHydration = useAtlasProgress((state) => state.retryHydration);
+  const reducedMotion = useReducedMotionPreference();
   const lesson = atlasCurriculum.lessons.find(
     (item) => item.id === session?.lessonId,
   );
-  const focusedHeading = useRef<HTMLHeadingElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const feedbackFocus = useRef<HTMLDivElement>(null);
   const sessionPhase = session?.phase;
   const studyIndex = session?.studyIndex;
   const exerciseIndex = session?.exerciseIndex;
@@ -186,19 +267,39 @@ export function AtlasLearningPage() {
 
   useEffect(() => {
     if (sessionPhase !== undefined && lesson !== undefined) {
-      focusedHeading.current?.focus();
+      stepHeading.current?.focus();
     }
   }, [exerciseIndex, lesson, sessionPhase, studyIndex]);
 
   return (
     <AtlasFrame>
+      {(syncStatus.pendingCount > 0 ||
+        syncStatus.rejectedCount > 0 ||
+        syncStatus.storageError) && (
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="mx-auto mt-4 flex max-w-5xl flex-col gap-1 rounded-2xl border border-border bg-background/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-md"
+        >
+          {(syncStatus.pendingCount > 0 || syncStatus.storageError) && (
+            <span>{tSync("notSynced")}</span>
+          )}
+          {syncStatus.rejectedCount > 0 && (
+            <span>{tSync("rejected")}</span>
+          )}
+        </p>
+      )}
+      {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
-          focusedHeading={focusedHeading}
+          feedbackFocus={feedbackFocus}
           lesson={lesson}
           locale={locale}
           progress={progress}
+          reducedMotion={reducedMotion}
           session={session}
+          stepHeading={stepHeading}
         />
       ) : (
         <LearningPath
@@ -228,26 +329,18 @@ function LearningPath({
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pb-16 pt-9 sm:gap-9 sm:px-6 sm:pt-12">
-      <header className="max-w-3xl space-y-4">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/75 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-          <Sparkles aria-hidden="true" className="size-3.5 text-brand" />
-          Atlas
-        </p>
-        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
+      <header className="max-w-3xl">
+        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl">
           {t("path.title")}
         </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {t("path.description")}
-        </p>
       </header>
-
-      <OfflineNotice />
 
       <section
         aria-labelledby="atlas-progress-heading"
-        className="rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-7"
+        className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-7"
       >
-        <h2 id="atlas-progress-heading" className="font-serif text-xl font-normal sm:text-2xl">
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t("path.description")}</p>
+        <h2 id="atlas-progress-heading" className="mt-5 font-serif text-xl font-normal sm:text-2xl">
           {t("path.progressHeading")}
         </h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -279,127 +372,153 @@ function LearningPath({
             label={t("path.lessonProgress")}
           />
         </div>
+        <p className="mt-6 flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+          {t("path.draftNotice")}
+        </p>
       </section>
 
-      <p className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-4 py-3 text-sm text-muted-foreground">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-        {t("path.draftNotice")}
-      </p>
-
       <section aria-label={t("path.modulesLabel")} className="space-y-5">
-        {atlasCurriculum.tracks.map((track, trackIndex) => (
-          <article
-            key={track.id}
-            className={cn(
-              "relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-md backdrop-blur sm:p-7",
-              trackIndex % 2 === 0
-                ? "bg-gradient-to-br from-brand-soft/60 via-card to-card"
-                : "bg-gradient-to-br from-accent/70 via-card to-card",
-            )}
+        {atlasCurriculum.lessons.length === 0 && (
+          <div
+            role="status"
+            className="rounded-2xl border border-dashed border-border bg-card/70 p-6 text-center"
           >
-            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-accent to-transparent" />
-            <header className="mb-5 flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
-                <BookOpen aria-hidden="true" className="size-5" />
-              </span>
-              <div className="space-y-1">
-                <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {track.description[locale]}
-                </p>
-              </div>
-            </header>
-            <ol className="space-y-3">
-              {track.lessonIds.map((lessonId) => {
-                const trackLesson = atlasCurriculum.lessons.find(
-                  (item) => item.id === lessonId,
-                );
-                if (trackLesson === undefined) return null;
-
-                const state = lessonState(
-                  atlasCurriculum,
-                  progress,
-                  trackLesson,
-                );
-                const stateKey =
-                  state === "in-progress" ? "inProgress" : state;
-                const stateLabel = t(`path.state.${stateKey}`);
-                const StateIcon =
-                  state === "locked"
-                    ? LockKeyhole
-                    : state === "completed"
-                      ? CircleCheck
-                      : state === "in-progress"
-                        ? CircleDot
-                        : CirclePlay;
-                const actionLabel =
-                  state === "completed"
-                    ? t("path.replay")
-                    : state === "in-progress"
-                      ? t("path.continue")
-                      : t("path.start");
-
-                return (
-                  <li
-                    key={trackLesson.id}
-                    className="flex flex-col gap-4 rounded-2xl border border-border bg-background/75 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="font-medium sm:text-lg">{trackLesson.title[locale]}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {t("path.lessonMeta", {
-                          signs: trackLesson.signIds.length,
-                          exercises: trackLesson.exerciseIds.length,
-                        })}
-                      </p>
-                      <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium">
-                        <StateIcon aria-hidden="true" className="size-4 text-brand" />
-                        {stateLabel}
-                      </p>
-                      {state === "locked" && (
-                        <p className="text-sm text-muted-foreground">
-                          {t("path.lockedHint")}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={state === "locked"}
-                      aria-label={`${trackLesson.title[locale]}: ${actionLabel}`}
-                      onClick={() => onStartLesson(trackLesson.id)}
-                      className={cn(
-                        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 py-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto",
-                        state === "available" || state === "in-progress"
-                          ? "border-brand bg-brand text-brand-foreground hover:opacity-90"
-                          : "border-border bg-card text-foreground hover:bg-muted",
-                      )}
-                    >
-                      {actionLabel}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </article>
-        ))}
+            <p className="text-muted-foreground">{t("path.empty")}</p>
+            <Link
+              href="/"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-border px-5 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("path.backHome")}
+            </Link>
+          </div>
+        )}
+        {atlasCurriculum.lessons.length > 0 && (
+          <div className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md space-y-8 sm:p-7">
+            {atlasCurriculum.tracks.map((track, trackIndex) => (
+              <article key={track.id} className="space-y-8">
+                <header className="flex items-start gap-4 rounded-2xl bg-brand px-5 py-4 text-brand-foreground shadow-[0_4px_0_color-mix(in_oklab,var(--brand)_65%,black)]">
+                  <BookOpen aria-hidden="true" className="mt-1 size-5 shrink-0" />
+                  <div className="space-y-1">
+                    <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
+                    <p className="text-sm leading-relaxed sm:text-base">{track.description[locale]}</p>
+                  </div>
+                </header>
+                <LessonRoadmap
+                  lessons={track.lessonIds.flatMap((id) => atlasCurriculum.lessons.filter((item) => item.id === id))}
+                  firstIndex={atlasCurriculum.tracks
+                    .slice(0, trackIndex)
+                    .reduce((count, previous) => count + previous.lessonIds.length, 0)}
+                  locale={locale}
+                  progress={progress}
+                  onStartLesson={onStartLesson}
+                />
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
 }
 
+// Horizontal offset of each stop on the winding path, in px from the centre: a slow zigzag.
+const ROADMAP_WAVE = [0, 44, 72, 44, 0, -44, -72, -44];
+
+/** A track's lessons as raised stops along one zigzag that carries on from the previous track. */
+function LessonRoadmap({
+  lessons,
+  firstIndex,
+  locale,
+  progress,
+  onStartLesson,
+}: {
+  lessons: AtlasLesson[];
+  firstIndex: number;
+  locale: AtlasLocale;
+  progress: UserAtlasProgress;
+  onStartLesson(lessonId: string): void;
+}) {
+  const t = useTranslations("atlas");
+
+  return (
+    <ol className="mx-auto flex w-full max-w-sm flex-col items-center gap-7 py-2">
+      {lessons.map((lesson, index) => {
+        const state = lessonState(atlasCurriculum, progress, lesson);
+        const stateKey = state === "in-progress" ? "inProgress" : state;
+        const actionLabel =
+          state === "completed" ? t("path.replay") : state === "in-progress" ? t("path.continue") : t("path.start");
+        const StateIcon = state === "locked" ? LockKeyhole : state === "completed" ? Check : Star;
+        const isNext = state === "available" || state === "in-progress";
+        const offset = ROADMAP_WAVE[(firstIndex + index) % ROADMAP_WAVE.length] ?? 0;
+        const detailsId = `${lesson.id}-details`;
+        return (
+          <li key={lesson.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
+            {isNext && (
+              <span
+                aria-hidden="true"
+                className="relative mb-3 rounded-xl border-2 border-border bg-background px-3 py-1.5 text-sm font-bold text-brand after:absolute after:left-1/2 after:top-full after:size-3 after:-translate-x-1/2 after:-translate-y-1.5 after:rotate-45 after:border-b-2 after:border-r-2 after:border-border after:bg-background"
+              >
+                {actionLabel}
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={state === "locked"}
+              aria-label={`${lesson.title[locale]}: ${actionLabel}`}
+              aria-describedby={detailsId}
+              onClick={() => onStartLesson(lesson.id)}
+              className={cn(
+                "grid h-[60px] w-[68px] place-items-center rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-[transform,box-shadow] motion-safe:duration-100 disabled:cursor-not-allowed",
+                state === "locked"
+                  ? "bg-muted text-muted-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--muted-foreground)_45%,transparent)]"
+                  : "bg-brand text-brand-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--brand)_65%,black)] active:translate-y-1.5 active:shadow-none",
+                isNext && "ring-[6px] ring-brand/25 ring-offset-4 ring-offset-background",
+              )}
+            >
+              <StateIcon aria-hidden="true" strokeWidth={2.75} className="size-7" />
+            </button>
+            <div
+              id={detailsId}
+              className={cn(
+                "absolute top-1/2 w-28 -translate-y-1/2 text-sm leading-snug sm:w-36",
+                isNext && "top-[calc(50%+1.25rem)]",
+                offset > 0 ? "right-[calc(100%+0.75rem)] text-right" : "left-[calc(100%+0.75rem)]",
+              )}
+            >
+              <p className="font-semibold">{lesson.title[locale]}</p>
+              <p className="text-xs text-muted-foreground">
+                {t(`path.state.${stateKey}`)}
+                <span className="sr-only">
+                  {", "}
+                  {t("path.lessonMeta", { signs: lesson.signIds.length, exercises: lesson.exerciseIds.length })}
+                  {state === "locked" && `. ${t("path.lockedHint")}`}
+                </span>
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function LessonPlayer({
-  focusedHeading,
+  feedbackFocus,
   lesson,
   locale,
   progress,
+  reducedMotion,
   session,
+  stepHeading,
 }: {
-  focusedHeading: RefObject<HTMLHeadingElement | null>;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   lesson: AtlasLesson;
   locale: AtlasLocale;
   progress: UserAtlasProgress;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("atlas");
   const advanceStudy = useAtlasProgress((state) => state.advanceStudy);
@@ -416,10 +535,16 @@ function LessonPlayer({
       ? session.studyIndex
       : lesson.signIds.length + session.exerciseIndex;
   const totalSteps = lesson.signIds.length + lesson.exerciseIds.length;
+  const stepKey =
+    session.phase === "study"
+      ? `${lesson.id}:study:${session.studyIndex}`
+      : session.phase === "exercises"
+        ? `${lesson.id}:exercise:${session.exerciseIndex}`
+        : `${lesson.id}:summary`;
 
   return (
+    <LessonStepTransition stepKey={stepKey} reducedMotion={reducedMotion}>
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
-      <OfflineNotice />
       <button
         type="button"
         onClick={leaveLesson}
@@ -431,9 +556,7 @@ function LessonPlayer({
 
       <header className="space-y-3">
         <h1
-          ref={focusedHeading}
-          tabIndex={-1}
-          className="font-serif text-3xl font-normal leading-tight tracking-tight focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
+          className="font-serif text-3xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-white sm:text-4xl"
         >
           {lesson.title[locale]}
         </h1>
@@ -445,14 +568,19 @@ function LessonPlayer({
       </header>
 
       {session.phase === "study" && sign !== undefined && (
-        <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+        <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
           <p className="text-sm text-muted-foreground">
             {t("lesson.signPosition", {
               current: session.studyIndex + 1,
               total: lesson.signIds.length,
             })}
           </p>
-          <h2 className="font-serif text-2xl font-normal sm:text-3xl">
+          <h2
+            ref={stepHeading}
+            tabIndex={-1}
+            aria-live="polite"
+            className="font-serif text-2xl font-normal focus-visible:outline-2 focus-visible:outline-ring sm:text-3xl"
+          >
             {sign.translations[locale]}
           </h2>
           {session.revealedSignIds.includes(sign.id) ? (
@@ -516,43 +644,62 @@ function LessonPlayer({
         (exercise.type === "match-pairs" ? (
           <MatchPairsExercise
             exercise={exercise}
+            feedbackFocus={feedbackFocus}
             isLast={session.exerciseIndex + 1 === lesson.exerciseIds.length}
             locale={locale}
+            reducedMotion={reducedMotion}
             session={session}
+            stepHeading={stepHeading}
             totalExercises={lesson.exerciseIds.length}
             onContinue={() => advanceExercise(atlasCurriculum, lesson)}
           />
         ) : (
           <ChoiceExercise
             exercise={exercise}
+            feedbackFocus={feedbackFocus}
             isLast={session.exerciseIndex + 1 === lesson.exerciseIds.length}
             locale={locale}
+            reducedMotion={reducedMotion}
             session={session}
+            stepHeading={stepHeading}
             totalExercises={lesson.exerciseIds.length}
             onContinue={() => advanceExercise(atlasCurriculum, lesson)}
           />
         ))}
 
       {session.phase === "summary" && (
-        <LessonSummary lesson={lesson} locale={locale} session={session} />
+        <LessonSummary
+          lesson={lesson}
+          locale={locale}
+          reducedMotion={reducedMotion}
+          session={session}
+          stepHeading={stepHeading}
+        />
       )}
     </div>
+    </LessonStepTransition>
   );
 }
 
 function ChoiceExercise({
   exercise,
+  feedbackFocus,
   isLast,
   locale,
   onContinue,
+  reducedMotion,
   session,
+  stepHeading,
   totalExercises,
 }: {
   exercise: Exclude<AtlasExercise, AtlasMatchPairsExercise>;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   isLast: boolean;
   locale: AtlasLocale;
   onContinue(): void;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
   totalExercises: number;
 }) {
   const t = useTranslations("atlas");
@@ -567,6 +714,9 @@ function ChoiceExercise({
     (answer) => answer.exerciseId === exercise.id,
   );
   const answer = manualAnswer ?? (retrying ? null : storedAnswer ?? null);
+  useEffect(() => {
+    if (manualAnswer !== null) feedbackFocus.current?.focus();
+  }, [feedbackFocus, manualAnswer]);
   const correctChoice = exercise.choices.find(
     (choice) => choice.id === exercise.correctChoiceId,
   );
@@ -586,7 +736,7 @@ function ChoiceExercise({
   const correctAnswer = correctChoice.label[locale];
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -595,7 +745,14 @@ function ChoiceExercise({
           })}
         </p>
         <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
-        <p>{exercise.prompt[locale]}</p>
+        <h3
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {exercise.prompt[locale]}
+        </h3>
         <p className="text-sm text-muted-foreground">{t("exercises.chooseHint")}</p>
       </header>
 
@@ -655,7 +812,14 @@ function ChoiceExercise({
       </div>
 
       {answer !== null && (
-        <div role="status" aria-live="polite" className="space-y-3">
+        <FeedbackTransition reducedMotion={reducedMotion}>
+        <div
+          ref={feedbackFocus}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          className="space-y-3 focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <p
             className="flex items-center gap-2 font-semibold text-foreground"
           >
@@ -700,6 +864,7 @@ function ChoiceExercise({
             <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
+        </FeedbackTransition>
       )}
     </section>
   );
@@ -707,17 +872,23 @@ function ChoiceExercise({
 
 function MatchPairsExercise({
   exercise,
+  feedbackFocus,
   isLast,
   locale,
   onContinue,
+  reducedMotion,
   session,
+  stepHeading,
   totalExercises,
 }: {
   exercise: AtlasMatchPairsExercise;
+  feedbackFocus: RefObject<HTMLDivElement | null>;
   isLast: boolean;
   locale: AtlasLocale;
   onContinue(): void;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
   totalExercises: number;
 }) {
   const t = useTranslations("atlas");
@@ -733,6 +904,9 @@ function MatchPairsExercise({
   );
   const feedback =
     attemptResult ?? (retrying ? null : storedAnswer?.correct ?? null);
+  useEffect(() => {
+    if (attemptResult !== null) feedbackFocus.current?.focus();
+  }, [attemptResult, feedbackFocus]);
 
   function selectWord(wordId: string) {
     if (selectedSignId === null || feedback !== null) return;
@@ -757,7 +931,7 @@ function MatchPairsExercise({
     .join("; ");
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -766,7 +940,14 @@ function MatchPairsExercise({
           })}
         </p>
         <h2 className="font-serif text-2xl font-normal">{t("exercises.heading")}</h2>
-        <p>{exercise.prompt[locale]}</p>
+        <h3
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {exercise.prompt[locale]}
+        </h3>
         <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">
           {t("exercises.matchStatus", {
             count: matchedCount,
@@ -828,7 +1009,14 @@ function MatchPairsExercise({
       </div>
 
       {feedback !== null && (
-        <div role="status" aria-live="polite" className="space-y-3">
+        <FeedbackTransition reducedMotion={reducedMotion}>
+        <div
+          ref={feedbackFocus}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          className="space-y-3 focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <p
             className="flex items-center gap-2 font-semibold text-foreground"
           >
@@ -872,6 +1060,7 @@ function MatchPairsExercise({
             <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
+        </FeedbackTransition>
       )}
     </section>
   );
@@ -880,11 +1069,15 @@ function MatchPairsExercise({
 function LessonSummary({
   lesson,
   locale,
+  reducedMotion,
   session,
+  stepHeading,
 }: {
   lesson: AtlasLesson;
   locale: AtlasLocale;
+  reducedMotion: boolean;
   session: LessonSession;
+  stepHeading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = useTranslations("atlas");
   const progress = useAtlasProgress((state) => state.progress);
@@ -905,10 +1098,28 @@ function LessonSummary({
     }).format(new Date(`${day}T12:00:00`));
 
   return (
-    <section className="space-y-6 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
-      <h2 tabIndex={-1} className="font-serif text-3xl font-normal sm:text-4xl">
-        {t("summary.title")}
-      </h2>
+    <section className="space-y-6 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+      <header className="flex items-center gap-3">
+        {!reducedMotion && (
+          <motion.span
+            aria-hidden="true"
+            data-atlas-celebration="true"
+            initial={{ opacity: 0, scale: 0.7, rotate: -12 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.28, ease: "easeOut" }}
+          >
+            <Sparkles className="size-7 text-brand" />
+          </motion.span>
+        )}
+        <h2
+          ref={stepHeading}
+          tabIndex={-1}
+          aria-live="polite"
+          className="font-serif text-3xl font-normal focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
+        >
+          {t("summary.title")}
+        </h2>
+      </header>
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-brand-soft/55 p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-full bg-brand text-brand-foreground shadow-sm">

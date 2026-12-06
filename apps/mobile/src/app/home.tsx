@@ -13,11 +13,15 @@ import { setLiteSetting, useLiteMode, type LiteSetting } from '@/lib/lite-mode';
 import { useConnection } from '@/lib/network';
 import { telemetry } from '@/lib/telemetry';
 import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
+import { atlasTextStyle } from '@/lib/atlas-theme';
+import { applyHermesActions } from '@/lib/hermes';
+import { askHermes, type HermesAnswer } from '@/lib/hermes-core';
 import { atlasMessage } from '@/lib/atlas-i18n';
 
 const HERO_BACKGROUND = require('../../assets/images/hero-bg.png');
 const ACCENT = '#3c87f7';
 const FAQ_CACHE = 'olympe:faq:fr';
+const LEAD = 'Des réponses simples sur l’application, lisibles même avec une connexion lente.';
 
 type Faq = FaqResponse['items'];
 type Load =
@@ -68,6 +72,11 @@ export default function HomeScreen() {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [request, setRequest] = useState('');
+  const [answer, setAnswer] = useState<HermesAnswer | null>(null);
+  const [asking, setAsking] = useState(false);
+  // Reading text follows the size and font chosen in the reading settings (shared with Atlas).
+  const readable = (fontSize: number) => atlasTextStyle(atlasSettings, fontSize);
   const needle = fold(query.trim());
   const shown = faq?.filter((item) => !needle || fold(`${item.question} ${item.answer}`).includes(needle));
 
@@ -86,6 +95,19 @@ export default function HomeScreen() {
   useEffect(() => {
     void telemetry.track('home.open');
   }, []);
+
+  const ask = async () => {
+    const message = request.trim();
+    if (!message || asking) return;
+    setAsking(true);
+    const result = await askHermes(message, atlasSettings.locale, connection.online, (body) => api.assistant(body));
+    setAsking(false);
+    setAnswer(result);
+    const openAnswer = faq?.find((item) => item.key === open)?.answer;
+    applyHermesActions(result.actions, () =>
+      [LEAD, openAnswer ?? faq?.map((item) => item.question).join('. ')].filter(Boolean).join('. '),
+    );
+  };
 
   // Cached answers first; then the network, unless offline or lite mode already has them.
   useEffect(() => {
@@ -115,9 +137,25 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           Olympe
         </Text>
-        <Text style={[styles.lead, { color: theme.textSecondary }]}>
-          Des réponses simples sur l’application, lisibles même avec une connexion lente.
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/settings')}
+          style={[styles.secondaryButton, styles.settingsButton, { borderColor: theme.backgroundSelected }]}
+        >
+          <Text style={[styles.segmentText, { color: theme.text }]}>Confort de lecture</Text>
+        </Pressable>
+        <Text style={[styles.lead, readable(16), { color: theme.textSecondary }]}>{LEAD}</Text>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/captions')}
+          style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Text style={[styles.atlasEntryTitle, { color: theme.text }]}>Sous-titres en direct</Text>
+          <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
+            Lisez ce que disent les personnes autour de vous, et faites dire vos phrases au téléphone.
+          </Text>
+        </Pressable>
 
         <Pressable
           accessibilityRole="button"
@@ -132,6 +170,42 @@ export default function HomeScreen() {
             {atlasText('path.description')}
           </Text>
         </Pressable>
+
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
+            Demander à l’assistant
+          </Text>
+          <Text style={[styles.bannerText, { color: theme.textSecondary }]}>
+            Par exemple : « agrandis le texte et lis la page ». Sans réseau, le téléphone répond lui-même.
+          </Text>
+          <TextInput
+            accessibilityLabel="Votre demande à l’assistant"
+            placeholder="Votre demande"
+            placeholderTextColor={theme.textSecondary}
+            value={request}
+            maxLength={1000}
+            onChangeText={setRequest}
+            onSubmitEditing={() => void ask()}
+            returnKeyType="send"
+            style={[styles.search, { color: theme.text, borderColor: theme.backgroundSelected }]}
+          />
+          <VoiceDictation value={request} onChange={setRequest} language={atlasSettings.locale} online={connection.online} maxLength={1000} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ busy: asking, disabled: asking || !request.trim() }}
+            disabled={asking || !request.trim()}
+            onPress={() => void ask()}
+            style={[styles.button, { opacity: asking || !request.trim() ? 0.6 : 1 }]}
+          >
+            <Text style={styles.buttonText}>{asking ? 'Réflexion…' : 'Demander'}</Text>
+          </Pressable>
+          {answer && (
+            <Text accessibilityLiveRegion="polite" style={[readable(15), { color: theme.text }]}>
+              {answer.reply}
+              {answer.source === 'device' ? ' (réponse hors ligne)' : ''}
+            </Text>
+          )}
+        </View>
 
         {!connection.online && (
           <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
@@ -233,9 +307,9 @@ export default function HomeScreen() {
                   }}
                   style={styles.faqQuestion}
                 >
-                  <Text style={[styles.faqQuestionText, { color: theme.text }]}>{item.question}</Text>
+                  <Text style={[styles.faqQuestionText, readable(16), { color: theme.text }]}>{item.question}</Text>
                 </Pressable>
-                {expanded && <Text style={[styles.faqAnswer, { color: theme.textSecondary }]}>{item.answer}</Text>}
+                {expanded && <Text style={[styles.faqAnswer, readable(15), { color: theme.textSecondary }]}>{item.answer}</Text>}
               </View>
             );
           })}
@@ -295,6 +369,7 @@ const styles = StyleSheet.create({
   errorBox: { gap: Spacing.two },
   button: { minHeight: 48, borderRadius: 16, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: Spacing.four },
   buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
+  settingsButton: { alignSelf: 'flex-start', paddingHorizontal: Spacing.three },
   secondaryButton: { minHeight: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   search: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: Spacing.three, fontSize: 16 },
   faqItem: { borderBottomWidth: 1 },

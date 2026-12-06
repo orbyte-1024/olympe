@@ -1,5 +1,9 @@
 // Landing page messages. en and mg are typed against this file: a missing key fails typecheck.
 const site = {
+  atlasSync: {
+    notSynced: "Progression pas encore synchronisée.",
+    rejected: "Certains événements de progression ont été refusés.",
+  },
   meta: {
     title: "Olympe — le numérique, lisible par chacun",
     description:
@@ -9,10 +13,9 @@ const site = {
     home: "Olympe, retour en haut de page",
     nav: {
       howItWorks: "Comment ça marche",
+      signLanguage: "Apprendre",
       features: "Fonctionnalités",
       accessibility: "Accessibilité",
-      audience: "Pour qui",
-      faq: "Questions",
     },
     cta: "Accéder à Olympe",
     openMenu: "Ouvrir le menu",
@@ -32,7 +35,6 @@ const site = {
     icons: {
       discover: "Découvrir l’application",
       install: "Lien d’installation Android",
-      faq: "Questions fréquentes",
       webapp: "Ouvrir la web app",
     },
     columns: {
@@ -45,13 +47,11 @@ const site = {
       howItWorks: "Comment ça marche",
       features: "Fonctionnalités",
       accessibility: "Accessibilité",
-      audience: "Pour qui",
       webapp: "Ouvrir la web app",
       install: "Installer sur Android",
       comfort: "Confort de lecture",
       login: "Accéder à Olympe",
       city: "Antananarivo, Madagascar",
-      faq: "Questions fréquentes",
       languages: "Français, malgache, anglais",
       privacy: "Confidentialité",
       noAccount: "Aucun compte obligatoire",
@@ -60,11 +60,10 @@ const site = {
     madeAt: "Conçu au hackathon « Inclusion à travers le digital »",
   },
   services: {
-    watermark: "ACCESSIBLE",
     eyebrow: "Pourquoi Olympe",
     title: "Le numérique laisse encore trop de monde de côté",
     problem: "Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail pour qu’une démarche en ligne devienne un mur.",
-    answer: "Olympe lève ces obstacles pour les personnes malvoyantes, sourdes, à mobilité réduite ou peu à l’aise avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.",
+    answer: "Olympe lève ces obstacles pour les personnes qui voient mal, qui communiquent en langue des signes, qui se déplacent difficilement ou qui sont peu à l’aise avec l’écrit, y compris avec un téléphone modeste et une connexion fragile.",
     waysTitle: "Trois façons de lire autrement",
     waysIntro: "Écoutez, naviguez et ajustez l’interface comme vous en avez besoin, sans compte et sans réglage compliqué.",
     items: {
@@ -83,7 +82,6 @@ const site = {
     },
   },
   features: {
-    watermark: "CONFORT",
     previewTitle: "Aperçu du confort",
     largerText: "Agrandir le texte",
     highContrast: "Contraste élevé",
@@ -105,12 +103,12 @@ const site = {
     intro: "Olympe accompagne aussi ceux qui veulent communiquer autrement, ou qui n’ont pas toujours de réseau.",
     items: {
       assistant: {
-        title: "Hermès, un assistant qui agit",
-        body: "Demandez « agrandis le texte » ou « parle en malgache » : Hermès règle l’interface pour vous.",
+        title: "Un assistant qui agit",
+        body: "Demandez « agrandis le texte » ou « parle en malgache » : l’assistant règle l’interface pour vous.",
       },
       atlas: {
         title: "Apprendre la langue des signes",
-        body: "Atlas propose des leçons courtes : alphabet, salutations, urgences et phrases du quotidien.",
+        body: "Des leçons courtes : alphabet, salutations, urgences et phrases du quotidien.",
       },
       offline: {
         title: "Utilisable hors ligne",
@@ -143,41 +141,6 @@ const site = {
       },
     },
   },
-  scenarios: {
-    title: "Pensé pour des situations bien réelles",
-    items: {
-      lowVision: {
-        name: "Vue qui baisse",
-        role: "Lecture à voix haute",
-        content: "Le texte s’agrandit, le contraste se renforce, et la page se lit à voix haute quand les yeux fatiguent.",
-      },
-      deaf: {
-        name: "Personne sourde",
-        role: "Sous-titres et langue des signes",
-        content: "Les vidéos sont sous-titrées, et Atlas aide l’entourage à apprendre les premiers signes.",
-      },
-      mobility: {
-        name: "Mobilité réduite",
-        role: "Navigation sans souris",
-        content: "Chaque action se fait au clavier ou à la voix, sans geste précis ni bouton minuscule.",
-      },
-      literacy: {
-        name: "Peu à l’aise avec l’écrit",
-        role: "Langage simple",
-        content: "Une phrase, une idée : l’assistant reformule un texte compliqué et le lit à voix haute.",
-      },
-      network: {
-        name: "Réseau capricieux",
-        role: "Mode léger et hors ligne",
-        content: "Sur une connexion lente, les médias s’allègent et l’essentiel reste disponible sans réseau.",
-      },
-      malagasy: {
-        name: "Malgachophone",
-        role: "Trois langues",
-        content: "L’interface passe du français au malgache ou à l’anglais, en un geste ou par une simple demande.",
-      },
-    },
-  },
   faq: {
     title: "Questions fréquentes",
     intro: "Ce qu’il faut savoir avant d’ouvrir Olympe pour la première fois.",
@@ -202,7 +165,7 @@ const site = {
       },
       data: {
         question: "Que deviennent mes réglages et mes données ?",
-        answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre handicap, et aucune de ces informations n’est envoyée à l’assistant.",
+        answer: "Vos préférences de lecture restent sur votre appareil. Rien ne décrit votre santé ou votre situation personnelle, et aucune de ces informations n’est envoyée à l’assistant.",
       },
       install: {
         question: "Comment installer l’application sur Android ?",
@@ -287,6 +250,12 @@ const site = {
     unavailable: "L’application Android n’est pas encore publiée. En attendant, la version web fait la même chose dans le navigateur.",
     back: "Retour à l’accueil",
     metaTitle: "Installation Android — Olympe",
+    heroTitle: "Olympe, dans votre poche",
+    heroText: "Les conversations en sous-titres, vos phrases dites à voix haute et les leçons de langue des signes, même sans réseau.",
+    fileInfo: "Fichier APK d’environ 120 Mo. Le Wi-Fi est conseillé.",
+    qrHint: "Sur un ordinateur ? Scannez ce code avec l’appareil photo du téléphone.",
+    featuresTitle: "Dans l’application",
+    features: ["Sous-titres en direct des conversations", "Écrire une phrase pour qu’elle soit dite à voix haute", "Leçons de langue des signes", "L’essentiel marche sans réseau"],
   },
   profileNotes: {
     label: "Mes notes",
@@ -314,7 +283,7 @@ const site = {
     },
   },
   assistant: {
-    label: "Demander à Hermès",
+    label: "Demander à l’assistant",
     placeholder: "Ex. : agrandis le texte, lis la page",
     send: "Envoyer",
     sending: "Envoi…",
@@ -324,8 +293,8 @@ const site = {
     noSpeech: "La lecture à voix haute n’est pas disponible sur ce navigateur.",
     done: "C’est fait.",
     notUnderstood: "Je n’ai pas compris. Essayez « agrandis le texte », « passe en malgache » ou « lis la page ».",
-    unavailable: "Hermès n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
-    fallbackDone: "C’est fait. Hermès n’est pas entièrement disponible pour le moment, mais cette commande marche toujours.",
+    unavailable: "L’assistant n’est pas disponible pour le moment. Essayez « agrandis le texte », « passe en malgache » ou « lis la page » : ces commandes marchent toujours.",
+    fallbackDone: "C’est fait. L’assistant n’est pas entièrement disponible pour le moment, mais cette commande marche toujours.",
   },
   offlinePage: {
     metaTitle: "Hors ligne — Olympe",
@@ -343,8 +312,8 @@ const site = {
       {
         title: "Sans compte",
         items: [
-          "Vos réglages de lecture (taille du texte, contraste, police, palette) et votre progression Atlas restent dans votre navigateur ou votre téléphone.",
-          "Rien d’autre n’est envoyé à nos serveurs, sauf ce que vous demandez vous-même : une question à Hermès, une dictée ou la voix d’accueil (voir plus bas).",
+          "Vos réglages de lecture (taille du texte, contraste, police, palette) et votre progression en langue des signes restent dans votre navigateur ou votre téléphone.",
+          "Rien d’autre n’est envoyé à nos serveurs, sauf ce que vous demandez vous-même : une question à l’assistant, une dictée ou la voix d’accueil (voir plus bas).",
         ],
       },
       {
@@ -353,15 +322,16 @@ const site = {
           "Nous gardons votre nom, votre adresse e-mail et votre mot de passe sous une forme chiffrée qui ne peut pas être relue.",
           "Pour protéger votre compte, chaque session de connexion garde sa date, l’adresse IP et le type de navigateur. Une session expire au bout de 7 jours.",
           "Si vous ajoutez une passkey, nous gardons uniquement sa clé publique. Avec Google, nous recevons votre nom et votre adresse e-mail.",
-          "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. La progression Atlas reste pour l’instant sur votre appareil.",
-          "Nous ne demandons et ne gardons aucune information sur votre santé ou votre handicap.",
+          "Vos réglages de lecture sont enregistrés dans votre compte pour vous suivre d’un appareil à l’autre. Votre progression en langue des signes (leçons terminées, XP, signes appris) y est aussi enregistrée.",
+          "Nous ne demandons et ne gardons aucune information sur votre santé ou votre situation personnelle.",
         ],
       },
       {
-        title: "Hermès, dictée et voix",
+        title: "Assistant, dictée et voix",
         items: [
-          "Le texte envoyé à Hermès est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
+          "Le texte envoyé à l’assistant est transmis à un fournisseur d’intelligence artificielle (Groq, Google Gemini, OpenRouter ou NVIDIA) pour obtenir la réponse. Olympe ne le garde pas.",
           "L’enregistrement d’une dictée est transmis à Groq pour être transcrit, puis oublié par Olympe.",
+          "Les sous-titres en direct de l’application mobile envoient l’audio par extraits de quelques secondes, de la même façon. Une fois la transcription hors ligne téléchargée, rien ne quitte le téléphone. Prévenez les personnes présentes avant de les transcrire.",
           "La voix d’accueil est produite par ElevenLabs à partir d’un texte fixe.",
           "Ces services appliquent leurs propres règles. N’y envoyez pas d’informations personnelles sensibles.",
         ],

@@ -15,6 +15,13 @@
       "when": 1796479898684,
       "tag": "0001_clear_morlun",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796506403776,
+      "tag": "0002_atlas_progress_sync",
+      "breakpoints": true
     }
   ]
 }

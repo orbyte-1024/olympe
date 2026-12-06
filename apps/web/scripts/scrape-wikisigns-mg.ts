@@ -5,8 +5,11 @@ type Entry = { id: string; glose: string; url: string; locale: string; source: s
 const LIST_URL = "https://wikisigns.org/list/madagascar/malagasy";
 const OUT_FILE = "packages/atlas/src/data/signs.mg.json";
 
+// Wikisigns is CC BY-SA 4.0: the output keeps each entry's url and license for attribution
+// (packages/atlas/src/data/CREDITS.md). The client says who it is instead of posing as a browser.
 async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  const res = await fetch(url, { headers: { "User-Agent": "olympe-atlas-dictionary-import" } });
+  if (!res.ok) throw new Error(`${res.status} for ${url}`);
   return res.text();
 }
 
@@ -30,6 +33,7 @@ async function main() {
   }
 
   const entries: Entry[] = [];
+  const failed: string[] = [];
   let i = 0;
   for (const href of links) {
     i++;
@@ -39,7 +43,9 @@ async function main() {
       const html = await fetchText(`https://www.wikisigns.org${href}`);
       const m = html.match(/youtube\.com\/embed\/([A-Za-z0-9_-]+)/);
       youtubeId = m ? (m[1] ?? null) : null;
-    } catch {}
+    } catch (error) {
+      failed.push(`${href}: ${String(error)}`);
+    }
     entries.push({
       id: `mg-${glose}`,
       glose,
@@ -56,6 +62,7 @@ async function main() {
   mkdirSync("packages/atlas/src/data", { recursive: true });
   writeFileSync(OUT_FILE, JSON.stringify(entries, null, 2));
   console.log(`Wrote ${entries.length} entries to ${OUT_FILE}`);
+  if (failed.length > 0) console.warn(`No video for ${failed.length} entries:\n${failed.join("\n")}`);
 }
 
 main().catch((e) => {

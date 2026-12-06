@@ -6,11 +6,6 @@ export function CTASection() {
   const t = useTranslations("cta")
   return (
     <section className="py-32 px-6 relative overflow-hidden">
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-        <span className="text-[20vw] font-bold font-sans tracking-tighter leading-none text-muted whitespace-nowrap">
-          OLYMPE
-        </span>
-      </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16">

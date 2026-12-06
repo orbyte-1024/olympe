@@ -11,12 +11,16 @@ import {
   advanceExercise as advanceSessionExercise,
   advanceStudy as advanceSessionStudy,
   answerExercise as recordSessionAnswer,
+  createAtlasProgressQueue,
+  createAtlasProgressSyncClient,
   computeLessonCompletion,
   initialProgress,
+  mergeAtlasProgress,
   revealSign as revealSessionSign,
   todayIsoDay,
   type LessonCompletion,
   type LessonSession,
+  type NewAtlasProgressSyncEvent,
 } from "@olympe/atlas";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -31,6 +35,18 @@ export type AtlasProgressSnapshot = {
   progress: UserAtlasProgress;
   session: LessonSession | null;
   lastCompletion: LessonCompletion | null;
+};
+
+export type AtlasProgressSyncStatus = {
+  pendingCount: number;
+  rejectedCount: number;
+  storageError: boolean;
+};
+
+const INITIAL_SYNC_STATUS: AtlasProgressSyncStatus = {
+  pendingCount: 0,
+  rejectedCount: 0,
+  storageError: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -116,11 +132,17 @@ type AtlasProgressActions = {
   advanceExercise(curriculum: AtlasCurriculum, lesson: AtlasLesson): void;
   /** Leaves the lesson player, keeping the saved progress. */
   leaveLesson(): void;
+  retryHydration(): void;
+  setHydrationError(error: boolean): void;
   /** Clears everything: used by tests. */
   reset(): void;
 };
 
-export type AtlasProgressStore = AtlasProgressSnapshot & AtlasProgressActions;
+export type AtlasProgressStore = AtlasProgressSnapshot &
+  AtlasProgressActions & {
+    hydrationError: boolean;
+    syncStatus: AtlasProgressSyncStatus;
+  };
 
 /**
  * Local-first progress store.
@@ -131,10 +153,21 @@ export type AtlasProgressStore = AtlasProgressSnapshot & AtlasProgressActions;
  */
 export const useAtlasProgress = create<AtlasProgressStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       progress: initialProgress(),
       session: null,
       lastCompletion: null,
+      hydrationError: false,
+      syncStatus: INITIAL_SYNC_STATUS,
+
+      retryHydration() {
+        set({ hydrationError: false });
+        void useAtlasProgress.persist.rehydrate();
+      },
+
+      setHydrationError(hydrationError) {
+        set({ hydrationError });
+      },
 
       startLesson(lessonId) {
         set((state) => {
@@ -157,6 +190,11 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
       },
 
       answerExercise(exerciseId, choiceId, correct) {
+        const session = get().session;
+        if (session === null) return;
+        const alreadyAnswered = session.answers.some(
+          (answer) => answer.exerciseId === exerciseId,
+        );
         set((state) =>
           state.session === null
             ? state
@@ -169,6 +207,15 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
                 ),
               },
         );
+        if (!alreadyAnswered) {
+          enqueueAtlasProgressEvent({
+            type: "exercise_answered",
+            lessonId: session.lessonId,
+            exerciseId,
+            answerId: choiceId,
+            correct,
+          });
+        }
       },
 
       advanceStudy(lesson) {
@@ -180,22 +227,32 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
       },
 
       advanceExercise(curriculum, lesson) {
-        set((state) => {
-          if (state.session === null) return state;
-          const session = advanceSessionExercise(
-            state.session,
-            lesson.exerciseIds.length,
-          );
-          if (session.phase !== "summary" || state.session.phase === "summary") {
-            return { session };
-          }
-          const { progress, completion } = computeLessonCompletion({
-            progress: state.progress,
-            curriculum,
-            lesson,
-            session,
-          });
-          return { session, progress, lastCompletion: completion };
+        const state = get();
+        if (state.session === null) return;
+        const session = advanceSessionExercise(
+          state.session,
+          lesson.exerciseIds.length,
+        );
+        if (session.phase !== "summary" || state.session.phase === "summary") {
+          set({ session });
+          return;
+        }
+        const { progress, completion } = computeLessonCompletion({
+          progress: state.progress,
+          curriculum,
+          lesson,
+          session,
+        });
+        set({ session, progress, lastCompletion: completion });
+        enqueueAtlasProgressEvent({
+          type: "lesson_completed",
+          lessonId: lesson.id,
+          completedAt: todayIsoDay(),
+        });
+        enqueueAtlasProgressEvent({
+          type: "xp_earned",
+          lessonId: lesson.id,
+          amount: completion.xpGained,
         });
       },
 
@@ -208,6 +265,8 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
           progress: initialProgress(),
           session: null,
           lastCompletion: null,
+          hydrationError: false,
+          syncStatus: INITIAL_SYNC_STATUS,
         });
       },
     }),
@@ -226,6 +285,111 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
         if (snapshot === null) return current;
         return { ...current, ...snapshot };
       },
+      onRehydrateStorage: () => (state, error) => {
+        useAtlasProgress.getState().setHydrationError(error !== undefined);
+      },
     },
   ),
 );
+
+export const atlasProgressSyncQueue = createAtlasProgressQueue({
+  storage: {
+    async getItem(key) {
+      return localStorage.getItem(key);
+    },
+    async setItem(key, value) {
+      localStorage.setItem(key, value);
+    },
+  },
+  createEventId: () => crypto.randomUUID(),
+});
+
+export async function refreshAtlasProgressSyncStatus(): Promise<void> {
+  try {
+    const entries = await atlasProgressSyncQueue.all();
+    useAtlasProgress.setState({
+      syncStatus: {
+        pendingCount: entries.filter((entry) => entry.status === "pending")
+          .length,
+        rejectedCount: entries.filter((entry) => entry.status === "rejected")
+          .length,
+        storageError: false,
+      },
+    });
+  } catch {
+    useAtlasProgress.setState((state) => ({
+      syncStatus: {
+        ...state.syncStatus,
+        pendingCount: Math.max(1, state.syncStatus.pendingCount),
+        storageError: true,
+      },
+    }));
+  }
+}
+
+const atlasProgressConnectivity = {
+  isOnline: () =>
+    typeof navigator !== "undefined" && navigator.onLine,
+  subscribe(listener: (online: boolean) => void) {
+    if (typeof window === "undefined") return () => {};
+    const onOnline = () => listener(true);
+    const onOffline = () => listener(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  },
+};
+
+export const atlasProgressSyncClient = createAtlasProgressSyncClient({
+  baseUrl: "",
+  fetch: (input, init) =>
+    fetch(input, { ...init, credentials: "include" }),
+  queue: atlasProgressSyncQueue,
+  connectivity: atlasProgressConnectivity,
+  async applyProgress(remoteProgress) {
+    useAtlasProgress.setState((state) => ({
+      progress: mergeAtlasProgress(state.progress, remoteProgress),
+    }));
+    await refreshAtlasProgressSyncStatus();
+  },
+});
+
+let syncSessionActive = false;
+let stopProgressSync: (() => void) | undefined;
+
+export function setAtlasProgressSyncActive(active: boolean): void {
+  if (syncSessionActive === active) return;
+  syncSessionActive = active;
+  if (!active) {
+    stopProgressSync?.();
+    stopProgressSync = undefined;
+    return;
+  }
+  stopProgressSync = atlasProgressSyncClient.start(() => {
+    void refreshAtlasProgressSyncStatus();
+  });
+  void refreshAtlasProgressSyncStatus();
+}
+
+function enqueueAtlasProgressEvent(
+  event: NewAtlasProgressSyncEvent,
+): void {
+  const enqueue = syncSessionActive
+    ? atlasProgressSyncClient.enqueue(event)
+    : atlasProgressSyncQueue.enqueue(event);
+  void enqueue.then(
+    () => refreshAtlasProgressSyncStatus(),
+    () => {
+      useAtlasProgress.setState((state) => ({
+        syncStatus: {
+          ...state.syncStatus,
+          pendingCount: Math.max(1, state.syncStatus.pendingCount),
+          storageError: true,
+        },
+      }));
+    },
+  );
+}

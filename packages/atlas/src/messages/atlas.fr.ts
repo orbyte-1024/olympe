@@ -1,7 +1,7 @@
 // Shared Atlas messages. The other locales are typed against this file.
 const atlas = {
   meta: {
-    title: "Atlas — Apprendre la langue des signes",
+    title: "Apprendre la langue des signes",
     description:
       "Un parcours interactif pour apprendre la langue des signes : leçons, exercices et progression en XP.",
   },
@@ -88,6 +88,10 @@ const atlas = {
     backToPath: "Retour au parcours",
     replay: "Recommencer la leçon",
   },
+  sync: {
+    notSynced: "Progression pas encore synchronisée.",
+    rejected: "Certains événements de progression ont été refusés.",
+  },
   common: {
     offline:
       "Vous êtes hors ligne : votre progression reste enregistrée sur cet appareil.",
@@ -96,6 +100,7 @@ const atlas = {
     progressLoadError: "La progression enregistrée n’a pas pu être chargée.",
     progressSaveError: "La progression n’a pas pu être enregistrée sur cet appareil.",
     accessibilityLoadError: "Les réglages d’accessibilité n’ont pas pu être lus.",
+    retry: "Réessayer",
     cancel: "Annuler",
   },
   accessibility: {

@@ -1,444 +1,379 @@
-![Olympe, le numérique lisible par chacun](content/logos/banner.jpg)
+<p align="center">
+  <img src="content/logos/banner.jpg" alt="Olympe, le numérique lisible par chacun" width="100%">
+</p>
 
-# Inclusion Kit
+<p align="center">
+  <strong>Olympe rend le numérique lisible par chacun.</strong><br>
+  L’application lit la page à voix haute, adapte l’affichage à chaque personne,<br>
+  comprend les demandes en langage courant et continue de fonctionner sur une connexion fragile.<br>
+  En français, en malgache et en anglais.
+</p>
 
-[![CI](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml/badge.svg)](https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://olympe-mg.vercel.app"><img alt="Ouvrir l’application web" src="https://img.shields.io/badge/application-olympe--mg.vercel.app-AFAFD0?style=for-the-badge&labelColor=161616"></a>
+  <a href="https://olympe-mg.vercel.app/download"><img alt="Télécharger l’application Android" src="https://img.shields.io/badge/android-t%C3%A9l%C3%A9charger-F5A8B6?style=for-the-badge&labelColor=161616"></a>
+  <a href="https://github.com/orbyte-1024/olympe/actions/workflows/ci.yml"><img alt="Intégration continue" src="https://img.shields.io/github/actions/workflow/status/orbyte-1024/olympe/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=161616&color=6EBCCB"></a>
+</p>
 
-Inclusion Kit is a monorepo containing the web app, mobile app, and supporting packages.
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-## Brand
+## Pourquoi Olympe
 
-The logo, its colours and every icon size are in [`content/logos/`](content/logos/README.md).
+Un texte trop petit, une consigne en anglais, une vidéo sans sous-titres : il suffit d’un détail
+pour qu’une démarche en ligne devienne un mur. Olympe lève ces obstacles pour les personnes
+malvoyantes, sourdes, à mobilité réduite ou peu à l’aise avec l’écrit, y compris avec un
+téléphone modeste et une connexion lente, ce qui est encore le quotidien d’une grande partie
+de Madagascar.
 
-## Database (local development)
+Le projet est né au hackathon **« Inclusion à travers le digital »** à Antananarivo, organisé
+par **Red Shalk Inclusion**, **JCI Antananarivo** et **In Charge Madagascar**.
 
-Postgres runs in Docker on port 5433 so it never collides with a local instance:
+Trois principes guident chaque choix :
 
-```bash
-docker compose up -d db      # start
-docker compose stop db       # stop
+- **Sans compte.** Tout fonctionne en invité. Un compte sert seulement à retrouver ses réglages
+  sur un autre appareil.
+- **Hors ligne d’abord.** Le site s’installe comme une application, garde les pages déjà vues et
+  allège son affichage quand le réseau faiblit.
+- **Aucune donnée de santé.** Olympe ne demande jamais de handicap ni de diagnostic : seulement
+  des réglages d’affichage.
+
+## Ce que l’on peut faire
+
+| | Sur le web | Sur Android | Dans l’extension |
+| --- | :---: | :---: | :---: |
+| Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | oui |
+| Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | oui, et sans réseau (Hestia) | |
+| Simplifier un texte difficile (Ariane) | oui, via Hermès | | oui, sur la sélection |
+| Poser une question sur l’événement (Pythie) | oui | oui | |
+| Dicter au lieu de taper (Écho) | oui | oui, même hors ligne | |
+| Écouter la voix d’accueil avec sous-titres (Calliope) | oui | | |
+| Lire la page à voix haute | oui | | oui |
+| Apprendre la langue des signes (Atlas) | oui, en cours | | |
+| Utiliser l’application hors ligne | oui (PWA) | oui (mode léger) | |
+| Se connecter : e-mail et mot de passe, code par e-mail, Google, passkey ou invité | oui | oui, sans passkey | |
+
+<img src="docs/readme/divider.png" alt="" width="100%">
+
+## Le panthéon d’Olympe
+
+Chaque fonction d’intelligence artificielle porte le nom d’une figure grecque dont l’histoire
+ressemble à son rôle. Ces noms servent aux personnes (l’équipe, le jury, les utilisateurs) ;
+dans le code, les routes et les variables gardent leurs noms techniques.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/hermes.webp" width="240" alt="Hermès, l’assistant"></td>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/ariane.webp" width="240" alt="Ariane, la simplification"></td>
+    <td align="center" width="33%"><img src="docs/readme/pantheon/pythie.webp" width="240" alt="Pythie, les réponses FAQ"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/pantheon/echo.webp" width="240" alt="Écho, la dictée vocale"></td>
+    <td align="center"><img src="docs/readme/pantheon/calliope.webp" width="240" alt="Calliope, la voix d’accueil"></td>
+    <td align="center"><img src="docs/readme/pantheon/iris.webp" width="240" alt="Iris, la traduction"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/pantheon/hydre.webp" width="240" alt="Hydre, les fournisseurs IA"></td>
+    <td align="center"><img src="docs/readme/pantheon/hestia.webp" width="240" alt="Hestia, l’IA hors ligne"></td>
+    <td align="center"><img src="docs/readme/pantheon/atlas.webp" width="240" alt="Atlas, la langue des signes"></td>
+  </tr>
+</table>
+
+| Nom | Rôle dans Olympe | Pourquoi cette figure | État |
+| --- | --- | --- | --- |
+| **Hermès** | Assistant qui agit sur l’interface : langue, taille du texte, lecture à voix haute | Messager et guide des dieux : il comprend la demande, puis il agit | En ligne (web) |
+| **Ariane** | Simplification de texte | Son fil fait sortir du labyrinthe, comme une réécriture simple fait sortir d’un texte dense | En ligne, via Hermès et l’extension |
+| **Pythie** | Réponses à la FAQ de l’événement en fr, mg et en | L’oracle que l’on venait interroger | En ligne, via Hermès et `GET /api/faq` |
+| **Écho** | Dictée vocale (Whisper) | La nymphe qui répète ce qu’elle entend | En ligne (web et mobile) |
+| **Calliope** | Voix d’accueil (ElevenLabs) | La muse dont le nom signifie « belle voix » | En ligne |
+| **Iris** | Traduction entre fr, mg et en | La messagère arc-en-ciel qui relie les mondes | Prête dans `packages/ai`, pas encore branchée |
+| **Hydre** | Chaîne de secours entre Groq, Gemini, OpenRouter et NVIDIA | Coupez une tête, une autre prend le relais | En ligne (serveur) |
+| **Hestia** | Réponses d’Hermès sur le téléphone, sans réseau | Déesse du foyer, qui ne quitte jamais la maison | En ligne (Android) : commandes en fr, mg et en ; un modèle local est prévu |
+| **Atlas** | Apprentissage de la langue des signes | Il porte le monde ; nom choisi par l’équipe pour le module d’apprentissage | En cours |
+
+<p><sub>Illustrations : œuvres du domaine public retravaillées aux couleurs d’Olympe. <a href="docs/readme/pantheon/CREDITS.md">Sources et licences</a>.</sub></p>
+
+<img src="docs/readme/divider.png" alt="" width="100%">
+
+## Comment fonctionnent les IA
+
+### Vue d’ensemble
+
+Les trois clients parlent à une seule API, hébergée avec le site sur Vercel. Les clés des
+fournisseurs d’IA et de voix restent sur le serveur : ni le navigateur, ni le téléphone, ni
+l’extension n’en voient jamais une.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "primaryColor": "#EEEBF8", "primaryTextColor": "#161616", "primaryBorderColor": "#8E8FC0", "lineColor": "#8E8FC0", "clusterBkg": "#F7F5FC", "clusterBorder": "#AFAFD0", "edgeLabelBackground": "#FFFFFF", "titleColor": "#161616"}}}%%
+flowchart LR
+  subgraph clients["Clients"]
+    web["Site web et PWA<br/>Next.js"]
+    mob["Application Android<br/>Expo"]
+    ext["Extension navigateur<br/>WXT"]
+  end
+  subgraph api["API Olympe, sur Vercel"]
+    asst["/api/assistant<br/>Hermès, Ariane, Pythie"]
+    stt["/api/stt<br/>Écho"]
+    tts["/api/tts<br/>Calliope"]
+    auth["/api/auth et /api/me<br/>comptes et réglages"]
+    misc["/api/faq et /api/telemetry"]
+  end
+  hydre{{"Hydre<br/>packages/ai"}}
+  subgraph prov["Fournisseurs"]
+    groq["Groq"]
+    gem["Gemini"]
+    orr["OpenRouter"]
+    nv["NVIDIA NIM"]
+    el["ElevenLabs"]
+  end
+  db[("Neon Postgres<br/>Drizzle ORM")]
+
+  clients -->|"client typé<br/>@olympe/contracts"| api
+  asst --> hydre
+  hydre --> groq & gem & orr & nv
+  stt -->|"Whisper"| groq
+  tts --> el
+  auth --> db
+  misc --> db
+
+  classDef client fill:#FDEEE6,stroke:#F5A8B6,color:#161616
+  classDef server fill:#EEEBF8,stroke:#8E8FC0,color:#161616
+  classDef provider fill:#E4F3F6,stroke:#6EBCCB,color:#161616
+  classDef store fill:#FBE3E8,stroke:#F5A8B6,color:#161616
+  class web,mob,ext client
+  class asst,stt,tts,auth,misc,hydre server
+  class groq,gem,orr,nv,el provider
+  class db store
 ```
 
-Set `DATABASE_URL` in `apps/web/.env.local`, then apply the schema:
+### Hermès, l’assistant qui agit sur l’interface
 
-```bash
-pnpm --filter web db:migrate
-pnpm --filter web db:seed       # demo learner, no real personal data
-pnpm --filter web db:health     # connection check
+Hermès vit dans le panneau de confort de lecture. On lui écrit (ou on lui dicte, grâce à Écho)
+une demande en langage courant. Il ne répond pas seulement par du texte : il renvoie des
+**actions** que l’interface applique elle-même. Le modèle ne touche jamais directement à la page.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "primaryColor": "#EEEBF8", "primaryTextColor": "#161616", "primaryBorderColor": "#8E8FC0", "lineColor": "#8E8FC0", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart TD
+  ask["Demande en langage courant<br/>et langue de l’interface, rien d’autre"]
+  quota{"Quota : 20 par minute<br/>par IP et par session"}
+  valid{"Validation Zod<br/>1 000 caractères au plus"}
+  prompt["Prompt système fixe :<br/>règles de sécurité et liste des outils"]
+  model["Hydre interroge un modèle<br/>qui choisit des outils"]
+  check{"Chaque appel d’outil<br/>revalidé par son schéma"}
+  act["Actions : changer de langue,<br/>agrandir le texte, lire, arrêter"]
+  ariane["Ariane : texte réécrit<br/>en phrases courtes"]
+  pythie["Pythie : réponse tirée<br/>des fichiers de contenu, pas du modèle"]
+  rejected["Outil inconnu ou arguments invalides :<br/>rejeté et signalé"]
+  fallback["Analyseur déterministe fr, mg, en :<br/>langue, taille, lecture"]
+  leak{"La réponse cite-t-elle<br/>les consignes internes ?"}
+  neutral["Remplacée par<br/>un message neutre"]
+  client["Le navigateur applique les actions<br/>et affiche la réponse"]
+  e429["429 et délai d’attente"]
+  e400["400 et champs en cause"]
+
+  ask --> quota
+  quota -->|"dépassé"| e429
+  quota --> valid
+  valid -->|"invalide"| e400
+  valid --> prompt --> model --> check
+  model -->|"aucun fournisseur ne répond<br/>ou appareil hors ligne"| fallback
+  check --> act & ariane & pythie
+  check --> rejected
+  act & ariane & pythie --> leak
+  leak -->|"oui"| neutral --> client
+  leak -->|"non"| client
+  fallback --> client
+
+  classDef stop fill:#FFFFFF,stroke:#F5A8B6,color:#161616,stroke-dasharray: 4 3
+  classDef god fill:#FDEEE6,stroke:#F5A8B6,color:#161616
+  classDef safe fill:#E4F3F6,stroke:#6EBCCB,color:#161616
+  class e429,e400,rejected,neutral stop
+  class ariane,pythie,act god
+  class quota,valid,check,leak safe
 ```
 
-Docker connection string:
+### Hydre, la chaîne de fournisseurs
 
+Les offres gratuites des fournisseurs d’IA saturent vite. Hydre essaie donc les fournisseurs l’un
+après l’autre, et chacun peut avoir plusieurs clés qui tournent. Tous parlent le format compatible
+OpenAI ; Hydre les appelle avec `fetch`, sans SDK.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "primaryColor": "#E4F3F6", "primaryTextColor": "#161616", "primaryBorderColor": "#6EBCCB", "lineColor": "#8E8FC0", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart LR
+  req(["Requête"]) --> g1["Groq<br/>gpt-oss-120b"]
+  g1 -->|"429, erreur 5xx,<br/>délai ou réseau"| g2["Gemini<br/>flash-lite"]
+  g2 -->|"échec"| g3["OpenRouter<br/>Nemotron, gratuit"]
+  g3 -->|"échec"| g4["NVIDIA NIM<br/>Nemotron"]
+  g4 -->|"échec"| fb["Mode dégradé :<br/>commandes simples"]
+  g1 & g2 & g3 & g4 -->|"réponse"| ok(["Réponse"])
+
+  classDef end1 fill:#EEEBF8,stroke:#8E8FC0,color:#161616
+  classDef degraded fill:#FDEEE6,stroke:#F5A8B6,color:#161616
+  class req,ok end1
+  class fb degraded
 ```
-postgresql://olympe:olympe@localhost:5433/olympe
+
+- Plusieurs clés par fournisseur (`GROQ_API_KEYS=cle1,cle2`) sont utilisées à tour de rôle. Une
+  clé qui reçoit un `429` est mise de côté 60 secondes.
+- Chaque modèle peut être remplacé sans toucher au code (`GROQ_MODEL`, `GEMINI_MODEL`…), car les
+  catalogues gratuits changent souvent.
+
+### Écho, la dictée vocale
+
+Pour les personnes qui ne peuvent pas taper, chaque grand champ de texte se remplit à la voix.
+Le parcours est le même partout : **Enregistrer, Arrêter, corriger le texte, Insérer**, avec
+**Annuler** tant que le champ n’a pas changé.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "primaryColor": "#EEEBF8", "primaryTextColor": "#161616", "primaryBorderColor": "#8E8FC0", "lineColor": "#8E8FC0", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart TD
+  rec["Enregistrer, puis Arrêter<br/>60 secondes au plus"] --> where{"Sur quel support ?"}
+  where -->|"Web"| mr["MediaRecorder<br/>webm, ogg ou mp4"]
+  mr --> api["POST /api/stt<br/>5 Mo au plus, langue en indice"]
+  api --> whisper["Groq Whisper<br/>large-v3-turbo"]
+  where -->|"Android"| local{"Modèle local<br/>téléchargé ?"}
+  local -->|"oui"| wrn["whisper.rn sur le téléphone<br/>sans réseau"]
+  local -->|"non, en ligne"| api
+  whisper & wrn --> edit["Texte modifiable"] --> insert["Insérer, avec Annuler"]
+
+  classDef device fill:#FDEEE6,stroke:#F5A8B6,color:#161616
+  classDef cloud fill:#E4F3F6,stroke:#6EBCCB,color:#161616
+  class rec,mr,wrn,edit,insert device
+  class whisper cloud
 ```
 
-### Neon (remote)
+L’audio n’est jamais conservé. Le serveur le garde en mémoire le temps de la requête, sans
+l’écrire ni le journaliser. Sur le téléphone, l’enregistrement est supprimé après chaque
+transcription, réussie ou non.
 
-The shared database is the Neon project `olympe` (AWS us-east-1, next to the Vercel
-functions in `iad1`). It has two branches:
+### Calliope, la voix d’accueil
 
-- `main`: production, used by Vercel.
-- `dev`: local development and tests. It never holds production data.
+La voix d’accueil est produite une fois par langue, puis servie comme un simple fichier : elle ne
+coûte rien à l’écoute et fonctionne hors ligne une fois en cache.
 
-Each branch has two URLs, both on the Neon dashboard (Connect):
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "primaryColor": "#EEEBF8", "primaryTextColor": "#161616", "primaryBorderColor": "#8E8FC0", "lineColor": "#8E8FC0", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart LR
+  text["Textes d’accueil<br/>fr, mg, en"] --> gen["pnpm voice:generate"]
+  gen --> el["ElevenLabs<br/>multilingual v2"]
+  el --> mp3["Fichiers MP3 statiques<br/>et manifeste des sous-titres"]
+  mp3 --> player["Lecteur web<br/>sous-titres synchronisés"]
+  player -.->|"fichier absent<br/>ou hors ligne"| synth["Synthèse vocale<br/>du navigateur"]
 
-| Variable | URL | Used by |
-| --- | --- | --- |
-| `DATABASE_URL` | pooled (host contains `-pooler`) | the app, tests, seed, health |
-| `DATABASE_URL_UNPOOLED` | direct | `db:migrate` (the pooler drops session state) |
+  classDef cloud fill:#E4F3F6,stroke:#6EBCCB,color:#161616
+  classDef device fill:#FDEEE6,stroke:#F5A8B6,color:#161616
+  class el cloud
+  class player,synth device
+```
 
-With a `*.neon.tech` URL the app talks to Neon over WebSocket on port 443
-(`@neondatabase/serverless`). That way it also works on networks that block Postgres's port
-5432, which is the case on some Malagasy connections. Any other URL (Docker, CI) uses `pg`
-over TCP. `db:migrate` runs the SQL files in `apps/web/drizzle/` through the same drivers.
+### Les garde-fous communs
 
-The schema lives in `apps/web/db/schema.ts`. After editing it, run
-`pnpm --filter web db:generate`, then `db:migrate` on `dev`. Apply to production by running
-`db:migrate` with the `main` URLs before deploying the code that needs the new schema.
+Tous les appels aux modèles passent par `buildAccessiblePromptContext` (`packages/ai/src/prompts`) :
 
-## Web authentication
+- **Vie privée.** Seuls des champs connus du profil sont lus, puis traduits en consignes neutres
+  (« phrases courtes, mots simples »). Noms, coordonnées, diagnostics et notes libres ne peuvent
+  pas atteindre un prompt.
+- **Injection de consignes.** Le message système ne contient que du texte de ce dépôt. Le texte
+  d’une page ou d’un collage est placé dans des balises `<untrusted_content>` qu’il ne peut pas
+  imiter, et les outils ne sont pas proposés quand ce contenu est présent.
+- **Longueur.** Le niveau de simplification fixe la longueur des phrases et des réponses ; un
+  texte trop long est coupé en fin de phrase, et le modèle en est prévenu.
 
-The web app uses Better Auth for email/password, email one-time codes, Google OAuth,
-passkeys and anonymous guest sessions. Set these server-only variables in
-`apps/web/.env.local` (never commit their real values):
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-| Variable | Purpose |
+## La stack
+
+| Couche | Technologies |
 | --- | --- |
-| `BETTER_AUTH_SECRET` | Session and token signing secret; generate locally with `openssl rand -base64 32`. |
-| `BETTER_AUTH_URL` | Canonical web origin, e.g. `http://localhost:3000`. |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth credentials. |
-| `RESEND_API_KEY` / `EMAIL_FROM` | Resend API key and verified sender for email OTP. |
+| **Web** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, next-intl 4, Framer Motion, GSAP, Three.js avec React Three Fiber, Radix UI, lucide |
+| **Hors ligne** | Serwist (service worker et PWA), page hors ligne traduite, mode léger sur mobile |
+| **Mobile** | Expo SDK 58, React Native 0.88, Expo Router, Reanimated 4, expo-audio, expo-network, expo-secure-store, whisper.rn |
+| **Extension** | WXT 0.21, Manifest V3, React 19, `speechSynthesis` du navigateur |
+| **API et contrats** | Route handlers Next.js, Zod 4, client typé partagé `@olympe/contracts` |
+| **Comptes** | Better Auth 1.7 : e-mail et mot de passe, code par e-mail (Resend), Google, passkeys, invité, plugin Expo |
+| **Données** | Neon Postgres 18 (pilote serverless en WebSocket), Drizzle ORM 0.45, Postgres dans Docker en local |
+| **IA** | Groq, Google Gemini, OpenRouter et NVIDIA NIM, via l’API compatible OpenAI ; Whisper chez Groq et whisper.rn sur le téléphone |
+| **Voix** | ElevenLabs (multilingual v2), synthèse vocale du navigateur en secours |
+| **Outillage** | pnpm 10 (workspaces), Turborepo, Vitest 5, ESLint, Husky et commitlint |
+| **Livraison** | GitHub Actions (Node 22, Postgres 18), Vercel (`iad1`), EAS Build pour l’APK |
 
-For Google OAuth, register `http://localhost:3000/api/auth/callback/google` as an
-authorized redirect URI in Google Cloud Console. For passkeys, the RP ID is derived
-from the hostname in `BETTER_AUTH_URL`; use the same host users will visit. Without a
-Resend key, OTPs are printed to the server console only in development; production
-refuses to silently drop them. Apply the auth tables with `pnpm --filter web db:migrate`.
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-Guest-to-account linking moves existing `accessibility_profiles` and `atlas_progress`
-rows when present. Reading preferences stay in browser storage, and new Atlas activity
-is still local-only; server persistence for those stores is not implemented yet.
+## Architecture du dépôt
 
-Reset the local database (destroys all local data, then replays migrations):
-
-```bash
-docker compose down -v && docker compose up -d db && pnpm --filter web db:migrate
+```text
+olympe/
+├── apps/
+│   ├── web/          Site Next.js, API, PWA, page Atlas
+│   ├── mobile/       Application Expo (Android)
+│   └── extension/    Extension navigateur WXT (Chrome, Edge, Brave, Firefox)
+├── packages/
+│   ├── ai/           Hydre : chaîne de fournisseurs, rotation des clés, prompts, Whisper
+│   ├── contracts/    Schémas Zod et client d’API partagés
+│   └── atlas/        Programme et progression du module de langue des signes
+├── content/logos/    Identité visuelle : logo, icônes, bandeau
+└── docs/             Guide développeur et illustrations du README
 ```
 
-## Web API
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-Every route lives under `apps/web/app/api` and validates its input with the Zod schemas of
-`@olympe/contracts`. Web and mobile call it through the same typed client,
-`createApiClient()`.
+## Démarrer en local
 
-| Route | Auth | Purpose |
-| --- | --- | --- |
-| `POST /api/assistant` | guest | Hermès: reply and interface actions |
-| `GET /api/faq?locale=` | guest | Event FAQ in fr, mg or en |
-| `POST /api/telemetry` | guest | Anonymous product events |
-| `POST /api/stt` | guest | Voice dictation (multipart audio) |
-| `POST /api/tts` | guest | Welcome voice |
-| `GET /api/me` | session | Signed-in user and saved reading settings |
-| `PUT /api/me/preferences` | session | Save reading settings (display settings only, no health data) |
-| `/api/auth/*` | | Better Auth (sign-in, sign-up, sessions, account deletion) |
-
-- **Errors.** Every error is `{ "error": "<code>", "issues"?: [{ "path", "code" }] }`. A 400 lists
-  the invalid fields; nothing echoes user input, internal messages or stacks. Without a session,
-  the response is 401 `unauthorized`, before any user data is read. When limited, the response
-  is 429 `rate_limited` with `Retry-After`.
-- **Tracing.** Each response carries `X-Request-Id` (Vercel's id in production), and the server
-  logs one JSON line per request (`api.request`: method, path, status, duration), with no bodies,
-  headers or identities.
-- **Versioning.** Contracts change only in a backward-compatible way (new optional fields, new
-  routes) while web and mobile ship from this repository. Removing or renaming a field means a
-  new route (`/api/v2/...`), kept next to the old one until the mobile release that stopped using
-  it has replaced the previous one. A schema change breaks typecheck at every call site.
-
-## Voice & Audio Generation
-
-The welcome message is pre-generated once per language (`fr`, `mg`, `en`) and served as a static mp3 with a manifest of synchronized subtitle cues. The web player reads `apps/web/public/audio/manifest.json` and falls back to the browser `speechSynthesis` API when an audio file is missing, invalid, or unavailable offline.
-
-### Environment variables
-
-Add these values to your local `.env` or `.env.local` file:
+Il faut Node 22 ou plus récent, pnpm 10 et, au choix, Docker ou un accès à la base Neon de l’équipe.
 
 ```bash
-# Comma-separated ElevenLabs API keys used with circular rotation.
-ELEVENLABS_API_KEYS=key-one,key-two,key-three
-ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM
-ELEVENLABS_MODEL_ID=eleven_multilingual_v2
-
-# Optional: overrides the product name used in the generated scripts.
-APP_NAME=Inclusion Kit
+pnpm install
+cp apps/web/.env.example apps/web/.env.local   # puis remplir les valeurs
+docker compose up -d db                        # Postgres local sur le port 5433
+pnpm --filter web db:migrate                   # crée les tables
+pnpm --filter web dev                          # http://localhost:3000
 ```
 
-Never commit real API keys. The generator reads them only from the environment.
+Pour l’application mobile, lancer le site, puis `pnpm --filter mobile start` et scanner le QR code
+avec Expo Go. Pour l’extension, `pnpm --filter extension build`, puis charger
+`apps/extension/.output/chrome-mv3` dans `chrome://extensions`.
 
-### Generate or update the static audio
+Une clé d’au moins un fournisseur d’IA suffit pour Hermès ; sans clé, l’assistant reste
+utilisable en mode dégradé. Toutes les variables sont décrites dans le
+[guide développeur](docs/DEVELOPMENT.md).
 
-```bash
-pnpm voice:generate
-```
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-This writes `apps/web/public/audio/welcome-fr.mp3`, `welcome-mg.mp3`, `welcome-en.mp3`, and regenerates `apps/web/public/audio/manifest.json` with the public paths, estimated duration, size, SHA-256 hash, transcript, and subtitle cues.
+## Sécurité et vie privée
 
-To refresh only the manifest without calling ElevenLabs (useful in CI or without credentials):
+- **Clés côté serveur uniquement.** Aucune clé dans une variable `NEXT_PUBLIC_*` ou `EXPO_PUBLIC_*` ;
+  un test fait échouer la CI si du code client en lit une.
+- **Limites de débit.** Cinq essais de connexion par minute, trois codes par e-mail, vingt
+  requêtes IA par minute et par IP comme par session.
+- **Erreurs sobres.** Une erreur indique le champ en cause, jamais le texte saisi, un message
+  interne ni une trace.
+- **Statistiques anonymes.** Les événements d’usage ne contiennent ni identifiant, ni adresse IP,
+  ni texte libre, et sont effacés au bout de 90 jours.
+- **Droit à l’effacement.** Le bouton « Supprimer mon compte » efface tout de suite le compte,
+  les sessions, les passkeys et les réglages.
+- **En-têtes de sécurité.** HSTS, politique de sécurité du contenu, pas d’intégration dans une
+  autre page, micro limité au site.
+- La page [/privacy](https://olympe-mg.vercel.app/privacy) détaille ce qui est conservé, où et
+  combien de temps, en français, en anglais et en malgache.
 
-```bash
-pnpm voice:generate --dry-run
-```
+## Pour aller plus loin
 
-### Attribution
-
-When the ElevenLabs free plan is used, keep the required attribution visible in the product: **Voice powered by ElevenLabs**.
-
-## AI providers (server-only)
-
-`packages/ai` exposes one `generate()` used by the web server (`apps/web/lib/ai.ts`).
-It tries Groq, then Gemini, then OpenRouter, then NVIDIA, and moves to the next one on
-`429`, `5xx`, timeouts and network errors. Set the keys in `apps/web/.env.local` locally
-and in the Vercel project settings in production:
-
-| Variable | Where to get it |
+| Document | Contenu |
 | --- | --- |
-| `GROQ_API_KEYS` | console.groq.com → API Keys |
-| `GEMINI_API_KEYS` | aistudio.google.com → Get API key |
-| `OPENROUTER_API_KEYS` | openrouter.ai → Settings → Keys |
-| `NVIDIA_API_KEYS` | build.nvidia.com → Get API Key |
+| [Guide développeur](docs/DEVELOPMENT.md) | Variables d’environnement, base de données, API, voix, mobile, extension, déploiement, en anglais |
+| [Contribuer](CONTRIBUTING.md) | Branches, commits et relecture |
+| [Identité visuelle](content/logos/README.md) | Logo, couleurs, icônes |
 
-- Several keys per provider, comma-separated, rotate; a key that failed sits out for a
-  cooldown (60 s after a `429`) before being reused.
-- `<PROVIDER>_MODEL` overrides a default model when a provider retires it.
-- Logs are one JSON line per attempt (`ai.attempt`: provider, attempt, latency, reason),
-  never the prompt, the answer or a key.
-- `pnpm --filter @inclusion-kit/ai test` covers fallback order, rotation, timeouts and
-  full-chain failure.
+<img src="docs/readme/divider.png" alt="" width="100%">
 
-## Accessibility assistant (web)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="content/logos/logo-white.png">
+    <img src="content/logos/logo.png" alt="Olympe" width="180">
+  </picture>
+</p>
 
-Named **Hermès** in the product; see "The AI Family of Olympe" in `ABOUT.md` for every AI name.
-
-The reading comfort panel (header) has an "Ask the assistant" field. It posts the request
-text and the UI locale, nothing else, to `POST /api/assistant` (`apps/web/lib/assistant`).
-
-- Tools: `set_language`, `increase_text_size`, `read_page_aloud`, `stop_reading`,
-  `simplify_text`, `answer_faq`. Each tool has one Zod schema that is both sent to the model
-  and applied before dispatch. Unknown tools and invalid arguments are rejected and listed
-  in `rejected`.
-- FAQ answers come from `content/site.*.ts` in the user's language, not from the model.
-- When no provider answers, or the browser is offline, a deterministic parser
-  (`@inclusion-kit/ai/commands`) still handles language, text size and read/stop commands
-  in French, Malagasy and English.
-- Limited to 20 requests per minute and client, kept in memory per server instance.
-  Guests are allowed; session checks plug in at the route.
-
-## Voice dictation (speech-to-text)
-
-Users who cannot type can fill the main text fields by voice: the assistant field and the
-profile notes in the reading comfort panel, and the FAQ search on web and mobile. The flow
-is the same everywhere: **Record → Stop → edit the transcript → Insert**, with **Undo** of
-the last insertion while the field still holds it. The field always stays usable with the
-keyboard.
-
-**Web (server Whisper).** `VoiceDictation` (`apps/web/components/voice`) records with
-`MediaRecorder` (webm/ogg Opus, mp4 on Safari) and posts the audio and the active locale
-(`fr`, `mg`, `en`) as a language hint to `POST /api/stt`. The route transcribes with Groq
-`whisper-large-v3-turbo` (`GROQ_STT_MODEL` overrides it, e.g. `whisper-large-v3`) and reuses
-`GROQ_API_KEYS` rotation from `@inclusion-kit/ai`: a key that answers `429` or `5xx` sits out
-and the next key retries. Keys never leave the server. Denied microphone access shows how to
-allow it in the browser.
-
-**Mobile (offline `whisper.rn`).** The app records a 16 kHz mono WAV with `expo-audio`.
-When the native module and the model are present, it transcribes on the device with
-`whisper.rn`, with no network needed. Otherwise, when online, it falls back to `/api/stt`.
-
-- The model (`ggml-base-q5_1.bin`, about 57 MB) is downloaded on request from the home
-  screen ("Dictée hors ligne", Wi-Fi advised) into the app's document directory. A partial
-  download never replaces it.
-- Expo Go has no `whisper.rn` native code. There, dictation uses the server only, and
-  needs a development build (`eas build --profile development`) to run offline.
-- Malagasy is weaker on the small offline model. The server model handles it better.
-
-**Limits and zero audio retention.**
-
-| Limit | Value | Where |
-| --- | --- | --- |
-| Recording duration | 60 s, then recording stops by itself | `STT_MAX_SECONDS` in `@olympe/contracts` |
-| Upload size | 5 MB, else `413` (checked on `Content-Length` and on the file) | `STT_MAX_BYTES` |
-| Audio types | webm, ogg, mp4/m4a/aac, wav, mpeg, else `415` | `STT_AUDIO_TYPES` |
-| Rate | 20 dictations per minute and client | `/api/stt` |
-
-- The server keeps the upload in memory only, sends it to the provider and drops it with
-  the request. Nothing is written to disk or logged.
-- On mobile, the WAV recording is deleted in a `finally` block after every transcription,
-  whether it succeeded or failed. It is also deleted when the screen closes mid-recording.
-- The browser releases the microphone and drops the recorded chunks as soon as a
-  recording stops or the component unmounts.
-
-## Mobile app (Expo)
-
-The app calls the web API through the same typed client as the web
-(`createApiClient` in `@olympe/contracts`): responses are validated with Zod, and failures
-come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
-`invalid_response`, each shown as a plain message with a retry.
-
-- **API URL.** `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` (see `.env.example`), e.g. the
-  Vercel URL. It is inlined in the bundle, so it must never hold a secret: AI and voice
-  keys stay on the web server. Left empty in development, the app calls port 3000 of the
-  computer running Metro.
-- **Accounts.** The sign-in screen uses the web server's Better Auth through
-  `@better-auth/expo`: email and password, a 6-digit email code, Google (in the system
-  browser; it needs the same Google keys as the web) or a guest session. Passkeys stay
-  web-only. The session cookie is kept in the device keychain (`expo-secure-store`) and
-  sent with every API call, so `/api/me` and the per-session quotas know the account. The
-  server trusts the app's scheme `mobile://`, plus `exp://` in development for Expo Go.
-  Offline, "Continuer sans compte" opens the app without a session, and a saved session
-  opens it directly.
-- **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
-  2 s counts as a weak connection.
-- **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy
-  images, skips the start-up telemetry send and reuses cached FAQ answers instead of
-  refetching. The home screen shows the session's request count.
-- **Telemetry.** Product events only (no free text, no identifiers) wait in AsyncStorage,
-  capped at 200, and are sent in batches of 50 to `POST /api/telemetry` when the app
-  starts online or the connection returns.
-
-### Test on a device
-
-1. Run the web API: `pnpm --filter web dev` (port 3000).
-2. **Expo Go**: `pnpm --filter mobile start`, then scan the QR code with Expo Go on a
-   phone on the same Wi-Fi. The app reaches the API through the computer's LAN address.
-3. **Development build** (native modules, closer to the APK):
-   `npx eas-cli@latest build --profile development --platform android`, install the
-   APK, then `pnpm --filter mobile start --dev-client`.
-4. Check offline handling with airplane mode: the home screen shows "Vous êtes hors
-   ligne" with the cached answers. Turn the network back on: the FAQ reloads and queued
-   telemetry is sent once.
-
-`pnpm --filter mobile test` covers the telemetry queue and the dictation lifecycle; `typecheck` and `lint` run in CI.
-
-## Browser extension
-
-`apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
-any website: text size (normal, large, extra large), contrast (standard, high contrast,
-soft sepia), a readable font, reduced motion, read-aloud and "Simplify selection". The
-popup is available in French, Malagasy and English and works fully from the keyboard.
-
-### Build and load it
-
-1. `pnpm install`, then `pnpm --filter extension build`. To make simplification call a
-   deployed app by default, set `WXT_WEBAPP_URL` (e.g. the Vercel URL) before building.
-   Without it, the default is `http://localhost:3000`, and users can change it under
-   **Settings** in the popup.
-2. In Chrome, Edge or Brave, open `chrome://extensions` (`edge://extensions`,
-   `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose
-   `apps/extension/.output/chrome-mv3`.
-3. Open any website, click the Olympe icon and pick your settings. For simplification, run
-   the web app (`pnpm --filter web dev`), select a passage and click **Simplify
-   selection**.
-
-For live reload while developing, run `pnpm --filter extension dev`. For the stores,
-`pnpm --filter extension zip` (or `zip:firefox`) writes the archive to
-`apps/extension/.output/`.
-
-### Permissions and privacy
-
-| Permission | Why |
-| --- | --- |
-| `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
-| `storage` | Keep your settings, language and app address on this device (`storage.local`). |
-| Optional: the Olympe app origin | Asked the first time you click **Simplify selection**, so the popup can call `/api/assistant`. |
-| Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
-
-- The extension holds no API key: simplification goes through the Olympe web API, which
-  keeps the AI keys on the server.
-- Page content never leaves the browser on its own. Only the passage you select (up to 900
-  characters) is sent, and only when you click **Simplify selection**. The result shows in
-  the popup and the page is not changed.
-- If the app cannot be reached, the popup shows a shorter excerpt made on the device.
-- Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
-- Browser pages such as `chrome://` pages and the web store do not accept extensions. The
-  popup says so and keeps the settings for other sites.
-
-`pnpm --filter extension test` covers the style engine, the read-aloud queue and the
-simplification client with its offline fallback.
-
-## Accessible prompts (`@inclusion-kit/ai`)
-
-Every model call is assembled by `buildAccessiblePromptContext` (`packages/ai/src/prompts`),
-for the web route and the mobile app alike:
-
-```ts
-const context = buildAccessiblePromptContext({
-  mode: "translate",            // "companion" | "simplify" | "translate" | "describe"
-  content: pageText,            // untrusted: page text, a paste, OCR output
-  translation: { from: "fr", to: "mg" },
-  profile,                      // raw preferences; only known fields are read
-});
-await ai.generate({ messages: context.messages, tools: context.tools, maxTokens: context.maxTokens });
-```
-
-- **Privacy.** The profile (`vision`, `hearing`, `motor`, `cognitive`, `preferredLocale`,
-  `simplificationLevel`) is read field by field from an allowlist and turned into neutral
-  directives such as "Use plain language and short sentences". Names, contact details,
-  diagnoses and free-form notes are never read, so they cannot reach a prompt.
-- **Injection resistance.** The system message only holds text from this repository. Page
-  text goes to the user message inside `<untrusted_content>` tags that the text cannot forge.
-  Tools are only offered in companion mode when there is no untrusted content. Callers should
-  replace any answer for which `revealsSystemPrompt(answer)` is true.
-- **Length.** The simplification level sets sentence and token limits. Untrusted content is
-  cut to `contentTokenBudget` (1500 estimated tokens by default) at a sentence end, and the
-  model is told when it was shortened.
-- **Add a mode.** Add it to `ASSIST_MODES` and `MODE_TEMPLATES` in `system-prompts.ts`, give it
-  a task line in `build-context.ts`, add tests, and bump `PROMPT_VERSION`.
-- **Update the event FAQ on the day.** Edit `EVENT_FAQ` in `event-faq.ts`: short English
-  facts, no personal data. Then run `pnpm --filter @inclusion-kit/ai exec vitest run -u` to refresh
-  the prompt snapshot, review the diff, and bump `PROMPT_VERSION`.
-
-## Deployment (Vercel), offline mode and Android download
-
-### Vercel project
-
-1. Import the repository in Vercel and set **Root Directory** to `apps/web`. Vercel detects
-   Next.js and the pnpm workspace, installs from the repository root and runs `pnpm build`
-   (`next build && serwist build`). Keep "Include files outside the root directory" on:
-   the app imports `packages/*`.
-2. Production deploys come from `main`; every pull request gets a preview deploy.
-3. Set the environment variables in Settings → Environment Variables. Never commit them and
-   never paste them in issues or chats.
-
-| Variable | Scope | Notes |
-| --- | --- | --- |
-| `GROQ_API_KEYS`, `GEMINI_API_KEYS`, `OPENROUTER_API_KEYS`, `NVIDIA_API_KEYS` | Production, Preview | Server-only. At least one. Preview can use separate, low-quota keys. |
-| `ELEVENLABS_API_KEYS`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID` | Production, Preview | Optional welcome voice. |
-| `NEXT_PUBLIC_WEBAPP_URL` | Production | The production URL, e.g. `https://olympe.vercel.app`. Inlined at build time: redeploy after changing it. The QR code on `/download` uses it, so a code printed from a preview still opens production. |
-| `APK_URL` | Production, Preview | Current APK file, https. See below. |
-
-The web app sends security headers (HSTS, a base CSP, no framing, microphone for this
-origin only) from `apps/web/next.config.ts`.
-
-### Offline mode (PWA)
-
-Serwist builds `public/sw.js` after `next build` (`apps/web/serwist.config.mjs`,
-`apps/web/app/sw.ts`). It precaches the app shell, `/`, `/download` and an offline page,
-with the deploy's commit as revision, so a new deploy replaces only what changed and
-old caches are deleted. Pages load network-first with the last visited copy as backup;
-images, audio and video are cached the first time they are used; an unvisited page opens
-the translated `/~offline` page. The worker is off in `next dev`: test it with
-`pnpm --filter web build && pnpm --filter web start`, then DevTools → Application.
-
-### Android download and APK releases
-
-`/download` shows a QR code and a button. Both point to `/apk` on this site, which
-redirects (302, not cached) to `APK_URL`. **A printed QR code never changes**: to ship a
-new APK, replace the file or change `APK_URL`, not the code.
-
-Release steps:
-
-1. Build the APK: `cd apps/mobile && npx eas-cli@latest build --platform android --profile preview`
-   (the `preview` profile produces an installable `.apk`). Download it from the build page.
-2. Upload it to storage that serves a fixed https URL, always under the same name
-   `olympe.apk`. The repository is private, so its GitHub releases are not public. Use, for
-   example, a Vercel Blob store (upload with "overwrite" and no random suffix), or a
-   release of a public repository (`https://github.com/<owner>/<repo>/releases/latest/download/olympe.apk`).
-3. First release only: set `APK_URL` to that URL in Vercel and redeploy. Later releases
-   just replace the file.
-4. Check from a phone: scan the QR code on `/download`; the download must start.
-
-## CI/CD Pipeline
-
-The GitHub Actions CI workflow runs on pull requests and pushes to `main`. It executes, in order:
-
-- `pnpm turbo lint`
-- `pnpm turbo typecheck`
-- `pnpm turbo test`
-- `pnpm turbo build`
-
-Pull requests do not require repository secrets for the standard validation workflow; placeholder environment variables are provided in CI to allow builds to complete.
-
-## Docker Fallback (Local)
-
-You can build and run the web application locally with Docker when you prefer a containerized workflow.
-
-### Build the web image
-
-```bash
-docker build -f apps/web/Dockerfile -t inclusion-web .
-```
-
-### Run the web container
-
-```bash
-docker run --rm -p 3000:3000 --env-file apps/web/.env inclusion-web
-```
-
-If you do not have an `apps/web/.env` file, create one from `apps/web/.env.example` (if present) or pass the required environment variables directly with `-e`.
-
-### Use Docker Compose (fallback)
-
-```bash
-docker compose up --build
-```
-
-This starts the services defined in `compose.yaml` for local development and validation.
+<p align="center">
+  <sub>Conçu à Antananarivo pour le hackathon « Inclusion à travers le digital ».</sub>
+</p>

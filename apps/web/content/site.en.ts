@@ -1,6 +1,10 @@
 import type { SiteMessages } from "./site.fr";
 
 const site: SiteMessages = {
+  atlasSync: {
+    notSynced: "Progress not synced yet.",
+    rejected: "Some progress events were rejected.",
+  },
   meta: {
     title: "Olympe — digital made readable for everyone",
     description:
@@ -10,10 +14,9 @@ const site: SiteMessages = {
     home: "Olympe, back to top",
     nav: {
       howItWorks: "How it works",
+      signLanguage: "Learn",
       features: "Features",
       accessibility: "Accessibility",
-      audience: "Who it’s for",
-      faq: "Questions",
     },
     cta: "Open Olympe",
     openMenu: "Open menu",
@@ -33,7 +36,6 @@ const site: SiteMessages = {
     icons: {
       discover: "Discover the app",
       install: "Android install link",
-      faq: "Frequently asked questions",
       webapp: "Open the web app",
     },
     columns: {
@@ -46,13 +48,11 @@ const site: SiteMessages = {
       howItWorks: "How it works",
       features: "Features",
       accessibility: "Accessibility",
-      audience: "Who it’s for",
       webapp: "Open the web app",
       install: "Install on Android",
       comfort: "Reading comfort",
       login: "Open Olympe",
       city: "Antananarivo, Madagascar",
-      faq: "Frequently asked questions",
       languages: "French, Malagasy, English",
       privacy: "Privacy",
       noAccount: "No account required",
@@ -61,11 +61,10 @@ const site: SiteMessages = {
     madeAt: "Built at the “Inclusion through digital” hackathon",
   },
   services: {
-    watermark: "ACCESSIBLE",
     eyebrow: "Why Olympe",
     title: "Digital services still leave too many people behind",
     problem: "Text that is too small, instructions in a foreign language, a video without subtitles: one detail is enough to turn an online task into a wall.",
-    answer: "Olympe removes these barriers for people who are blind or have low vision, deaf, with reduced mobility or less at ease with reading, even on a modest phone and a fragile connection.",
+    answer: "Olympe removes these barriers for people who are blind or have low vision, who use sign language, with reduced mobility or less at ease with reading, even on a modest phone and a fragile connection.",
     waysTitle: "Three ways to read differently",
     waysIntro: "Listen, navigate and adjust the interface the way you need, with no account and no complicated setup.",
     items: {
@@ -84,7 +83,6 @@ const site: SiteMessages = {
     },
   },
   features: {
-    watermark: "COMFORT",
     previewTitle: "Comfort preview",
     largerText: "Larger text",
     highContrast: "High contrast",
@@ -106,12 +104,12 @@ const site: SiteMessages = {
     intro: "Olympe also supports people who communicate differently, or who don’t always have a network.",
     items: {
       assistant: {
-        title: "Hermès, an assistant that acts",
-        body: "Ask “make the text bigger” or “switch to Malagasy”: Hermès adjusts the interface for you.",
+        title: "An assistant that acts",
+        body: "Ask “make the text bigger” or “switch to Malagasy”: the assistant adjusts the interface for you.",
       },
       atlas: {
         title: "Learn sign language",
-        body: "Atlas offers short lessons: alphabet, greetings, emergencies and everyday phrases.",
+        body: "Short lessons: alphabet, greetings, emergencies and everyday phrases.",
       },
       offline: {
         title: "Works offline",
@@ -144,41 +142,6 @@ const site: SiteMessages = {
       },
     },
   },
-  scenarios: {
-    title: "Designed for real-life situations",
-    items: {
-      lowVision: {
-        name: "Failing eyesight",
-        role: "Read aloud",
-        content: "Text gets bigger, contrast gets stronger, and the page is read aloud when the eyes get tired.",
-      },
-      deaf: {
-        name: "Deaf person",
-        role: "Subtitles and sign language",
-        content: "Videos are subtitled, and Atlas helps family and friends learn their first signs.",
-      },
-      mobility: {
-        name: "Reduced mobility",
-        role: "Navigation without a mouse",
-        content: "Every action works with the keyboard or the voice, with no precise gesture and no tiny button.",
-      },
-      literacy: {
-        name: "Less at ease with reading",
-        role: "Plain language",
-        content: "One sentence, one idea: the assistant rewrites a complicated text and reads it aloud.",
-      },
-      network: {
-        name: "Unreliable network",
-        role: "Lite and offline mode",
-        content: "On a slow connection, media gets lighter and the essentials stay available without a network.",
-      },
-      malagasy: {
-        name: "Malagasy speaker",
-        role: "Three languages",
-        content: "The interface switches between French, Malagasy and English in one tap or with a simple request.",
-      },
-    },
-  },
   faq: {
     title: "Frequently asked questions",
     intro: "What to know before opening Olympe for the first time.",
@@ -203,7 +166,7 @@ const site: SiteMessages = {
       },
       data: {
         question: "What happens to my settings and data?",
-        answer: "Your reading preferences stay on your device. Nothing describes your health or disability, and none of this is sent to the assistant.",
+        answer: "Your reading preferences stay on your device. Nothing describes your health or personal situation, and none of this is sent to the assistant.",
       },
       install: {
         question: "How do I install the app on Android?",
@@ -288,6 +251,12 @@ const site: SiteMessages = {
     unavailable: "The Android app isn’t published yet. Meanwhile, the web version does the same in the browser.",
     back: "Back to home",
     metaTitle: "Android install — Olympe",
+    heroTitle: "Olympe, in your pocket",
+    heroText: "Conversations as captions, your sentences spoken aloud and sign language lessons, even offline.",
+    fileInfo: "APK file of about 120 MB. Wi-Fi recommended.",
+    qrHint: "On a computer? Scan this code with your phone’s camera.",
+    featuresTitle: "In the app",
+    features: ["Live captions of conversations", "Type a sentence and have it spoken aloud", "Sign language lessons", "The essentials work offline"],
   },
   profileNotes: {
     label: "My notes",
@@ -315,7 +284,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Ask Hermès",
+    label: "Ask the assistant",
     placeholder: "E.g. make the text bigger, read this page",
     send: "Send",
     sending: "Sending…",
@@ -325,8 +294,8 @@ const site: SiteMessages = {
     noSpeech: "Reading aloud isn’t available in this browser.",
     done: "Done.",
     notUnderstood: "I didn’t understand. Try “make the text bigger”, “switch to Malagasy” or “read this page”.",
-    unavailable: "Hermès isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
-    fallbackDone: "Done. Hermès isn’t fully available right now, but this command always works.",
+    unavailable: "The assistant isn’t available right now. Try “make the text bigger”, “switch to Malagasy” or “read this page”: these commands always work.",
+    fallbackDone: "Done. The assistant isn’t fully available right now, but this command always works.",
   },
   offlinePage: {
     metaTitle: "Offline — Olympe",
@@ -344,8 +313,8 @@ const site: SiteMessages = {
       {
         title: "Without an account",
         items: [
-          "Your reading settings (text size, contrast, font, palette) and your Atlas progress stay in your browser or phone.",
-          "Nothing else is sent to our servers, except what you ask for yourself: a question to Hermès, a dictation or the welcome voice (see below).",
+          "Your reading settings (text size, contrast, font, palette) and your sign language progress stay in your browser or phone.",
+          "Nothing else is sent to our servers, except what you ask for yourself: a question to the assistant, a dictation or the welcome voice (see below).",
         ],
       },
       {
@@ -354,15 +323,16 @@ const site: SiteMessages = {
           "We keep your name, your email address and your password in an encrypted form that cannot be read back.",
           "To protect your account, each sign-in session keeps its date, IP address and browser type. A session expires after 7 days.",
           "If you add a passkey, we keep its public key only. With Google, we receive your name and email address.",
-          "Your reading settings are saved in your account so they follow you across devices. Atlas progress stays on your device for now.",
-          "We never ask for or keep any information about your health or disability.",
+          "Your reading settings are saved in your account so they follow you across devices. Your sign language progress (completed lessons, XP, learned signs) is saved there too.",
+          "We never ask for or keep any information about your health or personal situation.",
         ],
       },
       {
-        title: "Hermès, dictation and voice",
+        title: "Assistant, dictation and voice",
         items: [
-          "Text sent to Hermès goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
+          "Text sent to the assistant goes to an AI provider (Groq, Google Gemini, OpenRouter or NVIDIA) to get the answer. Olympe does not keep it.",
           "A dictation recording goes to Groq to be transcribed, then Olympe forgets it.",
+          "Live captions in the mobile app send the audio the same way, in slices of a few seconds. Once offline transcription is downloaded, nothing leaves the phone. Tell the people around you before transcribing them.",
           "The welcome voice is produced by ElevenLabs from a fixed text.",
           "These services apply their own rules. Do not send them sensitive personal information.",
         ],

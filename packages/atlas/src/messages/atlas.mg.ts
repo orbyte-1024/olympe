@@ -4,7 +4,7 @@ import type { AtlasMessages } from "./atlas.fr";
 // To be proofread by a native Malagasy speaker before release.
 const atlas: AtlasMessages = {
   meta: {
-    title: "Atlas — Mianatra ny teny sy ny fiteny ampiasaina",
+    title: "Mianatra ny fiteny tanana",
     description:
       "Lalao hamianatra ny teny sy ny fiteny ampiasaina : lesona, fanadinana sy fampandrosoana XP.",
   },
@@ -91,6 +91,10 @@ const atlas: AtlasMessages = {
     backToPath: "Hodidina amin'ny lalana",
     replay: "Hanomboka ny lesona indray",
   },
+  sync: {
+    notSynced: "Mbola tsy voarindra ny fandrosoanao.",
+    rejected: "Nisy hetsika sasany momba ny fandrosoana nolavina.",
+  },
   common: {
     offline:
       "Tsy misy aterineto ianao: ny fampandrosoanao dia tehirizina amin'ity endrika ity.",
@@ -99,6 +103,7 @@ const atlas: AtlasMessages = {
     progressLoadError: "Tsy voavaky ny fampandrosoana voatahiry.",
     progressSaveError: "Tsy voatahiry amin'ity fitaovana ity ny fampandrosoana.",
     accessibilityLoadError: "Tsy voavaky ny fikirana.",
+    retry: "Andramo indray",
     cancel: "Aoka",
   },
   accessibility: {

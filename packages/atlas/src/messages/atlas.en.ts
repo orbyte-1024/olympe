@@ -3,7 +3,7 @@ import type { AtlasMessages } from "./atlas.fr";
 // Shared Atlas interface copy for English.
 const atlas: AtlasMessages = {
   meta: {
-    title: "Atlas — Learn sign language",
+    title: "Learn sign language",
     description:
       "An interactive path to learn sign language: lessons, exercises and XP progression.",
   },
@@ -90,6 +90,10 @@ const atlas: AtlasMessages = {
     backToPath: "Back to the path",
     replay: "Restart the lesson",
   },
+  sync: {
+    notSynced: "Progress not synced yet.",
+    rejected: "Some progress events were rejected.",
+  },
   common: {
     offline: "You are offline: your progress stays saved on this device.",
     draftLegend: "Draft, not validated",
@@ -97,6 +101,7 @@ const atlas: AtlasMessages = {
     progressLoadError: "Saved progress could not be loaded from this device.",
     progressSaveError: "Progress could not be saved on this device.",
     accessibilityLoadError: "Accessibility settings could not be read.",
+    retry: "Retry",
     cancel: "Cancel",
   },
   accessibility: {

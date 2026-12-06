@@ -10,8 +10,10 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 // Values mirror the runtime contracts: apps/web/lib/preferences.ts,
@@ -181,6 +183,8 @@ export const atlasProgress = pgTable(
       .$type<AtlasReviewItem[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    /** Bumped on every sync that changes the row: the `serverVersion` of the sync contract. */
+    version: integer("version").notNull().default(0),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow()
@@ -191,6 +195,25 @@ export const atlasProgress = pgTable(
     check("atlas_progress_level_positive", sql`${table.level} >= 1`),
     check("atlas_progress_streak_order", sql`${table.streakLongest} >= ${table.streakCurrent}`),
   ],
+);
+
+/**
+ * Atlas sync events already processed, for idempotency: a replayed event id gets the same
+ * answer and is never applied twice. Only ids, type and outcome: no answers are stored.
+ */
+export const atlasProgressEvents = pgTable(
+  "atlas_progress_events",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id").notNull(),
+    type: text("type").notNull(),
+    /** Null when the event was applied; the rejection code otherwise. */
+    rejectedCode: text("rejected_code"),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.eventId] })],
 );
 
 /**

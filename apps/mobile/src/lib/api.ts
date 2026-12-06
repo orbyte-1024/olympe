@@ -24,7 +24,7 @@ export const authClient = createAuthClient({
   baseURL: API_BASE_URL,
   plugins: [
     // Same scheme as app.json, which the server lists in its trusted origins.
-    expoClient({ scheme: 'mobile', storagePrefix: 'olympe', storage: SecureStore }),
+    expoClient({ scheme: 'olympe', storagePrefix: 'olympe', storage: SecureStore }),
     emailOTPClient(),
     anonymousClient(),
   ],
@@ -47,7 +47,7 @@ export const networkStats = {
   },
 };
 
-const countingFetch: typeof fetch = async (input, init) => {
+export const countingFetch: typeof fetch = async (input, init) => {
   const started = Date.now();
   stats = { ...stats, requests: stats.requests + 1 };
   listeners.forEach((listener) => listener());

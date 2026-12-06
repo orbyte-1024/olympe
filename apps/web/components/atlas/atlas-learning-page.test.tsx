@@ -1,8 +1,19 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createLessonSession } from "@olympe/atlas";
 import { useAtlasProgress } from "@/lib/atlas-progress";
 import { AtlasLearningPage } from "./atlas-learning-page";
 import { renderWithI18n } from "./test-utils";
+
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+
+vi.mock("@/lib/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/preferences")>();
+  return {
+    ...actual,
+    useReducedMotionPreference: () => motionPreference.reduced,
+  };
+});
 
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
@@ -20,6 +31,11 @@ vi.mock("next/navigation", async (importOriginal) => {
 
 describe("AtlasLearningPage", () => {
   beforeEach(() => {
+    motionPreference.reduced = false;
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
     localStorage.clear();
     useAtlasProgress.getState().reset();
     localStorage.clear();
@@ -51,6 +67,103 @@ describe("AtlasLearningPage", () => {
         "aria-valuenow",
       ),
     ).toBe("0");
+  });
+
+  it("shows a retry action when offline", async () => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    renderWithI18n(<AtlasLearningPage />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Vous êtes hors ligne : votre progression reste enregistrée sur cet appareil.",
+        ),
+      ).toBeTruthy();
+    });
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
+  });
+
+  it("moves keyboard focus to the current question, feedback, and next question", () => {
+    renderWithI18n(<AtlasLearningPage />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+    );
+    expect(document.querySelector('[data-atlas-motion="slide"]')).toBeTruthy();
+    for (let index = 0; index < 3; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Étudier" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: index === 2 ? "Commencer les exercices" : "Signe suivant",
+        }),
+      );
+    }
+
+    const firstQuestion = screen.getByRole("heading", { level: 3 });
+    expect(document.activeElement).toBe(firstQuestion);
+    expect(firstQuestion.getAttribute("aria-live")).toBe("polite");
+
+    fireEvent.click(screen.getByRole("button", { name: "Eau" }));
+    const feedback = screen.getByRole("status");
+    expect(document.querySelector('[data-atlas-motion="feedback"]')).toBeTruthy();
+    expect(document.activeElement).toBe(feedback);
+    expect(feedback.getAttribute("aria-live")).toBe("polite");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bonjour" }));
+    expect(document.activeElement).toBe(screen.getByRole("status"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+    const nextQuestion = screen.getByRole("heading", { level: 3 });
+    expect(nextQuestion).not.toBe(firstQuestion);
+    expect(document.activeElement).toBe(nextQuestion);
+  });
+
+  it("uses immediate state changes and skips the completion celebration for reduced motion", () => {
+    motionPreference.reduced = true;
+    useAtlasProgress.getState().startLesson("lesson-greetings-1");
+    useAtlasProgress.setState({
+      session: {
+        ...createLessonSession("lesson-greetings-1"),
+        phase: "summary",
+      },
+    });
+
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(document.querySelector('[data-atlas-motion="slide"]')).toBeNull();
+    expect(document.querySelector('[data-atlas-motion="reduced"]')).toBeTruthy();
+    expect(document.querySelector("[data-atlas-celebration]")).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Leçon terminée !" }).getAttribute("aria-live"),
+    ).toBe("polite");
+  });
+
+  it("omits question and feedback transitions when reduced motion is enabled", () => {
+    motionPreference.reduced = true;
+    renderWithI18n(<AtlasLearningPage />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+    );
+    expect(document.querySelector('[data-atlas-motion="slide"]')).toBeNull();
+    expect(document.querySelector('[data-atlas-motion="reduced"]')).toBeTruthy();
+
+    for (let index = 0; index < 3; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Étudier" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: index === 2 ? "Commencer les exercices" : "Signe suivant",
+        }),
+      );
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Eau" }));
+    expect(screen.getByRole("status")).toBeTruthy();
+    expect(document.querySelector('[data-atlas-motion="feedback"]')).toBeNull();
   });
 
   it("reveals only marked draft placeholders and completes an accessible lesson", () => {
