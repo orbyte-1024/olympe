@@ -72,7 +72,7 @@ function createAuth() {
     // table) if auth ever runs on many concurrent instances.
     rateLimit: {
       enabled: true,
-      storage: "database",
+      storage: process.env.AUTH_RATE_LIMIT_STORAGE === "memory" ? "memory" : "database",
       window: 60,
       max: 100,
       customRules: {
