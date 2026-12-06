@@ -1,5 +1,6 @@
-import { parseCommands } from '@inclusion-kit/ai/commands';
 import type { AssistantAction, AssistantResponse } from '@olympe/contracts';
+
+import { localCommands, type LocalModel } from './local-llm-core';
 
 export type Locale = 'fr' | 'mg' | 'en';
 export type TextSize = 's' | 'm' | 'l';
@@ -23,9 +24,9 @@ const REPLIES: Record<Locale, { done: string; unknown: string }> = {
   },
 };
 
-/** Hestia: answers on the phone, with no network, from the shared fr, mg and en command parser. */
-export function answerOnDevice(message: string, locale: Locale): HermesAnswer {
-  const actions = parseCommands(message);
+/** Hestia: answers on the phone, with no network: the local model when installed, else the shared fr, mg and en parser. */
+export async function answerOnDevice(message: string, locale: Locale, model: LocalModel | null = null): Promise<HermesAnswer> {
+  const actions = await localCommands(message, model);
   return { reply: actions.length ? REPLIES[locale].done : REPLIES[locale].unknown, actions, source: 'device' };
 }
 
@@ -35,12 +36,15 @@ export async function askHermes(
   locale: Locale,
   online: boolean,
   ask: (body: { message: string; locale: Locale }) => Promise<AssistantResponse>,
+  /** Loaded only when the phone answers, so an online request never pays for the model. */
+  localModel: () => Promise<LocalModel | null> = async () => null,
 ): Promise<HermesAnswer> {
-  if (!online) return answerOnDevice(message, locale);
+  const onDevice = async () => answerOnDevice(message, locale, await localModel().catch(() => null));
+  if (!online) return onDevice();
   try {
     return await ask({ message, locale });
   } catch {
-    return answerOnDevice(message, locale);
+    return onDevice();
   }
 }
 

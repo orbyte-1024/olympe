@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { LocalModelCard } from '@/components/local-model-card';
 import { VoiceDictation } from '@/components/voice-dictation';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,6 +17,7 @@ import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
 import { atlasTextStyle } from '@/lib/atlas-theme';
 import { applyHermesActions } from '@/lib/hermes';
 import { askHermes, type HermesAnswer } from '@/lib/hermes-core';
+import { loadLocalModel } from '@/lib/local-llm';
 import { atlasMessage } from '@/lib/atlas-i18n';
 
 const HERO_BACKGROUND = require('../../assets/images/hero-bg.png');
@@ -100,7 +102,7 @@ export default function HomeScreen() {
     const message = request.trim();
     if (!message || asking) return;
     setAsking(true);
-    const result = await askHermes(message, atlasSettings.locale, connection.online, (body) => api.assistant(body));
+    const result = await askHermes(message, atlasSettings.locale, connection.online, (body) => api.assistant(body), loadLocalModel);
     setAsking(false);
     setAnswer(result);
     const openAnswer = faq?.find((item) => item.key === open)?.answer;
@@ -206,6 +208,8 @@ export default function HomeScreen() {
             </Text>
           )}
         </View>
+
+        <LocalModelCard />
 
         {!connection.online && (
           <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
