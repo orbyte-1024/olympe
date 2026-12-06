@@ -5,7 +5,9 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
+      "dependsOn": [
+        "^typecheck"
+      ],
       "outputs": []
     },
     "test": {
@@ -13,8 +15,16 @@
       "cache": false
     },
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**", ".output/**"],
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**",
+        "build/**",
+        ".output/**"
+      ],
       "env": [
         "DATABASE_URL",
         "BETTER_AUTH_SECRET",
@@ -32,7 +42,9 @@
         "NVIDIA_API_KEYS",
         "NEXT_PUBLIC_WEBAPP_URL",
         "APK_URL",
-        "NODE_ENV"
+        "NODE_ENV",
+        "DATABASE_URL_UNPOOLED",
+        "AUTH_RATE_LIMIT_STORAGE"
       ]
     },
     "dev": {
