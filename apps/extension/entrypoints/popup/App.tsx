@@ -62,10 +62,11 @@ export default function App() {
       try {
         // activeTab grants this tab only, and only because the user opened the popup on it.
         await browser.scripting.executeScript({ target: { tabId: tab!.id! }, files: [CONTENT_SCRIPT] });
-        setTabId(tab!.id);
         const report = (await send(tab!.id!, { type: "olympe:subtitles" })) as SubtitleReport;
         setSubtitles(report);
         setVideoIndex(report.index ?? Math.max(0, report.videos.findIndex((video) => video.playing)));
+        // Set last: a known tab means the page was scanned, so the empty state never flashes while loading.
+        setTabId(tab!.id);
       } catch {
         // Browser pages (chrome://, the web store, PDF viewer) refuse scripts.
         setRestricted(true);
@@ -166,14 +167,6 @@ export default function App() {
         <p className="hint" id="subtitles-hint">
           {t.subtitlesHint}
         </p>
-        {!restricted && subtitles.videos.length === 0 && (
-          <div className="row">
-            <p className="hint grow">{t.noVideo}</p>
-            <button type="button" className="secondary" onClick={() => void lookAgain()}>
-              {t.lookAgain}
-            </button>
-          </div>
-        )}
         {subtitles.videos.length > 1 && (
           <fieldset disabled={live}>
             <legend className="sr-only">{t.video}</legend>
@@ -347,6 +340,15 @@ export default function App() {
           />
         </label>
       </details>
+
+      {tabId !== undefined && subtitles.videos.length === 0 && (
+        <footer className="row">
+          <p className="hint grow">{t.noVideo}</p>
+          <button type="button" className="secondary" onClick={() => void lookAgain()}>
+            {t.lookAgain}
+          </button>
+        </footer>
+      )}
     </main>
   );
 }
