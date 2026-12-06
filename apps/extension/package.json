@@ -2,6 +2,7 @@
   "name": "extension",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Olympe automatic video subtitles browser extension",
   "type": "module",
   "scripts": {
