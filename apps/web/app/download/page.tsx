@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Captions, Hand, MessageSquareText, WifiOff, type LucideIcon } from "lucide-react";
 import QRCode from "qrcode";
 import { apkUrl } from "@/lib/apk";
+import { SoftBackdrop } from "@/components/ui/soft-backdrop";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("installPage");
@@ -35,28 +36,24 @@ export default async function DownloadPage() {
   const features = t.raw("features") as string[];
 
   return (
-    <main className="relative min-h-svh overflow-hidden bg-background">
-      <div aria-hidden="true" className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]"
-      />
+    <main className="relative isolate min-h-svh overflow-hidden">
+      <SoftBackdrop name="robust" />
 
       <div className="relative mx-auto flex min-h-svh w-full max-w-[1440px] flex-col justify-end px-4 pt-8 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.9fr)] lg:items-center lg:gap-16 lg:px-16 lg:py-12">
-        <section aria-labelledby="download-hero-title" className="flex flex-col justify-end px-2 pb-7 pt-12 text-white sm:px-6 lg:justify-center lg:pb-0">
+        <section aria-labelledby="download-hero-title" className="flex flex-col justify-end px-2 pb-7 pt-12 sm:px-6 lg:justify-center lg:pb-0">
           <Link
             href="/"
-            className={`mb-9 w-fit rounded-full border border-white/40 bg-black/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm ${focusRing} focus-visible:outline-white`}
+            className={`mb-9 w-fit rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-semibold text-foreground backdrop-blur-sm ${focusRing} focus-visible:outline-ring`}
           >
             ← Olympe
           </Link>
           <h1
             id="download-hero-title"
-            className="max-w-2xl font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl lg:text-6xl"
+            className="max-w-2xl font-serif text-5xl font-extrabold leading-[0.95] tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl"
           >
             {t("heroTitle")}
           </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{t("heroText")}</p>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">{t("heroText")}</p>
         </section>
 
         <section

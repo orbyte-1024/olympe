@@ -42,6 +42,7 @@ import {
   type RefObject,
 } from "react";
 import Link from "next/link";
+import { SoftBackdrop } from "@/components/ui/soft-backdrop";
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings";
 import { SignMedia } from "@/components/atlas/sign-media";
 import { useAtlasProgress } from "@/lib/atlas-progress";
@@ -161,13 +162,8 @@ function AtlasFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("atlas");
 
   return (
-    <main className="relative min-h-svh overflow-hidden bg-background text-foreground">
-      {/* The landscape behind the whole app; fixed because Atlas pages scroll. */}
-      <div aria-hidden="true" className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]"
-      />
+    <main className="relative isolate min-h-svh overflow-hidden text-foreground">
+      <SoftBackdrop name="understandable" />
       <div className="relative z-10">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
           <Link
@@ -330,7 +326,7 @@ function LearningPath({
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pb-16 pt-9 sm:gap-9 sm:px-6 sm:pt-12">
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl">
+        <h1 className="font-serif text-5xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-6xl">
           {t("path.title")}
         </h1>
       </header>
@@ -556,7 +552,7 @@ function LessonPlayer({
 
       <header className="space-y-3">
         <h1
-          className="font-serif text-3xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-white sm:text-4xl"
+          className="font-serif text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] focus-visible:outline-2 focus-visible:outline-ring sm:text-5xl"
         >
           {lesson.title[locale]}
         </h1>

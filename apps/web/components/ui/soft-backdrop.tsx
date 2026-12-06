@@ -33,9 +33,9 @@ export function Flower({ color, className = "" }: { color: string; className?: s
 type Placement = { className: string; color: (typeof FLOWER_COLORS)[number] }
 
 const DEFAULT_FLOWERS: Placement[] = [
-  { className: "left-[8%] top-[18%]", color: FLOWER_COLORS[0] },
-  { className: "right-[9%] top-[24%]", color: FLOWER_COLORS[1] },
-  { className: "left-[12%] bottom-[14%]", color: FLOWER_COLORS[2] },
+  { className: "right-[3%] top-[9%] hidden sm:block", color: FLOWER_COLORS[0] },
+  { className: "right-[2%] top-[62%] hidden lg:block", color: FLOWER_COLORS[1] },
+  { className: "left-[2%] bottom-[4%]", color: FLOWER_COLORS[2] },
 ]
 
 /**

@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Hand, SlidersHorizontal, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "next/link"
+import { SoftBackdrop } from "@/components/ui/soft-backdrop";
 import { useTranslations } from "next-intl";
 import { AccessibilitySettings, openComfortPanel } from "@/components/ui/AccessibilitySettings";
 import { authClient } from "@/lib/auth-client";
@@ -17,7 +18,8 @@ export function AppHub() {
   const signedIn = Boolean(authClient.useSession().data);
 
   return (
-    <main className="min-h-svh bg-background text-foreground">
+    <main className="relative isolate min-h-svh text-foreground">
+      <SoftBackdrop name="operable" />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-5 sm:px-6">
         <Link href="/" className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-base font-medium ${focusRing}`}>
           <ArrowLeft aria-hidden="true" className="size-4" />
@@ -36,7 +38,7 @@ export function AppHub() {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+        <h1 className="font-serif text-5xl font-extrabold leading-[0.95] tracking-[-0.04em] tracking-tight sm:text-5xl">{t("title")}</h1>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <LiveCaptions />
