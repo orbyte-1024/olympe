@@ -8,7 +8,6 @@ import styles from "@/app/landing-sections.module.css";
 import { ApiError, createApiClient, type AssistantAction } from "@olympe/contracts";
 import type { Locale } from "@/lib/locale";
 import { getPreferences, setPreferences, TEXT_SIZES } from "@/lib/preferences";
-import { VoiceDictation } from "@/components/voice/VoiceDictation";
 import { setLocaleCookie } from "./LanguageSwitcher";
 
 // Same origin, one attempt: the user is waiting and can resend.
@@ -129,7 +128,6 @@ export function AssistantForm() {
           onChange={(event) => setMessage(event.currentTarget.value)}
         />
       </label>
-      <VoiceDictation inputId="assistant-message" value={message} onChange={setMessage} maxLength={1000} />
       <div className={styles.assistantActions}>
         <button type="submit" className={styles.assistantButton} disabled={busy}>
           {busy ? t("sending") : t("send")}

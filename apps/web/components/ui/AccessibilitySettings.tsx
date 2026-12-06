@@ -6,10 +6,9 @@ import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
 import { AssistantForm } from "./AssistantForm";
-import { VoiceDictation } from "@/components/voice/VoiceDictation";
 import { isProfileOn, toggleProfile, type ProfileId } from "@/lib/accessibility-profiles";
 import { setProfileNotes, useProfileNotes } from "@/lib/profile-notes";
-import { setPreferences, TEXT_SIZES, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
+import { DEFAULTS, setPreferences, TEXT_SIZES, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
 const PROFILE_IDS: ProfileId[] = ["lowVision", "dyslexia", "motion"];
 const PALETTES: ColorPalette[] = ["neutral", "protanopia", "deuteranopia", "tritanopia"];
@@ -49,7 +48,20 @@ export function AccessibilitySettings() {
         <span className={styles.settingsSummaryLabel} aria-hidden="true">{t("short")}</span>
       </summary>
       <div className={styles.settingsInner}>
-        <p className={styles.settingsTitle}>{t("open")}</p>
+        <div className={styles.settingsHeader}>
+          <p className={styles.settingsTitle}>{t("open")}</p>
+          <button
+            type="button"
+            className={styles.settingsClose}
+            onClick={() => {
+              if (!settingsRef.current) return;
+              settingsRef.current.open = false;
+              settingsRef.current.querySelector("summary")?.focus();
+            }}
+          >
+            {t("hide")}
+          </button>
+        </div>
 
         <fieldset className={styles.settingsGroup}>
           <legend className={styles.settingsLegend}>{t("profiles")}</legend>
@@ -89,10 +101,7 @@ export function AccessibilitySettings() {
                   checked={preferences.textSize === size}
                   onChange={() => setPreferences({ textSize: size })}
                 />
-                <span data-size={size} aria-hidden="true">
-                  A
-                </span>
-                <span className={styles.visuallyHidden}>{t(SIZE_LABELS[size])}</span>
+                <span data-size={size}>{t(SIZE_LABELS[size])}</span>
               </label>
             ))}
           </div>
@@ -160,8 +169,10 @@ export function AccessibilitySettings() {
           <p id="profile-notes-hint" className={styles.assistantReply}>
             {tNotes("hint")}
           </p>
-          <VoiceDictation inputId="profile-notes" value={notes} onChange={setProfileNotes} maxLength={500} />
         </div>
+        <button type="button" className={styles.settingsReset} onClick={() => setPreferences(DEFAULTS)}>
+          {t("reset")}
+        </button>
         <AssistantForm />
       </div>
     </details>
