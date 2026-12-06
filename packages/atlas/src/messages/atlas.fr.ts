@@ -58,6 +58,7 @@ const atlas = {
     secondAngle: "Deuxième angle",
     primaryAngle: "Angle principal",
     demonstration: "Démonstration du signe {word}",
+    watchOnYouTube: "Regarder le signe {word} sur YouTube",
   },
   exercises: {
     heading: "Exercice",

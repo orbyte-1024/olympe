@@ -61,6 +61,7 @@ const atlas: AtlasMessages = {
     secondAngle: "Andininy faharoa",
     primaryAngle: "Andininy voalohany",
     demonstration: "Fampisehoana ny famantarana {word}",
+    watchOnYouTube: "Hijery ny famantarana {word} ao amin'ny YouTube",
   },
   exercises: {
     heading: "Fanadinana",

@@ -120,6 +120,11 @@ describe('lessonMediaAssets', () => {
     expect(assets.every((asset) => asset.url.startsWith('https://media.test/'))).toBe(true);
   });
 
+  it('skips YouTube embeds that the player streams instead of downloading', () => {
+    const lesson = atlasCurriculum.lessons.find((item) => item.id === 'lesson-malagasy-1')!;
+    expect(lessonMediaAssets(lesson, atlasCurriculum)).toEqual([]);
+  });
+
   it('includes sign choices used by a lesson exercise even when they are from another lesson', () => {
     const { curriculum } = dependencies();
     const lesson = curriculum.lessons.find((item) => item.id === 'lesson-greetings-2')!;
