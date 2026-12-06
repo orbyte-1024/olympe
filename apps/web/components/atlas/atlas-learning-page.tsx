@@ -1474,7 +1474,7 @@ export function MatchPairsExercise({
 
       <div className="grid gap-6 sm:grid-cols-2">
         <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
-          <legend className="mb-2 font-medium">
+          <legend className="mb-2 font-medium break-words" style={{ overflowWrap: "anywhere" }}>
             {t("exercises.matchSignsLegend")}
           </legend>
           {signs.map((pair, index) => {
@@ -1545,7 +1545,7 @@ export function MatchPairsExercise({
                 </div>
                 <p
                   className={cn(
-                    "flex min-h-6 items-center gap-2 text-sm font-medium",
+                    "flex min-h-6 flex-wrap items-center gap-2 text-sm font-medium",
                     state === "matched" && "text-success",
                     state === "selected" && "text-brand",
                     state === "incorrect" && "text-destructive",
@@ -1562,7 +1562,7 @@ export function MatchPairsExercise({
                   ) : (
                     <Circle aria-hidden="true" className="size-4 shrink-0" />
                   )}
-                  <span>
+                  <span className="min-w-0 break-words" style={{ overflowWrap: "anywhere" }}>
                     {state === "matched"
                       ? t("exercises.matchPairMatched")
                       : stateText}
@@ -1577,7 +1577,7 @@ export function MatchPairsExercise({
                       current === pair.id ? null : pair.id,
                     )
                   }
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-foreground hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-foreground hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Play aria-hidden="true" className="size-4" />
                   {playing
@@ -1606,7 +1606,7 @@ export function MatchPairsExercise({
         </fieldset>
 
         <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
-          <legend className="mb-2 font-medium">
+          <legend className="mb-2 font-medium break-words" style={{ overflowWrap: "anywhere" }}>
             {t("exercises.matchWordsLegend")}
           </legend>
           {words.map((pair) => {
@@ -1646,7 +1646,7 @@ export function MatchPairsExercise({
                 onDragLeave={() => setDropTargetId(null)}
                 onDrop={(event) => handleDrop(event, pair.id)}
                 className={cn(
-                  "flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card/80 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
+                  "flex min-h-12 w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/80 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
                   selected && "border-brand bg-brand-soft",
                   matched && "border-success bg-success/10 text-success",
                   incorrect && "border-destructive bg-destructive/10 text-destructive",
@@ -1654,18 +1654,22 @@ export function MatchPairsExercise({
                   incorrect && !reducedMotion && styles.matchShake,
                 )}
               >
-                <span>{pair.label[locale]}</span>
+                <span className="min-w-0 flex-1 break-words" style={{ overflowWrap: "anywhere" }}>
+                  {pair.label[locale]}
+                </span>
                 <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium">
                   {state === "matched" ? (
-                    <CircleCheck aria-hidden="true" className="size-4" />
+                    <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
                   ) : state === "incorrect" ? (
-                    <CircleX aria-hidden="true" className="size-4" />
+                    <CircleX aria-hidden="true" className="size-4 shrink-0" />
                   ) : state === "selected" ? (
-                    <CircleDot aria-hidden="true" className="size-4" />
+                    <CircleDot aria-hidden="true" className="size-4 shrink-0" />
                   ) : (
-                    <Circle aria-hidden="true" className="size-4" />
+                    <Circle aria-hidden="true" className="size-4 shrink-0" />
                   )}
-                  <span>{state === "matched" ? t("exercises.matchPairMatched") : stateText}</span>
+                  <span className="break-words" style={{ overflowWrap: "anywhere" }}>
+                    {state === "matched" ? t("exercises.matchPairMatched") : stateText}
+                  </span>
                 </span>
               </button>
             );

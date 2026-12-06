@@ -896,4 +896,39 @@ describe("AtlasLearningPage", () => {
       }
     }
   });
+
+  it("prevents status text overflow in matching chips with long labels", () => {
+    const exercise = getMatchingExercise();
+    const longWord = "A".repeat(35);
+    const longStatus = "Voafaritra tsara ny paire manan-danja indrindra";
+    const longExercise = {
+      ...exercise,
+      id: "test-overflow-match",
+      pairs: exercise.pairs.map((pair) => ({
+        ...pair,
+        label: { fr: longWord, en: longWord, mg: longWord },
+      })),
+    };
+    const { container } = renderMatchingExercise(longExercise);
+
+    const wordChips = container.querySelectorAll<HTMLButtonElement>(
+      'button[data-match-side="word"]',
+    );
+    expect(wordChips.length).toBeGreaterThan(0);
+    for (const chip of wordChips) {
+      // The word and status should be wrapped in containers that allow wrapping
+      const wordSpan = chip.querySelector("span");
+      expect(wordSpan).not.toBeNull();
+      expect(chip.className).toContain("flex-wrap");
+    }
+
+    // Verify the sign status paragraph also allows wrapping
+    const signStatuses = container.querySelectorAll<HTMLParagraphElement>(
+      'p[data-match-state]',
+    );
+    expect(signStatuses.length).toBeGreaterThan(0);
+    for (const p of signStatuses) {
+      expect(p.className).toContain("flex-wrap");
+    }
+  });
 });
