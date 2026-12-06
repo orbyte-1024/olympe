@@ -31,8 +31,6 @@ const atlas: AtlasMessages = {
     start: "Hanomboka",
     continue: "Hankany",
     replay: "Hiverina amin'ny lesona",
-    draftNotice:
-      "Ohatra fotsiny : tsy mbola nankafy tamin'ny mpikabary ny famantarana ireo.",
     empty: "Tsy misy lesona eo an-kavina ankehitriny.",
   },
   lesson: {
@@ -41,20 +39,15 @@ const atlas: AtlasMessages = {
     study: "Hianarana",
     reveal: "Hiseho ny famantarana",
     gestureTitle: "Famintinana ny fihetsika",
-    draftBadge: "Takelaka",
     signPosition: "Famantarana {current} amin'ny {total}",
     nextSign: "Famantarana manaraka",
     startExercises: "Hanomboka ny fanadinana",
     progressLabel: "Fampandrosoana lesona",
     heading: "Lesona",
-    draftGesturePending:
-      "Afenina ny famaritana ny fihetsika mandra-pankatoavan'ny mpanasonia azy.",
   },
   media: {
-    placeholderBadge: "Placeholder",
-    placeholderNote:
-      "Ohatra fotsiny : hampidirina ny vidin'ny famantarana rehefa voankafy amin'ny mpikabary.",
-    placeholderFor: "Santionan'ny famantarana tsy mbola voamarina ho an'ny {word}",
+    placeholderNote: "Tsy mbola misy vidéo fampisehoana ho an'ity famantarana ity.",
+    placeholderFor: "Famantarana {word} tsy misy vidéo fampisehoana",
     unavailable: "Tsy misy media eo an-kavina ankehitriny.",
     replay: "Hiverina",
     slowMotion: "Amin'ny fomba aina",

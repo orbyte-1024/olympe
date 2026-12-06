@@ -30,8 +30,6 @@ const atlas: AtlasMessages = {
     start: "Start",
     continue: "Continue",
     replay: "Review the lesson",
-    draftNotice:
-      "Demonstration content: the signs are not validated by a signer yet.",
     empty: "No lesson is available right now.",
   },
   lesson: {
@@ -40,20 +38,15 @@ const atlas: AtlasMessages = {
     study: "Study",
     reveal: "Show the sign",
     gestureTitle: "Gesture description",
-    draftBadge: "Draft",
     signPosition: "Sign {current} of {total}",
     nextSign: "Next sign",
     startExercises: "Start the exercises",
     progressLabel: "Lesson progress",
     heading: "Lesson",
-    draftGesturePending:
-      "The gesture description stays hidden until a signer validates it.",
   },
   media: {
-    placeholderBadge: "Placeholder",
-    placeholderNote:
-      "Demonstration media: the sign video will be added once a signer validates it.",
-    placeholderFor: "Unvalidated sign placeholder for {word}",
+    placeholderNote: "No video demonstration for this sign yet.",
+    placeholderFor: "Sign {word} without a video demonstration",
     unavailable: "Media unavailable for now.",
     replay: "Replay",
     slowMotion: "Slow motion",

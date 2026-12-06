@@ -95,9 +95,6 @@ export function SignMedia({
           className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card p-4 text-center"
           data-atlas-media="placeholder"
         >
-          <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {t("placeholderBadge")}
-          </span>
           <p className="text-sm text-muted-foreground">
             {unavailable ? t("unavailable") : t("placeholderNote")}
           </p>
