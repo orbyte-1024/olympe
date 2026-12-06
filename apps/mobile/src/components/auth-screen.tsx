@@ -446,6 +446,17 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
                   <Text style={styles.modeLink}>Continuer sans compte</Text>
                 </Pressable>
 
+                {/* TODO: remove after presentation; development-only auth bypass. */}
+                {__DEV__ && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.replace('/home')}
+                    style={({ pressed }) => [styles.guestLink, { opacity: pressed ? 0.65 : 1 }]}
+                  >
+                    <Text style={styles.modeLink}>Mode démo</Text>
+                  </Pressable>
+                )}
+
                 <View style={styles.modePrompt}>
                   <Text style={[styles.modePromptText, { color: theme.textSecondary }]}>
                     {isRegister ? 'Déjà un compte ?' : 'Pas encore de compte ?'}
