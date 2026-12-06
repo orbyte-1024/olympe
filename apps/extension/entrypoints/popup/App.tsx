@@ -4,7 +4,6 @@ import { browser } from "wxt/browser";
 import type { ContentMessage, SubtitleReport } from "../content";
 import { DEFAULT_COMFORT, parseComfort, STORAGE_KEY, type Comfort, type Contrast, type TextSize } from "../../lib/comfort";
 import { detectLocale, LOCALES, MESSAGES, type Locale } from "../../lib/i18n";
-import type { ReaderState } from "../../lib/reader";
 import { baseFontSize, OVERLAY_CSS } from "../../lib/overlay";
 import { simplifySelection, type Simplified } from "../../lib/simplify";
 import {
@@ -41,7 +40,6 @@ export default function App() {
   const [everySite, setEverySite] = useState(false);
   const [tabId, setTabId] = useState<number>();
   const [restricted, setRestricted] = useState(false);
-  const [reading, setReading] = useState<ReaderState>("idle");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<Simplified>();
@@ -72,7 +70,6 @@ export default function App() {
         // activeTab grants this tab only, and only because the user opened the popup on it.
         await browser.scripting.executeScript({ target: { tabId: tab!.id! }, files: [CONTENT_SCRIPT] });
         setTabId(tab!.id);
-        setReading((await send(tab!.id!, { type: "olympe:state" })) as ReaderState);
         const report = (await send(tab!.id!, { type: "olympe:subtitles" })) as SubtitleReport;
         setSubtitles(report);
         setVideoIndex(report.index ?? Math.max(0, report.videos.findIndex((video) => video.playing)));
@@ -108,12 +105,6 @@ export default function App() {
   function changeLocale(next: Locale) {
     setLocale(next);
     void browser.storage.local.set({ [LOCALE_KEY]: next });
-  }
-
-  async function read(type: "olympe:pause" | "olympe:resume" | "olympe:stop" | "olympe:read") {
-    if (tabId === undefined) return;
-    const message: ContentMessage = type === "olympe:read" ? { type, lang: locale } : { type };
-    setReading((await send(tabId, message)) as ReaderState);
   }
 
   async function simplify() {
@@ -166,10 +157,9 @@ export default function App() {
     setEverySite(on);
   }
 
-  async function reset() {
+  function reset() {
     update(DEFAULT_COMFORT);
     setResult(undefined);
-    if (tabId !== undefined) await read("olympe:stop");
   }
 
   return (
@@ -356,33 +346,6 @@ export default function App() {
         </details>
       </section>
 
-      <section aria-labelledby="read-title">
-        <h2 id="read-title">{t.readAloud}</h2>
-        <p className="hint" id="read-hint">
-          {t.readHint}
-        </p>
-        <div className="row">
-          {reading === "idle" && (
-            <button type="button" disabled={restricted} aria-describedby="read-hint" onClick={() => void read("olympe:read")}>
-              {t.play}
-            </button>
-          )}
-          {reading === "playing" && (
-            <button type="button" onClick={() => void read("olympe:pause")}>
-              {t.pause}
-            </button>
-          )}
-          {reading === "paused" && (
-            <button type="button" onClick={() => void read("olympe:resume")}>
-              {t.resume}
-            </button>
-          )}
-          <button type="button" disabled={reading === "idle"} onClick={() => void read("olympe:stop")}>
-            {t.stop}
-          </button>
-        </div>
-      </section>
-
       <section aria-labelledby="simplify-title">
         <h2 id="simplify-title">{t.simplify}</h2>
         <p className="hint" id="simplify-hint">
@@ -403,7 +366,7 @@ export default function App() {
         </div>
       </section>
 
-      <button type="button" className="reset" onClick={() => void reset()}>
+      <button type="button" className="reset" onClick={reset}>
         {t.reset}
       </button>
 

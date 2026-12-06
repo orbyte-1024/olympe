@@ -310,7 +310,7 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
 
 | Permission | Why |
 | --- | --- |
-| `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
+| `activeTab`, `scripting` | Apply settings and run subtitles on the tab where you open the popup, and only that tab. |
 | `storage` | Keep your settings, language and app address on this device (`storage.local`). |
 | Optional: the Olympe app origin | Asked the first time you click **Simplify selection** or **Start subtitles**, so the extension can call `/api/assistant` and `/api/stt`. |
 | Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
@@ -321,7 +321,6 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
   characters) is sent, and only when you click **Simplify selection**. The result shows in
   the popup and the page is not changed.
 - If the app cannot be reached, the popup shows a shorter excerpt made on the device.
-- Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
 - Subtitles send the chosen video's sound, and nothing else, to `/api/stt`, only while they
   are on and the video plays. Chunks stay in memory, are dropped once transcribed, and the
   server does not keep them either.
@@ -369,7 +368,7 @@ Limits:
 - Each chunk is one `/api/stt` request: about 8 per minute of video, under the quota
   of 20 per minute that the route shares with web dictation.
 
-`pnpm --filter extension test` covers the style engine, the read-aloud queue, the
+`pnpm --filter extension test` covers the style engine, the
 simplification client with its offline fallback, video detection, the caption timeline,
 the subtitle session (chunks, pauses, seeks, silence, errors), the transcription relay,
 the overlay and the subtitle appearance settings.

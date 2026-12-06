@@ -3,15 +3,13 @@ import { defineContentScript } from "wxt/utils/define-content-script";
 import { applyComfort, parseComfort, STORAGE_KEY } from "../lib/comfort";
 import { MESSAGES, type Locale } from "../lib/i18n";
 import { createOverlay } from "../lib/overlay";
-import { createReader, readableBlocks, type ReaderLang } from "../lib/reader";
 import { parseSubtitlePrefs, SUBTITLE_KEY } from "../lib/subtitle-style";
 import { createSubtitleSession, toBase64, type SubtitleSession, type SubtitleState } from "../lib/subtitles";
 import type { TranscribeMessage, TranscribeResult } from "../lib/transcribe";
 import { describeVideos, findVideos, type VideoInfo } from "../lib/videos";
 
 export type ContentMessage =
-  | { type: "olympe:read"; lang: ReaderLang }
-  | { type: "olympe:pause" | "olympe:resume" | "olympe:stop" | "olympe:state" | "olympe:selection" }
+  | { type: "olympe:selection" }
   | { type: "olympe:subtitles" | "olympe:subtitles-stop" }
   | { type: "olympe:subtitles-start"; index: number; locale: Locale };
 
@@ -48,19 +46,13 @@ export default defineContentScript({
       if (SUBTITLE_KEY in changes) subtitles.style(changes[SUBTITLE_KEY].newValue);
     });
 
-    const reader = createReader(window.speechSynthesis);
-    // Speech and subtitles run in the page, not the popup, so they keep going once the popup closes.
+    // Subtitles run in the page, not the popup, so they keep going once the popup closes.
     browser.runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
       if (message.type === "olympe:subtitles") return sendResponse(subtitles.report());
       if (message.type === "olympe:subtitles-start") return sendResponse(subtitles.start(message.index, message.locale));
       if (message.type === "olympe:subtitles-stop") return sendResponse(subtitles.stop());
-      const selection = window.getSelection()?.toString().trim() ?? "";
-      if (message.type === "olympe:read") reader.play(selection ? [{ text: selection }] : readableBlocks(document), message.lang);
-      else if (message.type === "olympe:pause") reader.pause();
-      else if (message.type === "olympe:resume") reader.resume();
-      else if (message.type === "olympe:stop") reader.stop();
       // The selection leaves the page only on this explicit request from the popup.
-      sendResponse(message.type === "olympe:selection" ? selection : reader.state);
+      if (message.type === "olympe:selection") sendResponse(window.getSelection()?.toString().trim() ?? "");
     });
   },
 });
