@@ -2,181 +2,94 @@ import type { SiteMessages } from "./site.fr";
 
 // To be proofread by a native Malagasy speaker before release.
 const site: SiteMessages = {
+  atlasSync: {
+    notSynced: "Mbola tsy voarindra ny fandrosoanao.",
+    rejected: "Nisy hetsika sasany momba ny fandrosoana nolavina.",
+  },
   meta: {
     title: "Olympe — nomerika azon’ny rehetra vakiana",
     description:
-      "Fampiharana mamaky mafy ny pejy, mampifanaraka ny fisehony amin’ny tsirairay, ary mandeha na dia malemy aza ny tambajotra. Amin’ny teny frantsay, malagasy ary anglisy.",
+      "Dikanteny mivantana, fehezanteninao vakiana mafy ary lesona fiteny tanana. Amin’ny teny frantsay, malagasy ary anglisy.",
   },
   header: {
     home: "Olympe, hiverina any ambony",
     nav: {
-      howItWorks: "Ahoana no fiasany",
-      features: "Ireo asany",
+      signLanguage: "Mianatra",
       accessibility: "Fidirana ho an’ny rehetra",
-      audience: "Ho an’iza",
-      faq: "Fanontaniana",
     },
     cta: "Hiditra ao amin’ny Olympe",
     openMenu: "Sokafy ny menio",
     closeMenu: "Akatona ny menio",
   },
+  appHub: {
+    metaTitle: "Olympe",
+    back: "Olympe",
+    title: "Inona no tianao hatao?",
+    account: "Ny kaontiko",
+    signIn: "Hiditra",
+    captions: {
+      title: "Dikanteny mivantana",
+      lead: "Apetraho eo akaikin’ny olona miteny ny finday. Miseho eto ny teniny.",
+      start: "Atombohy ny dikanteny",
+      stop: "Atsaharo",
+      clear: "Fafao",
+      language: "Fiteny ampiasaina",
+      listening: "Mihaino aho…",
+      empty: "Hiseho eto ny teny lazaina.",
+      errors: {
+        denied: "Voalà ny mikrô. Avelao ao amin’ny fikirakiran’ny tranonkala, dia andramo indray.",
+        no_microphone: "Tsy misy mikrô amin’ity fitaovana ity.",
+        unsupported: "Tsy afaka mandrakitra feo ity mpitety ity. Andramo ny Chrome na ny fampiharana Android.",
+        offline: "Tsy misy fifandraisana. Mila Internet eto ny dikanteny. Mandeha tsy misy tambajotra ny fampiharana Android.",
+        rate_limited: "Be loatra ny fangatahana indray mandeha. Hitohy afaka iray minitra.",
+        failed: "Nijanona ny dikanteny. Andramo indray.",
+      },
+    },
+    speak: {
+      title: "Mitenena ho ahy",
+      lead: "Manorata, dia vakian’ny Olympe mafy.",
+      label: "Ny fehezanteninao",
+      placeholder: "Salama, azonao soratana ve ny valinteninao?",
+      say: "Vakio mafy",
+      show: "Asehoy lehibe",
+      close: "Hidio",
+      quick: "Fehezanteny haingana",
+      phrases: ["Salama", "Azonao soratana ve ny valinteninao?", "Fiteny tanana no ampiasaiko", "Misaotra betsaka"],
+      unavailable: "Tsy azo ampiasaina aloha ny feo. Asehoy lehibe ny fehezanteninao.",
+    },
+    learn: { title: "Mianara fiteny tanana", lead: "Lesona dimy minitra." },
+    comfort: { title: "Fahafinaretana sy mpanampy", lead: "Haben’ny soratra, loko, ary mpanampy mandamina izany rehetra izany ho anao." },
+  },
   heroSection: {
     title: "Nomerika azon’ny rehetra vakiana",
   },
   cta: {
-    title: "Andramo amin’ny findainao ny Olympe",
-    body: "Sokafy ao amin’ny mpitety tranonkala ny fampiharana, na apetraho amin’ny Android. Manaraka anao hatramin’ny fanokafana voalohany ny fikirakirana famakianao.",
+    title: "Andramo ny Olympe",
+    body: "Ao amin’ny mpitety tranonkala na amin’ny Android. Tsy mila kaonty.",
     primary: "Hiditra ao amin’ny Olympe",
     secondary: "Apetraho amin’ny Android",
   },
-  footer: {
-    tagline: "Nomerika azon’ny rehetra vakiana.",
-    icons: {
-      discover: "Fantaro ny fampiharana",
-      install: "Rohy fametrahana Android",
-      faq: "Fanontaniana matetika",
-      webapp: "Sokafy ny web app",
-    },
-    columns: {
-      discover: "Fantaro",
-      app: "Fampiharana",
-      event: "Hackathon",
-      help: "Fanampiana",
-    },
-    links: {
-      howItWorks: "Ahoana no fiasany",
-      features: "Ireo asany",
-      accessibility: "Fidirana ho an’ny rehetra",
-      audience: "Ho an’iza",
-      webapp: "Sokafy ny web app",
-      install: "Apetraho amin’ny Android",
-      comfort: "Fampiononana amin’ny famakiana",
-      login: "Hiditra ao amin’ny Olympe",
-      city: "Antananarivo, Madagasikara",
-      faq: "Fanontaniana matetika",
-      languages: "Frantsay, malagasy, anglisy",
-      privacy: "Fiarovana ny tsiambaratelo",
-      noAccount: "Tsy mila kaonty",
-    },
-    copyright: "© 2026 Olympe",
-    madeAt: "Natao nandritra ny hackathon « Fampidirana amin’ny alalan’ny nomerika »",
-  },
-  services: {
-    watermark: "HO AN’NY REHETRA",
-    eyebrow: "Nahoana ny Olympe",
-    title: "Mbola maro loatra ny olona avelan’ny nomerika",
-    problem: "Soratra kely loatra, toromarika amin’ny teny vahiny, horonan-tsary tsy misy dikanteny: ampy ho an’ny antsipiriany iray mba hahatonga ny dingana an-tserasera ho rindrina.",
-    answer: "Esorin’ny Olympe ireo sakana ireo ho an’ny olona tsy mahita na malemy fahitana, marenina, sahirana amin’ny fihetsiketsehana na tsy dia mahay mamaky teny, na dia amin’ny finday tsotra sy tambajotra malemy aza.",
-    waysTitle: "Fomba telo hamakiana amin’ny fomba hafa",
-    waysIntro: "Henoy, mivezivezena ary amboary ny fisehon’ny fampiharana araka izay ilainao, tsy mila kaonty ary tsy misy fikirakirana sarotra.",
-    items: {
-      listen: {
-        title: "Henoy ny pejy",
-        description: "Vakiana mafy araka ny itiavanao ny soratra rehetra, ary manohy eo amin’izay nijanonanao.",
-      },
-      navigate: {
-        title: "Mivezivezy tsy misy totozy",
-        description: "Kitendry, rantsantanana na feo: azo atao foana ny asa rehetra, miaraka amin’ny marika hita mandrakariva.",
-      },
-      adjust: {
-        title: "Amboary ny fisehony",
-        description: "Ovaina indray mikitika ny haben’ny soratra, ny fifanohitra ary ny fihetsika, ary tadidiana.",
-      },
-    },
-  },
-  features: {
-    watermark: "FIONONANA",
-    previewTitle: "Topimaso ny fampiononana",
-    largerText: "Hanalehibe ny soratra",
-    highContrast: "Fifanohitra avo",
-    previewHeading: "Ny pejinao, araka ny refinao",
-    previewBody: "Andramo ireo bokotra roa etsy ambony: mihalehibe ny soratra, mihamafy ny fifanohitra. Ao amin’ny Olympe, mijanona ao amin’ny fitaovanao ireo safidy ireo.",
-    title: "Fampiononana amin’ny famakiana izay amboarina sy tadidiana",
-    intro: "Samy mifidy izay manampy azy hamaky ny tsirairay. Mihatra avy hatrany amin’ny fanokafana ny pejy ny safidinao, tsy mila averina isaky ny tonga.",
-    list: [
-      "Haben’ny soratra telo",
-      "Fifanohitra avo",
-      "Endri-tsoratra mora vakina",
-      "Fihetsika ahena",
-      "Famakiana mafy",
-      "Frantsay, malagasy ary anglisy",
-    ],
-  },
-  inclusion: {
-    title: "Mihoatra noho ny mpamaky efijery",
-    intro: "Manohana ihany koa ny Olympe ireo izay mifandray amin’ny fomba hafa, na tsy manana tambajotra foana.",
-    items: {
-      assistant: {
-        title: "Hermès, mpanampy izay mihetsika",
-        body: "Angataho hoe « hanalehibe ny soratra » na « hiteny malagasy »: i Hermès no manamboatra ny fampiharana ho anao.",
-      },
-      atlas: {
-        title: "Mianatra ny fiteny tanana",
-        body: "Manolotra lesona fohy ny Atlas: abidia, fiarahabana, vonjy maika ary fehezanteny andavanandro.",
-      },
-      offline: {
-        title: "Azo ampiasaina tsy misy tambajotra",
-        body: "Raha miadana na tsy misy ny tambajotra, mihamaivana ny fampiharana ary mitazona ny tena ilaina.",
-      },
-    },
-  },
   principles: {
     staticTitle: "Fepetra efatra no tokony hamaliana ho an’ny nomerika azon’ny rehetra idirana.",
-    eyebrow: "Toro-marika efatra ho an’ny nomerika azon’ny rehetra idirana",
-    footnote: "Miaraka amin’ireo olona mampiasa ny nomerika no anamarinana ny fampidirana.",
+    eyebrow: "Ireo fitsipika efatra arahinay",
     navLabel: "Fitsipiky ny fidirana ho an’ny rehetra",
     progressLabel: "Fandrosoan’ireo fitsipika",
     items: {
       perceivable: {
         title: "Tsapa",
-        description: "Mijanona azo raisina ny vaovao tsy miankina amin’ny saina iray ihany: mifameno ny soratra, ny feo ary ny marika hita maso.",
+        description: "Tsy misy miankina amin’ny feo fotsiny.",
       },
       operable: {
         title: "Azo ampiasaina",
-        description: "Azo atao amin’ny kitendry, amin’ny fikasihana ary amin’ny teknolojia fanampiana ny asa rehetra.",
+        description: "Azo atao amin’ny rantsantanana na fitendry ny zavatra rehetra.",
       },
       understandable: {
         title: "Takatra",
-        description: "Milaza mazava izay mitranga sy izay tokony hatao ny teny, ny toromarika ary ny hadisoana.",
+        description: "Teny tsotra, torolalana mazava.",
       },
       robust: {
         title: "Matanjaka",
-        description: "Mandeha amin’ny fitaovana, mpitety tranonkala ary teknolojia fanampiana mahazatra ny fampiharana.",
-      },
-    },
-  },
-  scenarios: {
-    title: "Natao ho an’ny toe-javatra tena misy",
-    items: {
-      lowVision: {
-        name: "Fahitana mihena",
-        role: "Famakiana mafy",
-        content: "Mihalehibe ny soratra, mihamafy ny fifanohitra, ary vakiana mafy ny pejy rehefa sasatra ny maso.",
-      },
-      deaf: {
-        name: "Olona marenina",
-        role: "Dikanteny sy fiteny tanana",
-        content: "Misy dikanteny ny horonan-tsary, ary manampy ny manodidina hianatra ireo famantarana voalohany ny Atlas.",
-      },
-      mobility: {
-        name: "Sahirana amin’ny fihetsiketsehana",
-        role: "Fivezivezena tsy misy totozy",
-        content: "Atao amin’ny kitendry na amin’ny feo ny asa rehetra, tsy mila fihetsika marina tsara na bokotra madinika.",
-      },
-      literacy: {
-        name: "Tsy dia mahay mamaky teny",
-        role: "Teny tsotra",
-        content: "Fehezanteny iray, hevitra iray: averin’ny mpanampy amin’ny teny tsotra ny lahatsoratra sarotra ary vakiny mafy.",
-      },
-      network: {
-        name: "Tambajotra tsy azo antoka",
-        role: "Fomba maivana sy tsy misy tambajotra",
-        content: "Raha miadana ny tambajotra, mihamaivana ny haino aman-jery ary mijanona azo ampiasaina tsy misy tambajotra ny tena ilaina.",
-      },
-      malagasy: {
-        name: "Miteny malagasy",
-        role: "Fiteny telo",
-        content: "Mifamadika amin’ny frantsay, malagasy na anglisy ny fampiharana, indray mikitika na amin’ny fangatahana tsotra.",
+        description: "Mandeha amin’ny finday tsotra.",
       },
     },
   },
@@ -204,7 +117,7 @@ const site: SiteMessages = {
       },
       data: {
         question: "Inona no hanjo ny fikirakirako sy ny angon-drakitro?",
-        answer: "Mijanona ao amin’ny fitaovanao ny safidinao amin’ny famakiana. Tsy misy mamaritra ny fahasalamanao na ny fahasembananao, ary tsy misy alefa any amin’ny mpanampy izany.",
+        answer: "Mijanona ao amin’ny fitaovanao ny safidinao amin’ny famakiana. Tsy misy mamaritra ny fahasalamanao na ny toe-javatra manokana mahakasika anao, ary tsy misy alefa any amin’ny mpanampy izany.",
       },
       install: {
         question: "Ahoana no hametrahana ny fampiharana amin’ny Android?",
@@ -289,6 +202,12 @@ const site: SiteMessages = {
     unavailable: "Mbola tsy navoaka ny fampiharana Android. Mandritra izany, manao toy izany ihany ao amin’ny mpitety tranonkala ny dikan-teny web.",
     back: "Hiverina any amin’ny fandraisana",
     metaTitle: "Fametrahana Android — Olympe",
+    heroTitle: "Olympe, ao am-paosinao",
+    heroText: "Resaka miseho ho dikanteny, fehezanteninao vakiana mafy ary lesona fiteny tanana, na dia tsy misy tambajotra aza.",
+    fileInfo: "Rakitra APK eo amin’ny 120 Mo eo ho eo. Tsara kokoa ny Wi-Fi.",
+    qrHint: "Amin’ny solosaina ianao? Skaneo amin’ny fakan-tsarin’ny finday ity kaody ity.",
+    featuresTitle: "Ao amin’ny fampiharana",
+    features: ["Dikanteny mivantana amin’ny resaka", "Manorata fehezanteny dia hovakiana mafy", "Lesona fiteny tanana", "Mandeha na tsy misy tambajotra aza ny ilaina indrindra"],
   },
   profileNotes: {
     label: "Ny fanamarihako",
@@ -316,7 +235,7 @@ const site: SiteMessages = {
     },
   },
   assistant: {
-    label: "Manontania an’i Hermès",
+    label: "Manontania ny mpanampy",
     placeholder: "Ohatra: hanalehibe ny soratra, vakio ny pejy",
     send: "Alefa",
     sending: "Mandefa…",
@@ -326,8 +245,8 @@ const site: SiteMessages = {
     noSpeech: "Tsy misy famakiana mafy amin’ity mpitety tranonkala ity.",
     done: "Vita.",
     notUnderstood: "Tsy azoko. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy ».",
-    unavailable: "Tsy misy i Hermès amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
-    fallbackDone: "Vita. Tsy misy feno i Hermès amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
+    unavailable: "Tsy misy ny mpanampy amin’izao fotoana izao. Andramo hoe « hanalehibe ny soratra », « hiteny malagasy » na « vakio ny pejy »: mandeha foana ireo baiko ireo.",
+    fallbackDone: "Vita. Tsy misy feno ny mpanampy amin’izao fotoana izao, fa mandeha foana ity baiko ity.",
   },
   offlinePage: {
     metaTitle: "Tsy misy tambajotra — Olympe",
@@ -345,8 +264,8 @@ const site: SiteMessages = {
       {
         title: "Tsy misy kaonty",
         items: [
-          "Mijanona ao amin’ny navigateur na finday anao ny fikirana famakianao (haben’ny soratra, fifanoherana, endri-tsoratra, loko) sy ny fandrosoanao amin’i Atlas.",
-          "Tsy misy zavatra hafa alefa any amin’ny mpizara anay, afa-tsy izay angatahinao: fanontaniana amin’i Hermès, fanoratana amin’ny feo na ny feo fandraisana (jereo eto ambany).",
+          "Mijanona ao amin’ny navigateur na finday anao ny fikirana famakianao (haben’ny soratra, fifanoherana, endri-tsoratra, loko) sy ny fandrosoanao amin’ny fiteny tanana.",
+          "Tsy misy zavatra hafa alefa any amin’ny mpizara anay, afa-tsy izay angatahinao: fanontaniana amin’ny mpanampy, fanoratana amin’ny feo na ny feo fandraisana (jereo eto ambany).",
         ],
       },
       {
@@ -355,15 +274,16 @@ const site: SiteMessages = {
           "Tehirizinay ny anaranao, ny adiresy mailakao ary ny tenimiafinao amin’ny endrika voaafina izay tsy azo vakiana intsony.",
           "Mba hiarovana ny kaontinao, ny fidirana tsirairay dia mitahiry ny daty, ny adiresy IP ary ny karazana navigateur. Lany daty aorian’ny 7 andro ny fidirana.",
           "Raha manampy passkey ianao, ny lakile ampahibemaso ihany no tehirizinay. Amin’ny Google, mahazo ny anaranao sy ny adiresy mailakao izahay.",
-          "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Mbola mijanona ao amin’ny fitaovanao aloha ny fandrosoana amin’i Atlas.",
-          "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny fahasembananao izahay.",
+          "Voatahiry ao amin’ny kaontinao ny fikirana famakianao mba hanaraka anao amin’ny fitaovana hafa. Voatahiry ao koa ny fandrosoanao amin’ny fiteny tanana (lesona vita, XP, famantarana efa fantatra).",
+          "Tsy mangataka na mitahiry na inona na inona momba ny fahasalamanao na ny toe-javatra manokana mahakasika anao izahay.",
         ],
       },
       {
-        title: "Hermès, fanoratana amin’ny feo ary feo",
+        title: "Mpanampy, fanoratana amin’ny feo ary feo",
         items: [
-          "Ny soratra alefanao amin’i Hermès dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
+          "Ny soratra alefanao amin’ny mpanampy dia ampitaina amin’ny mpanome faharanitan-tsaina artifisialy (Groq, Google Gemini, OpenRouter na NVIDIA) hahazoana ny valiny. Tsy tehirizin’i Olympe izany.",
           "Ny feo noraketina amin’ny fanoratana dia ampitaina amin’i Groq mba ho soratana, avy eo hadinon’i Olympe.",
+          "Ny dikanteny mivantana ao amin’ny fampiharana finday dia mandefa ny feo amin’ny ampahany segondra vitsivitsy, amin’ny fomba mitovy. Rehefa voasintona ny fanoratana tsy misy tambajotra, tsy misy na inona na inona miala amin’ny finday. Ampahafantaro ny olona eo akaiky alohan’ny hanoratanao ny teniny.",
           "Ny feo fandraisana dia vokarin’i ElevenLabs avy amin’ny soratra raikitra.",
           "Manana ny fitsipiny manokana ireo tolotra ireo. Aza mandefa angona manokana saro-pady aminy.",
         ],

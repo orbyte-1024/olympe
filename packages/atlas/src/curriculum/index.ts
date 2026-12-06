@@ -2,6 +2,7 @@ import { atlasCurriculumSchema, type AtlasCurriculum } from "@olympe/contracts";
 import { seedExercises } from "./exercises";
 import { seedLessons, seedTracks } from "./lessons";
 import { DEMO_SIGN_LANGUAGE, seedSigns } from "./signs";
+import { malagasySignItems } from "./malagasy-wikisigns";
 
 /** Raw seed data, before validation. */
 const rawCurriculum = {
@@ -9,7 +10,7 @@ const rawCurriculum = {
   tracks: seedTracks,
   lessons: seedLessons,
   exercises: seedExercises,
-  signs: seedSigns,
+  signs: [...seedSigns, ...malagasySignItems],
 };
 
 /**
@@ -23,3 +24,8 @@ export const atlasCurriculum: AtlasCurriculum =
   atlasCurriculumSchema.parse(rawCurriculum);
 
 export { DEMO_SIGN_LANGUAGE, seedExercises, seedLessons, seedSigns, seedTracks };
+export {
+  MADAGASCAR_SIGN_LANGUAGE,
+  malagasySignItems,
+  malagasyWikisigns,
+} from "./malagasy-wikisigns";

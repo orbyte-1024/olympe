@@ -35,6 +35,9 @@ const messages = {
     },
     comfort: {
       open: "Fampiononana amin’ny famakiana",
+      short: "Fikirakirana",
+      hide: "Hidio",
+      reset: "Averina amin’ny fototra daholo",
       close: "Akatona ny fikirakirana famakiana",
       textSize: "Haben’ny soratra",
       small: "Kely",
@@ -49,6 +52,14 @@ const messages = {
       deuteranopia: "Deuteranopia",
       tritanopia: "Tritanopia",
       intro: "Safidio ny fikirana hanamora ny famakiana.",
+      profiles: "Mombamomba haingana",
+      profile: {
+        lowVision: "Tsy mahita tsara",
+        dyslexia: "Dyslexie",
+        motion: "Sahirana amin’ny fihetsehana",
+      },
+      signHint: "Hifampiresaka amin’ny fiteny tanana?",
+      signLink: "Mianatra ny fiteny tanana",
     },
     voice: {
       firstVisit:

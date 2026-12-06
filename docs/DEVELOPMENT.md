@@ -262,6 +262,11 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   stop, in fr, mg and en). Actions change the reading settings shared with Atlas
   (`setAtlasAccessibility`) and read aloud with `expo-speech`; the home reading text follows the
   chosen size and font. No model is downloaded for this.
+- **Live captions.** `src/app/captions.tsx` keeps the microphone open and rotates the WAV file
+  every 6 s (`CAPTION_SLICE_MS`). Each slice goes through the same path as dictation (local
+  Whisper when the model is downloaded, else `POST /api/stt`), in order, then is deleted.
+  `cleanCaption` drops silence and the lines Whisper invents on it. The screen stays awake while
+  listening. "Écrire pour parler" reads a typed sentence aloud with `expo-speech`, offline.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy

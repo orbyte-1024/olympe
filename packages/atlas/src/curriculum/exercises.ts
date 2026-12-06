@@ -5,9 +5,14 @@ import type {
   LocalizedText,
   SignItem,
 } from "@olympe/contracts";
+import { malagasyLessons } from "./lessons";
 import { seedSigns } from "./signs";
+import { malagasySignItems } from "./malagasy-wikisigns";
 
-const signsById = new Map<string, SignItem>(seedSigns.map((sign) => [sign.id, sign]));
+const signsById = new Map<string, SignItem>([
+  ...seedSigns.map((sign) => [sign.id, sign] as [string, SignItem]),
+  ...malagasySignItems.map((sign) => [sign.id, sign] as [string, SignItem]),
+]);
 
 function sign(signId: string): SignItem {
   const found = signsById.get(signId);
@@ -230,8 +235,30 @@ const greetingMatchPairs: AtlasExercise = {
   }),
 };
 
+/** One recognition exercise per dictionary lesson, answered from another lesson's signs. */
+export const malagasyExercises: AtlasExercise[] = malagasyLessons.map(
+  (lesson, index) => {
+    const exerciseId = lesson.exerciseIds[0]!;
+    const signId = lesson.signIds[0]!;
+    const otherLesson = malagasyLessons[(index + 1) % malagasyLessons.length]!;
+    const distractors = otherLesson.signIds.filter((id) => id !== signId).slice(0, 3);
+
+    return {
+      id: exerciseId,
+      lessonId: lesson.id,
+      type: "video-recognition",
+      signId,
+      prompt: PROMPTS["video-recognition"],
+      choices: buildChoices(exerciseId, signId, distractors, "word"),
+      correctChoiceId: `${exerciseId}-choice-1`,
+      textAlternative: sign(signId).media.alt,
+    };
+  },
+);
+
 /** Seed exercises cover all choice formats, pair matching and alphabet placeholders. */
 export const seedExercises: AtlasExercise[] = [
   ...choiceExercises,
   greetingMatchPairs,
+  ...malagasyExercises,
 ];
