@@ -20,6 +20,14 @@ describe("subtitle appearance", () => {
     expect(worstContrast({ ...DEFAULT_SUBTITLE_PREFS, textColor: "#555555", backgroundOpacity: 1 })).toBeLessThan(4.5);
   });
 
+  it("checks the complete luminance range produced by a translucent background", () => {
+    const prefs = { ...DEFAULT_SUBTITLE_PREFS, textColor: "#767676", backgroundColor: "#ffffff", backgroundOpacity: 0.5 };
+    expect(worstContrast(prefs)).toBeLessThan(4.5);
+    expect(worstContrast({ ...prefs, backgroundOpacity: 1 })).toBeGreaterThan(4.5);
+    expect(worstContrast({ ...prefs, backgroundOpacity: 0 })).toBeLessThan(4.5);
+    expect(worstContrast({ ...prefs, textColor: "#000000", backgroundOpacity: 0.5 })).toBeGreaterThan(4.5);
+  });
+
   it("turns preferences into the caption's style and placement", () => {
     const prefs = { ...DEFAULT_SUBTITLE_PREFS, fontScale: 150, backgroundColor: "#102030", backgroundOpacity: 0.4, align: "right" as const, position: "top" as const };
     expect(lineStyle(prefs, 20)).toMatchObject({ fontSize: "30px", color: "#ffffff", backgroundColor: "rgba(16, 32, 48, 0.4)", textAlign: "right" });

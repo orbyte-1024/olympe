@@ -58,17 +58,18 @@ function luminance([r, g, b]: number[]): number {
   return 0.2126 * lr! + 0.7152 * lg! + 0.0722 * lb!;
 }
 
-function ratio(a: number[], b: number[]): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light! + 0.05) / (dark! + 0.05);
-}
-
-/** WCAG contrast of the text over its background, in the worst case: a see-through background over a white or black frame. */
+/** WCAG contrast at the closest attainable composite luminance over any video frame. */
 export function worstContrast({ textColor, backgroundColor, backgroundOpacity }: SubtitlePrefs): number {
   const text = rgb(textColor);
   const background = rgb(backgroundColor);
   const over = (frame: number) => background.map((channel) => channel * backgroundOpacity + frame * (1 - backgroundOpacity));
-  return Math.min(ratio(text, over(255)), ratio(text, over(0)));
+  const low = luminance(over(0));
+  const high = luminance(over(255));
+  const textLuminance = luminance(text);
+  // Every intermediate luminance between the black and white composites is attainable
+  // by a grayscale frame. Contrast is minimized at the composite nearest the text.
+  const nearest = clamp(textLuminance, low, high);
+  return (Math.max(textLuminance, nearest) + 0.05) / (Math.min(textLuminance, nearest) + 0.05);
 }
 
 /** Style of the caption box, in CSS property names usable by both the DOM and React. */
