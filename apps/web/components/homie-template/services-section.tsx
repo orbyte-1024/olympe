@@ -1,13 +1,13 @@
 "use client"
 
 import Image from "next/image"
-import { AudioLines, Keyboard, SlidersHorizontal, type LucideIcon } from "lucide-react"
+import { Captions, MessageSquareText, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { useState, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
 const services = [
-  { icon: AudioLines, key: "listen" },
-  { icon: Keyboard, key: "navigate" },
+  { icon: Captions, key: "listen" },
+  { icon: MessageSquareText, key: "navigate" },
   { icon: SlidersHorizontal, key: "adjust" },
 ] as const
 
@@ -111,7 +111,7 @@ export function ServicesSection() {
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]" />
           <div className="relative z-10 grid w-full lg:grid-cols-2 gap-8 lg:gap-20 items-end">
             <div>
-              <p className="text-sm font-medium text-white/90 mb-4 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{t("eyebrow")}</p>
+              <p className="text-base font-medium text-white/90 mb-4 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">{t("eyebrow")}</p>
               <h2 className="font-serif font-normal text-white text-balance text-4xl md:text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)]">
                 {t("title")}
               </h2>
@@ -125,7 +125,7 @@ export function ServicesSection() {
 
         <div className="text-center mb-20">
           <h2 className="text-4xl md:text-5xl font-normal mb-6 text-balance font-serif">{t("waysTitle")}</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed text-lg">
             {t("waysIntro")}
           </p>
         </div>
@@ -139,8 +139,8 @@ export function ServicesSection() {
               <div className="mb-6 flex justify-center">
                 <AnimatedIcon Icon={service.icon} delay={index * 0.2} />
               </div>
-              <h3 className="text-xl font-medium mb-3 text-foreground">{t(`items.${service.key}.title`)}</h3>
-              <p className="text-muted-foreground leading-relaxed text-sm">{t(`items.${service.key}.description`)}</p>
+              <h3 className="text-2xl font-medium mb-3 text-foreground">{t(`items.${service.key}.title`)}</h3>
+              <p className="text-muted-foreground leading-relaxed text-lg">{t(`items.${service.key}.description`)}</p>
             </div>
           ))}
         </div>

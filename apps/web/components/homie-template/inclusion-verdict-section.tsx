@@ -173,7 +173,7 @@ function ScrollPrinciples() {
                 type="button"
                 aria-current={activeIndex === index ? "step" : undefined}
                 onClick={() => scrollToPrinciple(index)}
-                className="group flex min-h-11 items-center gap-3 text-left text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group flex min-h-11 items-center gap-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden="true"
@@ -189,7 +189,7 @@ function ScrollPrinciples() {
           </nav>
 
           <div className="pointer-events-none absolute inset-0 z-10">
-            <p className="absolute inset-x-6 top-28 text-center text-sm text-muted-foreground">
+            <p className="absolute inset-x-6 top-28 text-center text-base text-muted-foreground">
               {t("eyebrow")}
             </p>
 
@@ -233,7 +233,7 @@ function ScrollPrinciples() {
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: "easeOut" }}
                 >
-                  <h2 className="font-serif text-[clamp(1.75rem,8.5vw,3.5rem)] font-normal leading-[0.95] tracking-tight text-balance lg:text-[clamp(3.5rem,8vw,8rem)]">
+                  <h2 className="text-[clamp(1.75rem,8.5vw,3.5rem)] font-semibold leading-[0.95] tracking-tight text-balance lg:text-[clamp(3.5rem,8vw,8rem)]">
                     {activePrinciple.title}
                   </h2>
                   <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
@@ -242,14 +242,10 @@ function ScrollPrinciples() {
                 </motion.article>
               </AnimatePresence>
             </div>
-
-            <p className="absolute inset-x-6 bottom-8 mx-auto max-w-2xl text-center text-xs leading-relaxed text-muted-foreground sm:bottom-10 sm:text-sm">
-              {t("footnote")}
-            </p>
           </div>
 
           <aside className="absolute right-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 sm:flex">
-            <span className="text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-sm tabular-nums text-muted-foreground">
               {String(activeIndex + 1).padStart(2, "0")}
             </span>
             <div
@@ -266,7 +262,7 @@ function ScrollPrinciples() {
                 style={{ transform: `scaleY(${(activeIndex + 1) / principles.length})` }}
               />
             </div>
-            <span className="text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-sm tabular-nums text-muted-foreground">
               {String(principles.length).padStart(2, "0")}
             </span>
           </aside>

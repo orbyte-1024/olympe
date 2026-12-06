@@ -55,7 +55,7 @@ export function Footer() {
                 <OlympeMark className="h-6 w-auto text-foreground" />
                 <span className="text-base font-medium text-foreground">Olympe</span>
               </Link>
-              <p className="text-sm text-muted-foreground mb-6">{t("tagline")}</p>
+              <p className="text-base text-muted-foreground mb-6">{t("tagline")}</p>
               <div className="flex gap-4">
                 <Link
                   href="#how-it-works"
@@ -83,7 +83,7 @@ export function Footer() {
 
             {columns.map((column) => (
               <div key={column.key}>
-                <h4 className="text-sm font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
+                <h4 className="text-base font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
                 <ul className="space-y-3">
                   {column.links.map((link) => {
                     const label = "name" in link ? link.name : t(`links.${link.key}`)
@@ -92,12 +92,12 @@ export function Footer() {
                         {"href" in link && link.href ? (
                           <Link
                             href={link.href}
-                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            className="text-base text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {label}
                           </Link>
                         ) : (
-                          <span className="text-sm text-muted-foreground">{label}</span>
+                          <span className="text-base text-muted-foreground">{label}</span>
                         )}
                       </li>
                     )
@@ -108,8 +108,8 @@ export function Footer() {
           </div>
 
           <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-muted-foreground">{t("copyright")}</p>
-            <p className="text-xs text-muted-foreground">{t("madeAt")}</p>
+            <p className="text-sm text-muted-foreground">{t("copyright")}</p>
+            <p className="text-sm text-muted-foreground">{t("madeAt")}</p>
           </div>
         </div>
       </footer>

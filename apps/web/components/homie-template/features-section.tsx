@@ -24,7 +24,7 @@ export function FeaturesSection() {
               }`}
             >
               <div className="mb-8 flex items-center justify-between border-b border-current/15 pb-5">
-                <span className="text-sm font-semibold">{t("previewTitle")}</span>
+                <span className="text-base font-semibold">{t("previewTitle")}</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -51,7 +51,7 @@ export function FeaturesSection() {
                 </div>
               </div>
               <p className={`mb-4 font-medium ${largerText ? "text-2xl" : "text-lg"}`}>{t("previewHeading")}</p>
-              <p className={`leading-relaxed ${largerText ? "text-lg" : "text-sm"} opacity-75`}>
+              <p className={`leading-relaxed ${largerText ? "text-xl" : "text-base"} opacity-75`}>
                 {t("previewBody")}
               </p>
               <div className="mt-8 h-2 overflow-hidden rounded-full bg-current/10">
@@ -88,7 +88,7 @@ export function FeaturesSection() {
                   <div className="w-6 h-6 bg-brand rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
                     <Check className="w-3.5 h-3.5 text-brand-foreground" strokeWidth={2.5} />
                   </div>
-                  <span className="text-sm text-foreground">{feature}</span>
+                  <span className="text-lg text-foreground">{feature}</span>
                 </motion.div>
               ))}
             </div>

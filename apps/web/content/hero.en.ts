@@ -35,6 +35,7 @@ const messages = {
     },
     comfort: {
       open: "Reading comfort",
+      short: "Comfort",
       close: "Close reading comfort settings",
       textSize: "Text size",
       small: "Small",
