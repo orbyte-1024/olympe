@@ -9,6 +9,7 @@ import {
   useScroll,
 } from "framer-motion"
 import { useTranslations } from "next-intl"
+import { BACKDROPS, FLOWER_COLORS } from "@/components/ui/soft-backdrop"
 import { useRef, useState } from "react"
 
 const flowerPositions = [
@@ -18,7 +19,7 @@ const flowerPositions = [
   "right-[13%] bottom-[25%]",
 ] as const
 
-const flowerColors = ["#7158c8", "#e84122", "#f29b18"] as const
+const flowerColors = FLOWER_COLORS
 type Flower = { position: (typeof flowerPositions)[number]; color: (typeof flowerColors)[number] }
 const flowerDelays = [0, 0.06, 0.12] as const
 
@@ -43,26 +44,10 @@ function randomFlowers(): Flower[] {
 }
 
 const principles = [
-  {
-    key: "perceivable",
-    backdrop:
-      "radial-gradient(ellipse at 52% 48%, rgba(243, 170, 148, 0.3), transparent 46%), radial-gradient(ellipse at 20% 12%, rgba(213, 201, 226, 0.42), transparent 48%), repeating-radial-gradient(circle at 50% 48%, transparent 0 76px, rgba(213, 201, 226, 0.11) 77px 78px)",
-  },
-  {
-    key: "operable",
-    backdrop:
-      "radial-gradient(ellipse at 30% 55%, rgba(97, 183, 199, 0.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 92px, rgba(97, 183, 199, 0.1) 93px 94px)",
-  },
-  {
-    key: "understandable",
-    backdrop:
-      "radial-gradient(ellipse at 68% 42%, rgba(129, 91, 229, 0.24), transparent 38%), repeating-linear-gradient(0deg, transparent 0 78px, rgba(129, 91, 229, 0.1) 79px 80px)",
-  },
-  {
-    key: "robust",
-    backdrop:
-      "radial-gradient(circle at 50% 50%, rgba(104, 140, 75, 0.22), transparent 42%), radial-gradient(ellipse at 25% 80%, rgba(243, 170, 148, 0.22), transparent 50%), repeating-linear-gradient(45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px), repeating-linear-gradient(-45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px)",
-  },
+  { key: "perceivable", backdrop: BACKDROPS.perceivable },
+  { key: "operable", backdrop: BACKDROPS.operable },
+  { key: "understandable", backdrop: BACKDROPS.understandable },
+  { key: "robust", backdrop: BACKDROPS.robust },
 ] as const
 
 function usePrinciples() {

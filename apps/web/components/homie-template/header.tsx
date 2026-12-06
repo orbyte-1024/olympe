@@ -8,7 +8,6 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings"
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher"
-import { authClient } from "@/lib/auth-client"
 
 export function Header() {
   const t = useTranslations("header")
@@ -16,7 +15,8 @@ export function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const isScrolled = true
   // Signed in: the same button opens the account instead of the sign-in page.
-  const accessHref = authClient.useSession().data ? "/account" : "/login"
+  // Guests enter directly: an account only keeps settings across devices.
+  const accessHref = "/app"
 
   useEffect(() => {
     if (!isOpen) return

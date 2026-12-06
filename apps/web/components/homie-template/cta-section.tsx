@@ -22,7 +22,7 @@ export function CTASection() {
 
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
           <Link
-            href="/login"
+            href="/app"
             className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-brand px-7 text-lg font-semibold text-brand-foreground transition-transform motion-safe:hover:-translate-y-0.5 ${focusRing}`}
           >
             {t("primary")}

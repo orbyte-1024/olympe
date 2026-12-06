@@ -32,6 +32,11 @@
   --brand: #3c87f7;
   --brand-soft: #eaf2ff;
   --brand-foreground: #161616;
+  --lavender: #afafd0;
+  --peach: #fad7c2;
+  --rose: #f5a8b6;
+  --lagoon: #6ebccb;
+  --ink: #161616;
   --chart-1: #161616;
   --chart-2: #525252;
   --chart-3: #b0b0b0;
@@ -112,6 +117,11 @@
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-brand-foreground: var(--brand-foreground);
+  --color-lavender: var(--lavender);
+  --color-peach: var(--peach);
+  --color-rose: var(--rose);
+  --color-lagoon: var(--lagoon);
+  --color-ink: var(--ink);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

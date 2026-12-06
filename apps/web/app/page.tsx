@@ -1,5 +1,4 @@
 import { CTASection } from "@/components/homie-template/cta-section";
-import { Footer } from "@/components/homie-template/footer";
 import { Header } from "@/components/homie-template/header";
 import { HeroSection } from "@/components/homie-template/hero-section";
 import { InclusionVerdictSection } from "@/components/homie-template/inclusion-verdict-section";
@@ -11,7 +10,6 @@ export default function Home() {
       <HeroSection />
       <InclusionVerdictSection />
       <CTASection />
-      <Footer />
     </main>
   );
 }
