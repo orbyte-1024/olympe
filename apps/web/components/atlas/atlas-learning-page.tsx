@@ -22,7 +22,9 @@ import {
   Award,
   BookOpen,
   Check,
+  Circle,
   CircleCheck,
+  CircleDot,
   CircleX,
   Flame,
   LockKeyhole,
@@ -39,6 +41,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type DragEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -72,6 +75,32 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 function signById(signId: string): SignItem | undefined {
   return atlasCurriculum.signs.find((sign) => sign.id === signId);
+}
+
+function restoreCorrectMatches(
+  choiceId: string | undefined,
+  pairs: readonly { id: string }[],
+): Record<string, string> {
+  if (choiceId === undefined) return {};
+
+  let saved: unknown;
+  try {
+    saved = JSON.parse(choiceId);
+  } catch {
+    return {};
+  }
+  if (typeof saved !== "object" || saved === null || Array.isArray(saved)) {
+    return {};
+  }
+
+  const validIds = new Set(pairs.map((pair) => pair.id));
+  const restored: Record<string, string> = {};
+  for (const [signId, wordId] of Object.entries(saved)) {
+    if (validIds.has(signId) && signId === wordId) {
+      restored[signId] = wordId;
+    }
+  }
+  return restored;
 }
 
 function AtlasProgressBar({
@@ -981,6 +1010,7 @@ function LessonPlayer({
         exercise !== undefined &&
         (exercise.type === "match-pairs" ? (
           <MatchPairsExercise
+            key={exercise.id}
             exercise={exercise}
             feedbackFocus={feedbackFocus}
             isLast={session.exerciseIndex + 1 === lesson.exerciseIds.length}
@@ -1072,6 +1102,9 @@ function ChoiceExercise({
   }
 
   const correctAnswer = correctChoice.label[locale];
+  const hidesAnswerCaption =
+    exercise.type === "video-recognition" ||
+    exercise.type === "sign-to-word";
 
   return (
     <section
@@ -1108,8 +1141,20 @@ function ChoiceExercise({
         <div className="space-y-3">
           <SignMedia
             media={targetSign.media}
-            word={targetSign.translations[locale]}
-            showCaptions={targetSign.media.captions[locale] !== targetSign.translations[locale]}
+            accessibleLabel={
+              hidesAnswerCaption
+                ? t("exercises.videoRecognitionMedia")
+                : undefined
+            }
+            word={
+              hidesAnswerCaption
+                ? undefined
+                : targetSign.translations[locale]
+            }
+            showCaptions={
+              !hidesAnswerCaption &&
+              targetSign.media.captions[locale] !== targetSign.translations[locale]
+            }
             className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
           />
         </div>
@@ -1210,7 +1255,7 @@ function ChoiceExercise({
   );
 }
 
-function MatchPairsExercise({
+export function MatchPairsExercise({
   exercise,
   feedbackFocus,
   isLast,
@@ -1234,40 +1279,160 @@ function MatchPairsExercise({
   const t = useTranslations("atlas");
   const recordAnswer = useAtlasProgress((state) => state.answerExercise);
   const signs = useMemo(() => shuffled(exercise.pairs), [exercise.pairs]);
-  const words = useMemo(() => shuffled(exercise.pairs), [exercise.pairs]);
-  const [selectedSignId, setSelectedSignId] = useState<string | null>(null);
-  const [matches, setMatches] = useState<Record<string, string>>({});
+  const words = useMemo(() => {
+    const shuffledWords = shuffled(exercise.pairs);
+    if (
+      shuffledWords.length > 1 &&
+      shuffledWords.every((pair, index) => pair.id === signs[index]?.id)
+    ) {
+      return [...shuffledWords.slice(1), shuffledWords[0]!];
+    }
+    return shuffledWords;
+  }, [exercise.pairs, signs]);
   const [attemptResult, setAttemptResult] = useState<boolean | null>(null);
   const [retrying, setRetrying] = useState(false);
   const storedAnswer = session.answers.find(
     (answer) => answer.exerciseId === exercise.id,
   );
+  const [matches, setMatches] = useState<Record<string, string>>(() =>
+    restoreCorrectMatches(storedAnswer?.choiceId, exercise.pairs),
+  );
+  const [selection, setSelection] = useState<{
+    side: "sign" | "word";
+    id: string;
+  } | null>(null);
+  const [incorrectPair, setIncorrectPair] = useState<{
+    signId: string;
+    wordId: string;
+  } | null>(null);
+  const [hadMistake, setHadMistake] = useState(
+    () => storedAnswer?.correct === false,
+  );
+  const [playingPairId, setPlayingPairId] = useState<string | null>(null);
+  const [dragEnabled, setDragEnabled] = useState(false);
+  const [draggingSignId, setDraggingSignId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const feedback =
     attemptResult ?? (retrying ? null : storedAnswer?.correct ?? null);
   useEffect(() => {
     if (attemptResult !== null) feedbackFocus.current?.focus();
   }, [attemptResult, feedbackFocus]);
 
-  function selectWord(wordId: string) {
-    if (selectedSignId === null || feedback !== null) return;
-    const nextMatches = { ...matches, [selectedSignId]: wordId };
+  useEffect(() => {
+    const pointerQuery = window.matchMedia?.("(pointer: fine)");
+    if (pointerQuery === undefined) return;
+
+    const updatePointer = () => setDragEnabled(pointerQuery.matches);
+    updatePointer();
+    pointerQuery.addEventListener?.("change", updatePointer);
+    return () => pointerQuery.removeEventListener?.("change", updatePointer);
+  }, []);
+
+  const matchedCount = Object.keys(matches).length;
+  const corrections = exercise.pairs.map((pair) => pair.label[locale]).join("; ");
+  const stateLabel = (
+    state: "available" | "selected" | "matched" | "incorrect",
+  ) => {
+    switch (state) {
+      case "available":
+        return t("exercises.matchStateAvailable");
+      case "selected":
+        return t("exercises.matchStateSelected");
+      case "matched":
+        return t("exercises.matchStateMatched");
+      case "incorrect":
+        return t("exercises.matchStateIncorrect");
+    }
+  };
+
+  function isMatchedSign(signId: string) {
+    return Object.hasOwn(matches, signId);
+  }
+
+  function isMatchedWord(wordId: string) {
+    return Object.values(matches).includes(wordId);
+  }
+
+  function completeMatch(signId: string, wordId: string) {
+    if (
+      feedback !== null ||
+      isMatchedSign(signId) ||
+      isMatchedWord(wordId)
+    ) {
+      return;
+    }
+    if (
+      !exercise.pairs.some((pair) => pair.id === signId) ||
+      !exercise.pairs.some((pair) => pair.id === wordId)
+    ) {
+      return;
+    }
+
+    setSelection(null);
+    setDropTargetId(null);
+    if (signId !== wordId) {
+      setIncorrectPair({ signId, wordId });
+      setHadMistake(true);
+      return;
+    }
+
+    const nextMatches = { ...matches, [signId]: wordId };
     setMatches(nextMatches);
-    setSelectedSignId(null);
+    setIncorrectPair(null);
+    setPlayingPairId(null);
     if (Object.keys(nextMatches).length === exercise.pairs.length) {
-      const correct = exercise.pairs.every(
-        (pair) => nextMatches[pair.id] === pair.id,
-      );
+      const correct = !hadMistake;
       recordAnswer(exercise.id, JSON.stringify(nextMatches), correct);
       setAttemptResult(correct);
       setRetrying(false);
     }
   }
 
-  const matchedCount = Object.keys(matches).length;
-  const corrections = exercise.pairs.map((pair) => pair.label[locale]).join("; ");
+  function activateItem(side: "sign" | "word", id: string) {
+    if (
+      feedback !== null ||
+      (side === "sign" ? isMatchedSign(id) : isMatchedWord(id))
+    ) {
+      return;
+    }
+
+    setIncorrectPair(null);
+    setDropTargetId(null);
+    if (selection === null) {
+      setSelection({ side, id });
+      return;
+    }
+    if (selection.side === side) {
+      setSelection(
+        selection.id === id ? null : { side, id },
+      );
+      return;
+    }
+
+    const signId = side === "sign" ? id : selection.id;
+    const wordId = side === "word" ? id : selection.id;
+    completeMatch(signId, wordId);
+  }
+
+  function handleDrop(event: DragEvent<HTMLButtonElement>, wordId: string) {
+    event.preventDefault();
+    const signId = event.dataTransfer.getData("text/plain");
+    setDraggingSignId(null);
+    setDropTargetId(null);
+    if (dragEnabled && signId !== "" && signId === draggingSignId) {
+      setIncorrectPair(null);
+      completeMatch(signId, wordId);
+    }
+  }
 
   return (
     <section
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && selection !== null) {
+          event.preventDefault();
+          setSelection(null);
+        }
+      }}
       className={cn(
         "space-y-5 rounded-[28px] border p-5 sm:p-8",
         styles.glassSurface,
@@ -1289,60 +1454,223 @@ function MatchPairsExercise({
         >
           {exercise.prompt[locale]}
         </h3>
-        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="text-sm text-muted-foreground"
+        >
           {t("exercises.matchStatus", {
             count: matchedCount,
             total: exercise.pairs.length,
           })}
+          {incorrectPair !== null && (
+            <span className="ml-2 text-destructive">
+              {t("exercises.matchIncorrectPair")}
+            </span>
+          )}
         </p>
       </header>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
-          <legend className="mb-2 font-medium">
+          <legend className="mb-2 font-medium break-words" style={{ overflowWrap: "anywhere" }}>
             {t("exercises.matchSignsLegend")}
           </legend>
-          {signs.map((pair) => (
-            <button
-              key={pair.id}
-              type="button"
-              aria-label={t("media.demonstration", {
-                word: pair.label[locale],
-              })}
-              aria-pressed={selectedSignId === pair.id}
-              disabled={
-                feedback !== null ||
-                Object.hasOwn(matches, pair.id)
-              }
-              onClick={() => setSelectedSignId(pair.id)}
-              className="w-full rounded-2xl border border-border bg-card/80 p-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-brand aria-pressed:bg-brand-soft disabled:opacity-60"
-            >
-              <SignMedia
-                compact
-                media={pair.media}
-                showCaptions={false}
-                className="rounded-2xl"
-              />
-            </button>
-          ))}
+          {signs.map((pair, index) => {
+            const matched = isMatchedSign(pair.id);
+            const selected =
+              selection?.side === "sign" && selection.id === pair.id;
+            const incorrect = incorrectPair?.signId === pair.id;
+            const state = matched
+              ? "matched"
+              : incorrect
+                ? "incorrect"
+                : selected
+                  ? "selected"
+                  : "available";
+            const stateText = stateLabel(state);
+            const playerId = `${exercise.id}-match-video-${index + 1}`;
+            const playing = playingPairId === pair.id;
+
+            return (
+              <div
+                key={pair.id}
+                className="space-y-2"
+                data-match-state={state}
+              >
+                <div className="relative">
+                  <SignMedia
+                    compact
+                    interactive={false}
+                    media={pair.media}
+                    showCaptions={false}
+                    className="rounded-2xl"
+                  />
+                  <button
+                    type="button"
+                    aria-label={t("exercises.matchSignButton", {
+                      number: index + 1,
+                      state: stateText,
+                    })}
+                    aria-pressed={selected}
+                    disabled={feedback !== null || matched}
+                    draggable={dragEnabled && feedback === null && !matched}
+                    data-match-side="sign"
+                    data-match-id={pair.id}
+                    data-match-state={state}
+                    data-shake={incorrect && !reducedMotion}
+                    onClick={() => activateItem("sign", pair.id)}
+                    onDragStart={(event) => {
+                      if (!dragEnabled || matched) {
+                        event.preventDefault();
+                        return;
+                      }
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", pair.id);
+                      setDraggingSignId(pair.id);
+                    }}
+                    onDragEnd={() => {
+                      setDraggingSignId(null);
+                      setDropTargetId(null);
+                    }}
+                    className={cn(
+                      "absolute inset-0 z-10 rounded-2xl border-4 border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                      selected && "border-brand",
+                      matched && "border-success",
+                      incorrect && "border-destructive",
+                      incorrect && !reducedMotion && styles.matchShake,
+                    )}
+                  />
+                </div>
+                <p
+                  className={cn(
+                    "flex min-h-6 flex-wrap items-center gap-2 text-sm font-medium",
+                    state === "matched" && "text-success",
+                    state === "selected" && "text-brand",
+                    state === "incorrect" && "text-destructive",
+                    state === "available" && "text-muted-foreground",
+                  )}
+                  data-match-state={state}
+                >
+                  {state === "matched" ? (
+                    <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                  ) : state === "incorrect" ? (
+                    <CircleX aria-hidden="true" className="size-4 shrink-0" />
+                  ) : state === "selected" ? (
+                    <CircleDot aria-hidden="true" className="size-4 shrink-0" />
+                  ) : (
+                    <Circle aria-hidden="true" className="size-4 shrink-0" />
+                  )}
+                  <span className="min-w-0 break-words" style={{ overflowWrap: "anywhere" }}>
+                    {state === "matched"
+                      ? t("exercises.matchPairMatched")
+                      : stateText}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  aria-expanded={playing}
+                  aria-controls={playerId}
+                  onClick={() =>
+                    setPlayingPairId((current) =>
+                      current === pair.id ? null : pair.id,
+                    )
+                  }
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-foreground hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Play aria-hidden="true" className="size-4" />
+                  {playing
+                    ? t("exercises.matchHideVideo", { number: index + 1 })
+                    : t("exercises.matchPlayVideo", { number: index + 1 })}
+                </button>
+                {playing && (
+                  <div
+                    id={playerId}
+                    className="rounded-2xl border border-border bg-background/70 p-3"
+                  >
+                    <SignMedia
+                      media={pair.media}
+                      accessibleLabel={t(
+                        "exercises.matchVideoAccessibleLabel",
+                        { number: index + 1 },
+                      )}
+                      showCaptions={false}
+                      className="rounded-2xl"
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </fieldset>
 
         <fieldset className="space-y-3 rounded-2xl border border-border bg-background/65 p-4">
-          <legend className="mb-2 font-medium">
+          <legend className="mb-2 font-medium break-words" style={{ overflowWrap: "anywhere" }}>
             {t("exercises.matchWordsLegend")}
           </legend>
           {words.map((pair) => {
-            const used = Object.values(matches).includes(pair.id);
+            const matched = isMatchedWord(pair.id);
+            const selected =
+              selection?.side === "word" && selection.id === pair.id;
+            const incorrect = incorrectPair?.wordId === pair.id;
+            const state = matched
+              ? "matched"
+              : incorrect
+                ? "incorrect"
+                : selected
+                  ? "selected"
+                  : "available";
+            const stateText = stateLabel(state);
             return (
               <button
                 key={pair.id}
                 type="button"
-                aria-pressed={selectedSignId !== null && matches[selectedSignId] === pair.id}
-                disabled={feedback !== null || used || selectedSignId === null}
-                onClick={() => selectWord(pair.id)}
-                className="min-h-12 w-full rounded-2xl border border-border bg-card/80 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-brand aria-pressed:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
+                aria-label={t("exercises.matchWordButton", {
+                  word: pair.label[locale],
+                  state: stateText,
+                })}
+                aria-pressed={selected}
+                disabled={feedback !== null || matched}
+                data-match-side="word"
+                data-match-id={pair.id}
+                data-match-state={state}
+                data-shake={incorrect && !reducedMotion}
+                onClick={() => activateItem("word", pair.id)}
+                onDragOver={(event) => {
+                  if (dragEnabled && draggingSignId !== null && !matched) {
+                    event.preventDefault();
+                    setDropTargetId(pair.id);
+                  }
+                }}
+                onDragLeave={() => setDropTargetId(null)}
+                onDrop={(event) => handleDrop(event, pair.id)}
+                className={cn(
+                  "flex min-h-12 w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/80 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
+                  selected && "border-brand bg-brand-soft",
+                  matched && "border-success bg-success/10 text-success",
+                  incorrect && "border-destructive bg-destructive/10 text-destructive",
+                  dropTargetId === pair.id && "ring-2 ring-brand",
+                  incorrect && !reducedMotion && styles.matchShake,
+                )}
               >
-                {pair.label[locale]}
+                <span className="min-w-0 flex-1 break-words" style={{ overflowWrap: "anywhere" }}>
+                  {pair.label[locale]}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium">
+                  {state === "matched" ? (
+                    <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                  ) : state === "incorrect" ? (
+                    <CircleX aria-hidden="true" className="size-4 shrink-0" />
+                  ) : state === "selected" ? (
+                    <CircleDot aria-hidden="true" className="size-4 shrink-0" />
+                  ) : (
+                    <Circle aria-hidden="true" className="size-4 shrink-0" />
+                  )}
+                  <span className="break-words" style={{ overflowWrap: "anywhere" }}>
+                    {state === "matched" ? t("exercises.matchPairMatched") : stateText}
+                  </span>
+                </span>
               </button>
             );
           })}
@@ -1384,6 +1712,10 @@ function MatchPairsExercise({
               type="button"
               onClick={() => {
                 setMatches({});
+                setSelection(null);
+                setIncorrectPair(null);
+                setPlayingPairId(null);
+                setHadMistake(false);
                 setAttemptResult(null);
                 setRetrying(true);
               }}

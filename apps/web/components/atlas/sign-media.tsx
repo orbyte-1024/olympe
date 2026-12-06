@@ -14,8 +14,12 @@ type SignMediaProps = {
   showCaptions?: boolean;
   /** Word shown in the accessible name of the media. */
   word?: string;
+  /** Safe alternative text when the media label must not reveal an answer. */
+  accessibleLabel?: string;
   /** Hides the playback controls, for compact choice cards. */
   compact?: boolean;
+  /** Renders a non-interactive visual preview for a separate selection control. */
+  interactive?: boolean;
   className?: string;
 };
 
@@ -35,7 +39,9 @@ export function SignMedia({
   learningAids,
   showCaptions = true,
   word,
+  accessibleLabel,
   compact = false,
+  interactive = true,
   className,
 }: SignMediaProps) {
   const t = useTranslations("atlas.media");
@@ -64,7 +70,9 @@ export function SignMedia({
 
   const captions = media.captions[locale];
   const alt = media.alt[locale];
-  const accessibleTitle = word !== undefined ? t("demonstration", { word }) : alt;
+  const wordLabel =
+    word !== undefined ? t("demonstration", { word }) : alt;
+  const accessibleTitle = accessibleLabel ?? wordLabel;
   const unavailable = failed && !media.placeholder;
   const showPanel = media.placeholder || failed;
 
@@ -81,17 +89,24 @@ export function SignMedia({
   };
 
   const showControls =
+    interactive &&
     !compact &&
     !isEmbed &&
     (presentation.canReplay || presentation.canSlowDown || presentation.hasSecondAngle);
 
   return (
     <figure
-      className={cn("flex flex-col gap-2", className)}
+      aria-hidden={!interactive}
+      className={cn(
+        "flex flex-col gap-2",
+        !interactive && "pointer-events-none select-none",
+        className,
+      )}
       data-media-kind={showPanel ? "placeholder" : presentation.kind}
     >
       {showPanel ? (
         <div
+          aria-hidden={!interactive}
           className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card p-4 text-center"
           data-atlas-media="placeholder"
         >
@@ -104,6 +119,8 @@ export function SignMedia({
           className="aspect-video w-full rounded-2xl border-0 bg-card"
           src={presentation.src}
           title={accessibleTitle}
+          aria-hidden={!interactive}
+          tabIndex={interactive ? undefined : -1}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           loading="lazy"
@@ -114,13 +131,15 @@ export function SignMedia({
           ref={videoRef}
           className="aspect-video w-full rounded-2xl bg-card object-contain"
           src={presentation.src}
-          aria-label={word !== undefined ? t("demonstration", { word }) : alt}
+          aria-label={accessibleTitle}
+          aria-hidden={!interactive}
+          tabIndex={interactive ? undefined : -1}
           preload="metadata"
-          loop={presentation.loop && !reducedMotion}
-          autoPlay={!reducedMotion}
+          loop={interactive && presentation.loop && !reducedMotion}
+          autoPlay={interactive && !reducedMotion}
           muted
           playsInline
-          controls
+          controls={interactive}
           onError={() => setFailed(true)}
         />
       ) : (
@@ -128,7 +147,8 @@ export function SignMedia({
         <img
           className="aspect-video w-full rounded-2xl bg-card object-contain"
           src={presentation.src}
-          alt={alt}
+          alt={interactive ? accessibleTitle : ""}
+          aria-hidden={!interactive}
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
