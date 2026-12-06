@@ -20,7 +20,7 @@ Designed as a modular, rapidly themeable platform, it removes digital barriers f
 - **Multilingual Support (`fr`, `mg`, `en`)**: Full localization in French, Malagasy, and English via `next-intl`.
 - **Voice Welcome & Synchronized Subtitles**: Pre-generated static ElevenLabs audio greetings (with automatic browser `speechSynthesis` fallback) paired with real-time synchronized captions.
 - **Voice Dictation**: Hands-free text input powered by Whisper (cloud API on web, local `whisper.rn` on mobile) for users unable to type.
-- **Browser Extension (Manifest V3)**: A lightweight WXT extension that exports the Reading Comfort engine, text-to-speech, and AI text simplification to any external website.
+- **Browser Extension (Manifest V3)**: "Sous-titrage Olympe", a lightweight WXT extension that adds automatic subtitles to the videos of any website, with text size, contrast and readable font settings.
 
 ### 3. Resilient AI Accessibility Companion
 - **Action-Oriented Assistant**: An embedded AI agent capable of controlling the interface directly via tool-calling (adjusting text size, toggling high contrast, switching languages, reading content aloud, simplifying complex text, translating between `fr`/`mg`/`en`, and answering event FAQs).

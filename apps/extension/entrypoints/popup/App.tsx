@@ -161,35 +161,6 @@ export default function App() {
         </p>
       )}
 
-      <fieldset>
-        <legend>{t.textSize}</legend>
-        <div className="segmented">
-          {SIZES.map((size) => (
-            <label key={size}>
-              <input type="radio" name="size" checked={comfort.textSize === size} onChange={() => update({ ...comfort, textSize: size })} />
-              <span>{t.sizes[size]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{t.contrast}</legend>
-        <div className="segmented">
-          {CONTRASTS.map((contrast) => (
-            <label key={contrast}>
-              <input type="radio" name="contrast" checked={comfort.contrast === contrast} onChange={() => update({ ...comfort, contrast })} />
-              <span>{t.contrasts[contrast]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <label className="check">
-        <input type="checkbox" checked={comfort.readableFont} onChange={(event) => update({ ...comfort, readableFont: event.target.checked })} />
-        <span>{t.readableFont}</span>
-      </label>
-
       <section aria-labelledby="subtitles-title">
         <h2 id="subtitles-title">{t.subtitles}</h2>
         <p className="hint" id="subtitles-hint">
@@ -317,6 +288,38 @@ export default function App() {
             {t.resetAppearance}
           </button>
         </details>
+      </section>
+
+      <section aria-labelledby="page-title">
+        <h2 id="page-title">{t.pageDisplay}</h2>
+        <fieldset>
+          <legend>{t.textSize}</legend>
+          <div className="segmented">
+            {SIZES.map((size) => (
+              <label key={size}>
+                <input type="radio" name="size" checked={comfort.textSize === size} onChange={() => update({ ...comfort, textSize: size })} />
+                <span>{t.sizes[size]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{t.contrast}</legend>
+          <div className="segmented">
+            {CONTRASTS.map((contrast) => (
+              <label key={contrast}>
+                <input type="radio" name="contrast" checked={comfort.contrast === contrast} onChange={() => update({ ...comfort, contrast })} />
+                <span>{t.contrasts[contrast]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="check">
+          <input type="checkbox" checked={comfort.readableFont} onChange={(event) => update({ ...comfort, readableFont: event.target.checked })} />
+          <span>{t.readableFont}</span>
+        </label>
       </section>
 
       <button type="button" className="reset" onClick={reset}>

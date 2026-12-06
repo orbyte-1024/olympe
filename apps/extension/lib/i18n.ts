@@ -2,8 +2,9 @@ export type Locale = "fr" | "mg" | "en";
 export const LOCALES: Locale[] = ["fr", "mg", "en"];
 
 const en = {
-  title: "Olympe reading comfort",
+  title: "Olympe Subtitles",
   language: "Language",
+  pageDisplay: "Page display",
   languages: { fr: "Français", mg: "Malagasy", en: "English" },
   textSize: "Text size",
   sizes: { normal: "Normal", large: "Large", "extra-large": "Extra large" },
@@ -61,8 +62,9 @@ export type Messages = typeof en;
 
 // Malagasy wording reuses the web app's comfort panel; to be proofread by a native speaker before release.
 const mg: Messages = {
-  title: "Fampiononana amin’ny famakiana Olympe",
+  title: "Dikanteny Olympe",
   language: "Fiteny",
+  pageDisplay: "Fisehon’ny pejy",
   languages: { fr: "Frantsay", mg: "Malagasy", en: "Anglisy" },
   textSize: "Haben’ny soratra",
   sizes: { normal: "Antonony", large: "Lehibe", "extra-large": "Lehibe be" },
@@ -117,8 +119,9 @@ const mg: Messages = {
 };
 
 const fr: Messages = {
-  title: "Confort de lecture Olympe",
+  title: "Sous-titrage Olympe",
   language: "Langue",
+  pageDisplay: "Affichage de la page",
   languages: { fr: "Français", mg: "Malagasy", en: "English" },
   textSize: "Taille du texte",
   sizes: { normal: "Normale", large: "Grande", "extra-large": "Très grande" },

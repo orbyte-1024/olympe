@@ -4,12 +4,12 @@ import { defineConfig } from "wxt";
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: {
-    name: "Olympe Reading Comfort",
-    description: "Larger text, high contrast, a readable font, calmer motion, read-aloud and automatic video subtitles on any website.",
+    name: "Sous-titrage Olympe",
+    description: "Sous-titres automatiques pour les vidéos des sites web, avec taille du texte, contraste et police lisible réglables.",
     // activeTab + scripting: the page is touched only after the user opens the popup on it.
     permissions: ["storage", "activeTab", "scripting"],
     // Asked at runtime only: the Olympe API origin on "Start subtitles", every site on the opt-in toggle.
     optional_host_permissions: ["http://*/*", "https://*/*"],
-    action: { default_title: "Olympe" },
+    action: { default_title: "Sous-titrage Olympe" },
   },
 });

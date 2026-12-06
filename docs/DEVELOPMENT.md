@@ -283,11 +283,11 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 
 ## Browser extension
 
-`apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
-any website: text size (normal, large, extra large), contrast (standard, high contrast,
-soft sepia), a readable font, reduced motion, read-aloud, "Simplify selection" and
-automatic subtitles for the videos of a page. The popup is available in French, Malagasy
-and English and works fully from the keyboard.
+`apps/extension` ("Sous-titrage Olympe") is a Manifest V3 extension built with WXT. It
+adds automatic subtitles to the videos of any website. The popup also keeps three display
+settings for the page: text size (normal, large, extra large), contrast (standard, high
+contrast, soft sepia) and a readable font. The popup is available in French, Malagasy and
+English and works fully from the keyboard.
 
 ### Build and load it
 
