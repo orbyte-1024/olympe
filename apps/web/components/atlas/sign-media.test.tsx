@@ -97,6 +97,31 @@ describe("SignMedia", () => {
     expect(video?.getAttribute("src")).toBe("/media/a.mp4");
   });
 
+  it("embeds a YouTube sign without faking playback controls", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        media={media({
+          kind: "video",
+          src: "https://www.youtube.com/embed/_59cgy-ZjKc",
+          loop: true,
+          slowMotionAvailable: true,
+        })}
+        word="Fotsy"
+      />,
+    );
+
+    const iframe = container.querySelector("iframe");
+    expect(iframe?.getAttribute("src")).toBe(
+      "https://www.youtube.com/embed/_59cgy-ZjKc",
+    );
+    expect(iframe?.getAttribute("title")).toBe("Démonstration du signe Fotsy");
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("figure")?.getAttribute("data-media-kind")).toBe(
+      "video",
+    );
+  });
+
   it("toggles to the second angle when the asset provides one", () => {
     const { container } = renderWithI18n(
       <SignMedia

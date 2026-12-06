@@ -60,6 +60,7 @@ const atlas: AtlasMessages = {
     secondAngle: "Second angle",
     primaryAngle: "Main angle",
     demonstration: "Demonstration of the sign {word}",
+    watchOnYouTube: "Watch the sign for {word} on YouTube",
   },
   exercises: {
     heading: "Exercise",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { atlasCurriculumSchema, type MediaSource } from "@olympe/contracts";
 import { isMediaKind, resolveMediaPresentation } from "@olympe/contracts";
-import { atlasCurriculum } from "./curriculum";
+import { atlasCurriculum, DEMO_SIGN_LANGUAGE } from "./curriculum";
 
 function media(overrides: Partial<MediaSource> = {}): MediaSource {
   const sample = atlasCurriculum.signs[0]!.media;
@@ -150,10 +150,12 @@ describe("seed media", () => {
     }
   });
 
-  it("marks every asset as a placeholder", () => {
+  it("marks every seed asset as a placeholder", () => {
     for (const sign of atlasCurriculum.signs) {
-      expect(sign.media.placeholder).toBe(true);
-      expect(sign.media.src).toContain("placeholder");
+      if (sign.signLanguage === DEMO_SIGN_LANGUAGE) {
+        expect(sign.media.placeholder).toBe(true);
+        expect(sign.media.src).toContain("placeholder");
+      }
     }
   });
 

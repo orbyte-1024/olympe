@@ -10,9 +10,9 @@ import {
 
 export function AtlasProgressHydrator() {
   const { data: session, isPending } = authClient.useSession();
-  const [hydrated, setHydrated] = useState(() =>
-    useAtlasProgress.persist.hasHydrated(),
-  );
+  // `persist` only exists in the browser: during server rendering the storage
+  // is unavailable, so the store is created without the middleware API.
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     let active = true;
