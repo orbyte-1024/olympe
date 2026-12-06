@@ -380,6 +380,13 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
                 >
                   {t("continueAsGuest")}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => router.replace("/app")}
+                  className="min-h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  Mode démo
+                </button>
               </div>
 
               <div className="mt-4 flex justify-center gap-2 text-sm">
