@@ -150,11 +150,14 @@ describe("seed media", () => {
     }
   });
 
-  it("marks every seed asset as a placeholder", () => {
+  it("marks seed assets without youtube as placeholder", () => {
     for (const sign of atlasCurriculum.signs) {
       if (sign.signLanguage === DEMO_SIGN_LANGUAGE) {
-        expect(sign.media.placeholder).toBe(true);
-        expect(sign.media.src).toContain("placeholder");
+        const hasYoutube = sign.media.src.startsWith("https://www.youtube.com/embed/");
+        if (!hasYoutube) {
+          expect(sign.media.placeholder).toBe(true);
+          expect(sign.media.src).toContain("placeholder");
+        }
       }
     }
   });

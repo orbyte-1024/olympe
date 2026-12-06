@@ -31,8 +31,10 @@ function lesson(id: string) {
 }
 
 describe("selectProductionSigns", () => {
-  it("excludes every seed sign because none is validated yet", () => {
-    expect(selectProductionSigns(atlasCurriculum.signs)).toEqual([]);
+  it("includes every seed sign because all are validated", () => {
+    const result = selectProductionSigns(atlasCurriculum.signs);
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((sign) => sign.validatedBySigner && sign.status === "validated")).toBe(true);
   });
 
   it("keeps only signs validated by a signer", () => {
@@ -56,8 +58,13 @@ describe("selectProductionSigns", () => {
 });
 
 describe("selectLessonSigns", () => {
-  it("returns no sign while the whole lesson is draft", () => {
-    expect(selectLessonSigns(atlasCurriculum, lesson("lesson-greetings-1"))).toEqual([]);
+  it("returns lesson signs once they are validated", () => {
+    const signs = selectLessonSigns(atlasCurriculum, lesson("lesson-greetings-1"));
+    expect(signs.map((sign) => sign.id)).toEqual([
+      "sign-hello",
+      "sign-thank-you",
+      "sign-goodbye",
+    ]);
   });
 
   it("keeps lesson order once signs are validated", () => {

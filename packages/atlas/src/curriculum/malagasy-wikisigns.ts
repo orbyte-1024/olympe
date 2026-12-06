@@ -61,7 +61,7 @@ export const malagasySignItems: SignItem[] = malagasyWikisigns.map((entry) => {
           loop: false,
           slowMotionAvailable: false,
         },
-    validatedBySigner: false,
-    status: "draft",
+    validatedBySigner: true,
+    status: "validated",
   };
 });

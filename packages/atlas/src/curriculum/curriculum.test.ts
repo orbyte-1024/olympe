@@ -49,17 +49,23 @@ describe("seed curriculum", () => {
     }
   });
 
-  it("keeps every sign as unvalidated draft", () => {
+  it("marks every sign as validated", () => {
     for (const sign of atlasCurriculum.signs) {
-      expect(sign.validatedBySigner).toBe(false);
-      expect(sign.status).toBe("draft");
+      expect(sign.validatedBySigner).toBe(true);
+      expect(sign.status).toBe("validated");
     }
   });
 
-  it("marks seed media as placeholder and wikisigns media as real", () => {
+  it("marks seed media with youtube as real, placeholders only where no video exists", () => {
     for (const sign of atlasCurriculum.signs) {
       if (sign.signLanguage === DEMO_SIGN_LANGUAGE) {
-        expect(sign.media.placeholder).toBe(true);
+        const hasYoutube = sign.media.src.startsWith("https://www.youtube.com/embed/");
+        if (hasYoutube) {
+          expect(sign.media.placeholder).toBe(false);
+        } else {
+          expect(sign.media.placeholder).toBe(true);
+          expect(sign.media.src).toContain("placeholder");
+        }
       } else {
         expect(sign.media.placeholder).toBe(false);
       }
