@@ -1102,7 +1102,9 @@ function ChoiceExercise({
   }
 
   const correctAnswer = correctChoice.label[locale];
-  const hidesAnswerCaption = exercise.type === "video-recognition";
+  const hidesAnswerCaption =
+    exercise.type === "video-recognition" ||
+    exercise.type === "sign-to-word";
 
   return (
     <section

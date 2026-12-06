@@ -358,7 +358,7 @@ describe("AtlasLearningPage", () => {
     );
   });
 
-  it("keeps captions on sign-to-word exercises", () => {
+  it("hides answer captions in sign-to-word exercises", () => {
     const exercise = atlasCurriculum.exercises.find(
       (item) => item.type === "sign-to-word",
     );
@@ -387,9 +387,65 @@ describe("AtlasLearningPage", () => {
 
     const { container } = renderWithI18n(<AtlasLearningPage />);
 
-    expect(container.querySelector("figcaption")?.textContent).toBe(
-      targetSign.media.captions.fr,
+    // Caption should be hidden in sign-to-word exercises (same as video-recognition)
+    expect(container.querySelector("figcaption")).toBeNull();
+  });
+
+  it("hides answer captions in all video-choice exercises across the curriculum", () => {
+    // Every exercise that shows a target video and asks for the word must hide
+    // the caption, regardless of the specific sign or lesson.
+    const videoChoiceTypes = ["video-recognition", "sign-to-word"];
+    const exercises = atlasCurriculum.exercises.filter((item) =>
+      videoChoiceTypes.includes(item.type),
     );
+    expect(exercises.length).toBeGreaterThan(0);
+
+    for (const exercise of exercises) {
+      const lesson = atlasCurriculum.lessons.find(
+        (item) => item.id === exercise.lessonId,
+      );
+      if (lesson === undefined) continue;
+      const exerciseIndex = lesson.exerciseIds.indexOf(exercise.id);
+      if (exerciseIndex < 0) continue;
+
+      useAtlasProgress.setState({
+        session: {
+          ...createLessonSession(lesson.id),
+          phase: "exercises",
+          exerciseIndex,
+        },
+      });
+
+      const { container, unmount } = renderWithI18n(<AtlasLearningPage />);
+
+      const media = container.querySelector("iframe, video, img");
+      const accessibleText = [
+        media?.getAttribute("title"),
+        media?.getAttribute("aria-label"),
+        media?.getAttribute("alt"),
+      ]
+        .filter((value): value is string => value !== null)
+        .join(" ");
+
+      // Caption must not be rendered at all
+      expect(container.querySelector("figcaption")).toBeNull();
+      // Accessible name must not contain the answer word (for video-recognition and sign-to-word)
+      if (
+        exercise.type === "video-recognition" ||
+        exercise.type === "sign-to-word"
+      ) {
+        const targetSign = atlasCurriculum.signs.find(
+          (s) => s.id === exercise.signId,
+        );
+        if (targetSign !== undefined) {
+          expect(accessibleText.toLocaleLowerCase()).not.toContain(
+            targetSign.translations.fr.toLocaleLowerCase(),
+          );
+        }
+      }
+
+      unmount();
+    }
   });
 
   it("shows a retry action when offline", async () => {
