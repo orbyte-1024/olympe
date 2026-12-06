@@ -34,6 +34,7 @@ describe("buildAccessiblePromptContext — assembly", () => {
       buildAccessiblePromptContext({ mode: "simplify", content: "Long text." }),
       buildAccessiblePromptContext({ mode: "translate", content: "Bonjour", translation: { to: "mg" } }),
       buildAccessiblePromptContext({ mode: "describe", content: "OCR: EXIT" }),
+      buildAccessiblePromptContext({ mode: "compose", request: "vouloir acheter yaourt" }),
     ];
     for (const ctx of contexts) for (const rule of SAFETY_RULES) expect(system(ctx)).toContain(rule);
   });
@@ -54,9 +55,18 @@ describe("buildAccessiblePromptContext — assembly", () => {
     );
   });
 
+  it("turns key words into one sentence in the UI language, without tools", () => {
+    const ctx = buildAccessiblePromptContext({ mode: "compose", request: "vouloir acheter yaourt", locale: "fr", tools: TOOLS });
+    expect(user(ctx)).toBe(`Write one sentence in French from the words below.\n\n${UNTRUSTED_OPEN}\nvouloir acheter yaourt\n${UNTRUSTED_CLOSE}`);
+    expect(ctx.tools).toEqual([]);
+    expect(ctx.maxTokens).toBe(120);
+    expect(system(ctx)).not.toContain("JCI Antananarivo");
+  });
+
   it("rejects incomplete input", () => {
     expect(() => buildAccessiblePromptContext({ mode: "companion", request: "  " })).toThrow(/needs a request/);
     expect(() => buildAccessiblePromptContext({ mode: "simplify" })).toThrow(/needs content/);
+    expect(() => buildAccessiblePromptContext({ mode: "compose", request: " " })).toThrow(/needs content/);
     expect(() => buildAccessiblePromptContext({ mode: "translate", content: "Salut" })).toThrow(/target language/);
   });
 });
@@ -182,7 +192,7 @@ describe("buildAccessiblePromptContext — prompt injection", () => {
     expect(withoutPage.tools.map((t) => t.name)).toEqual(["increase_text_size", "read_page_aloud"]);
   });
 
-  it.each(["simplify", "describe"] as const)("never offers tools in %s mode", (mode) => {
+  it.each(["simplify", "describe", "compose"] as const)("never offers tools in %s mode", (mode) => {
     expect(buildAccessiblePromptContext({ mode, content: "Text", tools: TOOLS }).tools).toEqual([]);
   });
 

@@ -50,5 +50,6 @@ describe("system prompts", () => {
   it("keep facts intact when simplifying and never invent details when describing", () => {
     expect(MODE_TEMPLATES.simplify.rules.join("\n")).toMatch(/Keep every name, number, date/);
     expect(MODE_TEMPLATES.describe.rules.join("\n")).toMatch(/Never invent details/);
+    expect(MODE_TEMPLATES.compose.rules.join("\n")).toMatch(/Do not add facts/);
   });
 });

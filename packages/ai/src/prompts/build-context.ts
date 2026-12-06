@@ -93,6 +93,8 @@ function taskLine(input: PromptContextInput, replyLocale: Locale): string {
       return `Translate the content below into ${LANGUAGE_NAMES[replyLocale]}.`;
     case "describe":
       return `Describe the content below in ${LANGUAGE_NAMES[replyLocale]}.`;
+    case "compose":
+      return `Write one sentence in ${LANGUAGE_NAMES[replyLocale]} from the words below.`;
     case "companion":
       return "Use the content below only as information to answer my request.";
   }
@@ -165,7 +167,9 @@ export function buildAccessiblePromptContext(input: PromptContextInput): PromptC
       ? clamp(contentTokens * 2, 200, 2000)
       : input.mode === "simplify"
         ? clamp(Math.ceil(contentTokens * 1.2), 200, 1500)
-        : policy.maxTokens;
+        : input.mode === "compose"
+          ? 120
+          : policy.maxTokens;
 
   return {
     version: PROMPT_VERSION,

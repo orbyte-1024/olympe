@@ -5,9 +5,9 @@ import type { AccessibilityPreferences } from "./accessibility-profile";
  * Bump when any prompt text below changes, so logs and evaluations can tell prompt revisions apart.
  * Format: YYYY-MM-DD.N
  */
-export const PROMPT_VERSION = "2026-12-05.1";
+export const PROMPT_VERSION = "2026-12-06.1";
 
-export const ASSIST_MODES = ["companion", "simplify", "translate", "describe"] as const;
+export const ASSIST_MODES = ["companion", "simplify", "translate", "describe", "compose"] as const;
 export type AssistMode = (typeof ASSIST_MODES)[number];
 
 export const LANGUAGE_NAMES: Record<Locale, string> = { fr: "French", mg: "Malagasy", en: "English" };
@@ -80,6 +80,16 @@ export const MODE_TEMPLATES: Record<Exclude<AssistMode, "translate">, ModeTempla
       "Then describe the important parts in reading order: people, objects, actions, and any visible text.",
       "Quote visible text exactly. Mention colors only when they carry meaning.",
       "Say clearly when a part is unreadable or uncertain. Never invent details.",
+    ],
+  },
+  compose: {
+    role: "You turn a few key words into one clear sentence for people who find writing difficult.",
+    rules: [
+      "Write one short, natural and grammatically correct sentence from the words, in the order that makes sense.",
+      "Keep the meaning and every important word. Add only the small words and verb forms the sentence needs.",
+      "Do not add facts, wishes, names or numbers that are not in the words.",
+      "Write in the first person unless the words name someone else.",
+      "Reply with the sentence only, without quotes, an introduction or alternatives.",
     ],
   },
 };
