@@ -5,7 +5,7 @@ import {
   signItemSchema,
   type AtlasCurriculum,
 } from "@olympe/contracts";
-import { atlasCurriculum, DEMO_SIGN_LANGUAGE } from "./index";
+import { atlasCurriculum, DEMO_SIGN_LANGUAGE, MADAGASCAR_SIGN_LANGUAGE } from "./index";
 
 function clone(curriculum: AtlasCurriculum): AtlasCurriculum {
   return structuredClone(curriculum);
@@ -66,9 +66,9 @@ describe("seed curriculum", () => {
     }
   });
 
-  it("uses undetermined or Malagasy language codes and valid movement media", () => {
+  it("uses undetermined or Madagascar Sign Language codes and valid movement media", () => {
     const languages = new Set(atlasCurriculum.signs.map((sign) => sign.signLanguage));
-    expect(languages).toEqual(new Set([DEMO_SIGN_LANGUAGE, "mlg"]));
+    expect(languages).toEqual(new Set([DEMO_SIGN_LANGUAGE, MADAGASCAR_SIGN_LANGUAGE]));
     expect(DEMO_SIGN_LANGUAGE).toMatch(/^[a-z]{3}$/);
 
     for (const sign of atlasCurriculum.signs) {
@@ -132,7 +132,7 @@ describe("seed curriculum", () => {
     }
   });
 
-  it("opens exactly one lesson at the start", () => {
+  it("opens the first lesson of each track at the start", () => {
     const starters = atlasCurriculum.lessons.filter(
       (lesson) => lesson.unlockRule.type === "start",
     );
@@ -292,13 +292,15 @@ describe("curriculum validation failures", () => {
 
 describe("malagasy wikisigns integration", () => {
   it("imports all 879 wikisigns", () => {
-    const wikisigns = atlasCurriculum.signs.filter((s) => s.signLanguage === "mlg");
+    const wikisigns = atlasCurriculum.signs.filter(
+      (s) => s.signLanguage === MADAGASCAR_SIGN_LANGUAGE,
+    );
     expect(wikisigns).toHaveLength(879);
   });
 
   it("uses youtube embed URLs for wikisigns media", () => {
     for (const sign of atlasCurriculum.signs) {
-      if (sign.signLanguage === "mlg") {
+      if (sign.signLanguage === MADAGASCAR_SIGN_LANGUAGE) {
         expect(sign.media.kind).toBe("video");
         expect(sign.media.src).toMatch(/^https:\/\/www\.youtube\.com\/embed\//);
       }
@@ -313,7 +315,7 @@ describe("malagasy wikisigns integration", () => {
       }
     }
     for (const sign of atlasCurriculum.signs) {
-      if (sign.signLanguage === "mlg") {
+      if (sign.signLanguage === MADAGASCAR_SIGN_LANGUAGE) {
         expect(taught).toContain(sign.id);
       }
     }

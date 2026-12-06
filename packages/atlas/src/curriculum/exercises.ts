@@ -5,12 +5,13 @@ import type {
   LocalizedText,
   SignItem,
 } from "@olympe/contracts";
+import { malagasyLessons } from "./lessons";
 import { seedSigns } from "./signs";
-import { malagasyWikisigns } from "./malagasy-wikisigns";
+import { malagasySignItems } from "./malagasy-wikisigns";
 
 const signsById = new Map<string, SignItem>([
   ...seedSigns.map((sign) => [sign.id, sign] as [string, SignItem]),
-  ...malagasyWikisigns.map((sign) => [sign.id, sign] as [string, SignItem]),
+  ...malagasySignItems.map((sign) => [sign.id, sign] as [string, SignItem]),
 ]);
 
 function sign(signId: string): SignItem {
@@ -234,37 +235,22 @@ const greetingMatchPairs: AtlasExercise = {
   }),
 };
 
-const malagasyLessonSignIds = chunk(
-  malagasyWikisigns.map((sign) => sign.id),
-  20,
-);
-
-function chunk<T>(items: readonly T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
-  }
-  return chunks;
-}
-
-export const malagasyExercises: AtlasExercise[] = malagasyLessonSignIds.map(
-  (signIds, index) => {
-    const order = index + 1;
-    const lessonId = `lesson-malagasy-${order}`;
-    const signId = signIds[0]!;
-    const allSignIds = malagasyWikisigns.map((sign) => sign.id);
-    const distractors = allSignIds
-      .filter((id) => id !== signId && !signIds.includes(id))
-      .slice(0, 3);
+/** One recognition exercise per dictionary lesson, answered from another lesson's signs. */
+export const malagasyExercises: AtlasExercise[] = malagasyLessons.map(
+  (lesson, index) => {
+    const exerciseId = lesson.exerciseIds[0]!;
+    const signId = lesson.signIds[0]!;
+    const otherLesson = malagasyLessons[(index + 1) % malagasyLessons.length]!;
+    const distractors = otherLesson.signIds.filter((id) => id !== signId).slice(0, 3);
 
     return {
-      id: `ex-malagasy-${order}`,
-      lessonId,
+      id: exerciseId,
+      lessonId: lesson.id,
       type: "video-recognition",
       signId,
       prompt: PROMPTS["video-recognition"],
-      choices: buildChoices(`ex-malagasy-${order}`, signId, distractors, "word"),
-      correctChoiceId: `ex-malagasy-${order}-choice-1`,
+      choices: buildChoices(exerciseId, signId, distractors, "word"),
+      correctChoiceId: `${exerciseId}-choice-1`,
       textAlternative: sign(signId).media.alt,
     };
   },

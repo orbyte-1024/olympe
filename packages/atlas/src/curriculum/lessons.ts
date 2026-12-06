@@ -1,5 +1,5 @@
 import type { AtlasLesson, AtlasTrack } from "@olympe/contracts";
-import { malagasyWikisigns } from "./malagasy-wikisigns";
+import { malagasySignItems } from "./malagasy-wikisigns";
 
 const MALAGASY_SIGNS_PER_LESSON = 20;
 
@@ -12,7 +12,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 const malagasyLessonSignIds = chunk(
-  malagasyWikisigns.map((sign) => sign.id),
+  malagasySignItems.map((sign) => sign.id),
   MALAGASY_SIGNS_PER_LESSON,
 );
 
@@ -44,15 +44,13 @@ export const malagasyLessons: AtlasLesson[] = malagasyLessonSignIds.map(
 /**
  * Seed tracks and lessons.
  *
- * Four tracks are seeded: greetings, daily life, emergencies and an alphabet
- * introduction with draft-only letter placeholders.
- *
- * A fifth track holds the Malagasy Wikisigns dictionary, split into lessons
- * of twenty signs each.
+ * Five tracks are seeded: greetings, daily life, emergencies, an alphabet
+ * introduction with draft-only letter placeholders, and the Malagasy
+ * Wikisigns dictionary split into lessons of twenty signs each.
  *
  * The path is linear across tracks: the first lesson of a track unlocks once
- * the last lesson of the previous track is completed, except for the very
- * first lesson which is always open.
+ * the last lesson of the previous track is completed, except for two starter
+ * lessons: the first seed lesson and the first dictionary lesson.
  */
 export const seedTracks: AtlasTrack[] = [
   {
