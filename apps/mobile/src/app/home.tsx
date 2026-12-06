@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
 import { VoiceDictation } from '@/components/voice-dictation';
+import { SENTENCE_BUILDER_MESSAGES } from '@/content/sentence-builder';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { API_BASE_URL, api, authClient, networkStats } from '@/lib/api';
@@ -150,6 +151,20 @@ export default function HomeScreen() {
           </Text>
           <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
             {atlasText('path.description')}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={SENTENCE_BUILDER_MESSAGES[atlasSettings.locale].entryTitle}
+          onPress={() => router.push('/sentence')}
+          style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Text style={[styles.atlasEntryTitle, { color: theme.text }]}>
+            {SENTENCE_BUILDER_MESSAGES[atlasSettings.locale].entryTitle}
+          </Text>
+          <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
+            {SENTENCE_BUILDER_MESSAGES[atlasSettings.locale].entryDescription}
           </Text>
         </Pressable>
 
