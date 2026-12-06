@@ -74,7 +74,7 @@ function harness(options: { tracks?: FakeTrack[]; loudness?: number } = {}) {
       pending.push({ audio, signal, answer: async (result) => (resolve(result), await Promise.resolve()) });
     });
   const level = { connect: vi.fn(), sample: () => options.loudness ?? 0.2, running: () => true, close: vi.fn() };
-  const session = createSubtitleSession({ video: player.video, transcribe, makeRecorder, makeLevel: () => level });
+  const session = createSubtitleSession({ video: player.video, transcribe, chunkMs: 8000, makeRecorder, makeLevel: () => level });
   return { ...player, session, recorders, pending, level };
 }
 

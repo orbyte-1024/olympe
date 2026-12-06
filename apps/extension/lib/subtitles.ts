@@ -10,7 +10,7 @@ export type SubtitleState = { status: SubtitleStatus; error?: SubtitleError };
 
 const FATAL: SubtitleError[] = ["permission", "unconfigured", "invalid", "unsupported", "blocked", "no_audio", "video_gone"];
 // Long enough for Whisper to have context, short enough to keep the delay readable.
-export const CHUNK_MS = 8000;
+export const CHUNK_MS = 4000;
 const MIN_CHUNK_SECONDS = 1;
 // Below about -40 dBFS a chunk is treated as silence: Whisper tends to invent text for silence.
 const SILENCE_RMS = 0.01;

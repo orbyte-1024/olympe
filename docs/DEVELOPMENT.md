@@ -342,7 +342,7 @@ How it works:
 
 1. The content script captures the chosen video's own sound with
    `HTMLMediaElement.captureStream()`. No microphone or tab capture is involved.
-2. While the video plays, `MediaRecorder` records 8 second Opus chunks; a pause, a seek or
+2. While the video plays, `MediaRecorder` records 4 second Opus chunks; a pause, a seek or
    the end of the video closes the current chunk early. Silent chunks are skipped, because
    Whisper tends to invent text for silence.
 3. The background worker sends each chunk to `/api/stt` (Whisper, language detected
@@ -369,7 +369,7 @@ Limits:
 - Videos inside iframes or shadow roots are not found.
 - A word cut at a chunk boundary may be misheard. If Groq omits usable segment timestamps,
   cue timing falls back to an estimate based on text length.
-- Each chunk is one `/api/stt` request: about 8 per minute of video, under the quota
+- Each chunk is one `/api/stt` request: about 15 per minute of video, under the quota
   of 20 per minute that the route shares with web dictation.
 
 `pnpm --filter extension test` covers the style engine,
