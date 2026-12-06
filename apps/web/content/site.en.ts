@@ -61,9 +61,14 @@ const site: SiteMessages = {
   },
   heroSection: {
     title: "Digital, readable by everyone",
+    titleFirst: "Digital,",
+    titleAccent: "readable by everyone.",
+    lead: "Live captions, your sentences spoken aloud, sign language lessons. No account needed.",
   },
   cta: {
     title: "Try Olympe",
+    titleFirst: "Try",
+    titleAccent: "Olympe.",
     body: "In your browser or on Android. No account needed.",
     primary: "Open Olympe",
     secondary: "Install on Android",

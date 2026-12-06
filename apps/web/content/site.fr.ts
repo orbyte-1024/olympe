@@ -60,9 +60,14 @@ const site = {
   },
   heroSection: {
     title: "Le numérique, lisible par chacun",
+    titleFirst: "Le numérique,",
+    titleAccent: "lisible par chacun.",
+    lead: "Sous-titres en direct, vos phrases dites à voix haute, leçons de langue des signes. Sans compte.",
   },
   cta: {
     title: "Essayez Olympe",
+    titleFirst: "Essayez",
+    titleAccent: "Olympe.",
     body: "Dans votre navigateur ou sur Android. Sans compte.",
     primary: "Accéder à Olympe",
     secondary: "Installer sur Android",

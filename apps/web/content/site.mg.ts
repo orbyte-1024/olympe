@@ -62,9 +62,14 @@ const site: SiteMessages = {
   },
   heroSection: {
     title: "Nomerika azon’ny rehetra vakiana",
+    titleFirst: "Nomerika,",
+    titleAccent: "azon’ny rehetra vakiana.",
+    lead: "Dikanteny mivantana, fehezanteninao vakiana mafy, lesona fiteny tanana. Tsy mila kaonty.",
   },
   cta: {
     title: "Andramo ny Olympe",
+    titleFirst: "Andramo ny",
+    titleAccent: "Olympe.",
     body: "Ao amin’ny mpitety tranonkala na amin’ny Android. Tsy mila kaonty.",
     primary: "Hiditra ao amin’ny Olympe",
     secondary: "Apetraho amin’ny Android",

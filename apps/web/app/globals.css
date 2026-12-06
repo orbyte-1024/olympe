@@ -92,9 +92,10 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-display), var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-serif: var(--font-bricolage), system-ui, sans-serif;
+  --font-accent: var(--font-cormorant), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -173,13 +174,14 @@ html[data-contrast="high"] {
 }
 
 html[data-dyslexia="true"] body {
-  font-family: var(--font-legible), var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-legible), var(--font-bricolage), system-ui, sans-serif;
   letter-spacing: 0.03em;
   word-spacing: 0.12em;
   line-height: 1.7;
 }
 
-html[data-dyslexia="true"] .font-serif {
+html[data-dyslexia="true"] .font-serif,
+html[data-dyslexia="true"] .font-accent {
   font-family: var(--font-legible), system-ui, sans-serif;
 }
 
@@ -189,4 +191,14 @@ html[data-reduce="true"] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+/* Slow drift of the page backdrop (components/ui/soft-backdrop.tsx). */
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(2%, -2%, 0);
+  }
 }

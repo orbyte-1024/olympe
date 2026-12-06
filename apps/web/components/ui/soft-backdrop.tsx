@@ -1,8 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { useReducedMotionPreference } from "@/lib/preferences"
-
 /** The four backdrops of the principles section: soft glows and a faint pattern, no photo. */
 export const BACKDROPS = {
   perceivable:
@@ -42,8 +39,9 @@ const DEFAULT_FLOWERS: Placement[] = [
 ]
 
 /**
- * The page background used everywhere: a principles backdrop that fades in and drifts slowly,
- * with a few flowers that open on arrival. Fixed, so long pages keep it while they scroll.
+ * The page background used everywhere instead of a photo: a principles backdrop drifting slowly
+ * (stilled by reduced motion) and a few flowers. No entrance animation. Flowers carry
+ * data-flower so a page can move them on scroll.
  */
 export function SoftBackdrop({
   name = "perceivable",
@@ -54,28 +52,13 @@ export function SoftBackdrop({
   flowers?: Placement[]
   fixed?: boolean
 }) {
-  const reducedMotion = useReducedMotionPreference()
-  const position = fixed ? "fixed" : "absolute"
-
   return (
-    <div aria-hidden="true" className={`pointer-events-none ${position} inset-0 -z-10 overflow-hidden bg-background`}>
-      <motion.div
-        className="absolute -inset-[10%]"
-        style={{ backgroundImage: BACKDROPS[name] }}
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={reducedMotion ? { opacity: 1 } : { opacity: 1, x: ["0%", "2%", "-1%", "0%"], y: ["0%", "-2%", "1%", "0%"] }}
-        transition={reducedMotion ? { duration: 0 } : { opacity: { duration: 0.6 }, x: { duration: 30, repeat: Infinity, ease: "easeInOut" }, y: { duration: 30, repeat: Infinity, ease: "easeInOut" } }}
-      />
-      {flowers.map((flower, index) => (
-        <motion.div
-          key={flower.className}
-          className={`absolute ${flower.className} h-10 w-10 sm:h-14 sm:w-14`}
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.6, rotate: -18 }}
-          animate={{ opacity: 0.9, scale: 1, rotate: 0 }}
-          transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.2 + index * 0.08, ease: "easeOut" }}
-        >
+    <div aria-hidden="true" className={`pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden bg-background`}>
+      <div className="absolute -inset-[10%] motion-safe:animate-[drift_30s_ease-in-out_infinite_alternate]" style={{ backgroundImage: BACKDROPS[name] }} />
+      {flowers.map((flower) => (
+        <div key={flower.className} data-flower className={`absolute ${flower.className} h-10 w-10 opacity-90 sm:h-14 sm:w-14`}>
           <Flower color={flower.color} className="h-full w-full" />
-        </motion.div>
+        </div>
       ))}
     </div>
   )
