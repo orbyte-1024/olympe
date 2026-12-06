@@ -13,9 +13,7 @@ const site: SiteMessages = {
   header: {
     home: "Olympe, back to top",
     nav: {
-      howItWorks: "How it works",
       signLanguage: "Learn",
-      features: "Features",
       accessibility: "Accessibility",
     },
     cta: "Open Olympe",
@@ -33,24 +31,14 @@ const site: SiteMessages = {
   },
   footer: {
     tagline: "Digital, readable by everyone.",
-    icons: {
-      discover: "Discover the app",
-      install: "Android install link",
-      webapp: "Open the web app",
-    },
     columns: {
-      discover: "Discover",
       app: "App",
       event: "Hackathon",
       help: "Help",
     },
     links: {
-      howItWorks: "How it works",
-      features: "Features",
-      accessibility: "Accessibility",
       webapp: "Open the web app",
       install: "Install on Android",
-      comfort: "Reading comfort",
       login: "Open Olympe",
       city: "Antananarivo, Madagascar",
       languages: "French, Malagasy, English",
@@ -59,56 +47,6 @@ const site: SiteMessages = {
     },
     copyright: "© 2026 Olympe",
     madeAt: "Built at the “Inclusion through digital” hackathon",
-  },
-  services: {
-    eyebrow: "Why Olympe",
-    title: "Too much still happens out loud",
-    problem: "An announcement, a phone call, a video without captions: you are left out.",
-    answer: "Olympe puts everything in writing, and says your words for you.",
-    waysTitle: "Three ways to understand each other",
-    waysIntro: "No account, no complicated setup.",
-    items: {
-      listen: {
-        title: "Read what is said",
-        description: "What people say around you appears in large text, live.",
-      },
-      navigate: {
-        title: "Speak without your voice",
-        description: "You type, the phone says it out loud.",
-      },
-      adjust: {
-        title: "Read your way",
-        description: "Bigger text, more contrast, in one tap.",
-      },
-    },
-  },
-  features: {
-    previewTitle: "Comfort preview",
-    largerText: "Larger text",
-    highContrast: "High contrast",
-    previewHeading: "Your page, your way",
-    previewBody: "Tap the buttons: the text grows, the contrast goes up.",
-    title: "Your comfort, remembered",
-    intro: "Set it once, it is kept for next time.",
-    list: ["Bigger text", "High contrast", "Dyslexia-friendly font", "Less motion", "French, Malagasy, English"],
-  },
-  inclusion: {
-    title: "And there is more",
-    intro: "Even on a weak connection.",
-    items: {
-      assistant: {
-        title: "An assistant that acts",
-        body: "Type “bigger text”: done.",
-      },
-      atlas: {
-        title: "Learn to sign",
-        body: "Five-minute lessons for everyday life.",
-      },
-      offline: {
-        title: "Even offline",
-        body: "The essentials keep working.",
-      },
-    },
   },
   principles: {
     staticTitle: "Accessible digital services meet four requirements.",

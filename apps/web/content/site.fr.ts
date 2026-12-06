@@ -12,9 +12,7 @@ const site = {
   header: {
     home: "Olympe, retour en haut de page",
     nav: {
-      howItWorks: "Comment ça marche",
       signLanguage: "Apprendre",
-      features: "Fonctionnalités",
       accessibility: "Accessibilité",
     },
     cta: "Accéder à Olympe",
@@ -32,24 +30,14 @@ const site = {
   },
   footer: {
     tagline: "Le numérique, lisible par chacun.",
-    icons: {
-      discover: "Découvrir l’application",
-      install: "Lien d’installation Android",
-      webapp: "Ouvrir la web app",
-    },
     columns: {
-      discover: "Découvrir",
       app: "Application",
       event: "Hackathon",
       help: "Aide",
     },
     links: {
-      howItWorks: "Comment ça marche",
-      features: "Fonctionnalités",
-      accessibility: "Accessibilité",
       webapp: "Ouvrir la web app",
       install: "Installer sur Android",
-      comfort: "Confort de lecture",
       login: "Accéder à Olympe",
       city: "Antananarivo, Madagascar",
       languages: "Français, malgache, anglais",
@@ -58,56 +46,6 @@ const site = {
     },
     copyright: "© 2026 Olympe",
     madeAt: "Conçu au hackathon « Inclusion à travers le digital »",
-  },
-  services: {
-    eyebrow: "Pourquoi Olympe",
-    title: "Trop de choses passent encore par la voix",
-    problem: "Une annonce au micro, un appel, une vidéo sans sous-titres : on reste à l’écart.",
-    answer: "Olympe met tout par écrit, et dit vos mots à votre place.",
-    waysTitle: "Trois façons de se comprendre",
-    waysIntro: "Sans compte, sans réglage compliqué.",
-    items: {
-      listen: {
-        title: "Lire ce qui se dit",
-        description: "Les paroles autour de vous s’affichent en gros, en direct.",
-      },
-      navigate: {
-        title: "Parler sans la voix",
-        description: "Vous écrivez, le téléphone le dit à voix haute.",
-      },
-      adjust: {
-        title: "Lire à votre façon",
-        description: "Texte plus grand, plus de contraste, en un geste.",
-      },
-    },
-  },
-  features: {
-    previewTitle: "Aperçu du confort",
-    largerText: "Agrandir le texte",
-    highContrast: "Contraste élevé",
-    previewHeading: "Votre page, à votre mesure",
-    previewBody: "Touchez les boutons : le texte grandit, le contraste monte.",
-    title: "Votre confort, gardé en mémoire",
-    intro: "Réglez une fois, c’est retenu pour la prochaine fois.",
-    list: ["Texte plus grand", "Contraste élevé", "Police pour la dyslexie", "Moins d’animations", "Français, malgache, anglais"],
-  },
-  inclusion: {
-    title: "Et ce n’est pas tout",
-    intro: "Même avec une petite connexion.",
-    items: {
-      assistant: {
-        title: "Un assistant qui agit",
-        body: "Écrivez « texte plus grand » : c’est fait.",
-      },
-      atlas: {
-        title: "Apprendre les signes",
-        body: "Des leçons de cinq minutes, pour la vie de tous les jours.",
-      },
-      offline: {
-        title: "Même sans réseau",
-        body: "L’essentiel continue de marcher.",
-      },
-    },
   },
   principles: {
     staticTitle: "Un numérique accessible répond à quatre exigences.",

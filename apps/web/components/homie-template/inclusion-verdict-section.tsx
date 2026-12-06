@@ -93,7 +93,7 @@ function StaticPrinciples() {
               className="grid gap-3 py-7 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-6"
               style={{ backgroundImage: backdrop }}
             >
-              <span className="pt-1 text-sm tabular-nums text-muted-foreground">
+              <span className="pt-1 text-base font-semibold tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="grid gap-2 md:grid-cols-2 md:gap-8">
@@ -173,7 +173,7 @@ function ScrollPrinciples() {
                 type="button"
                 aria-current={activeIndex === index ? "step" : undefined}
                 onClick={() => scrollToPrinciple(index)}
-                className="group flex min-h-11 items-center gap-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group flex min-h-11 items-center gap-3 text-left text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden="true"
@@ -189,7 +189,7 @@ function ScrollPrinciples() {
           </nav>
 
           <div className="pointer-events-none absolute inset-0 z-10">
-            <p className="absolute inset-x-6 top-28 text-center text-base text-muted-foreground">
+            <p className="absolute inset-x-6 top-28 text-center text-lg text-muted-foreground">
               {t("eyebrow")}
             </p>
 
@@ -245,7 +245,7 @@ function ScrollPrinciples() {
           </div>
 
           <aside className="absolute right-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 sm:flex">
-            <span className="text-sm tabular-nums text-muted-foreground">
+            <span className="text-base font-semibold tabular-nums text-muted-foreground">
               {String(activeIndex + 1).padStart(2, "0")}
             </span>
             <div
@@ -262,7 +262,7 @@ function ScrollPrinciples() {
                 style={{ transform: `scaleY(${(activeIndex + 1) / principles.length})` }}
               />
             </div>
-            <span className="text-sm tabular-nums text-muted-foreground">
+            <span className="text-base font-semibold tabular-nums text-muted-foreground">
               {String(principles.length).padStart(2, "0")}
             </span>
           </aside>

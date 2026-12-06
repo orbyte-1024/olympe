@@ -14,9 +14,7 @@ const site: SiteMessages = {
   header: {
     home: "Olympe, hiverina any ambony",
     nav: {
-      howItWorks: "Ahoana no fiasany",
       signLanguage: "Mianatra",
-      features: "Ireo asany",
       accessibility: "Fidirana ho an’ny rehetra",
     },
     cta: "Hiditra ao amin’ny Olympe",
@@ -34,24 +32,14 @@ const site: SiteMessages = {
   },
   footer: {
     tagline: "Nomerika azon’ny rehetra vakiana.",
-    icons: {
-      discover: "Fantaro ny fampiharana",
-      install: "Rohy fametrahana Android",
-      webapp: "Sokafy ny web app",
-    },
     columns: {
-      discover: "Fantaro",
       app: "Fampiharana",
       event: "Hackathon",
       help: "Fanampiana",
     },
     links: {
-      howItWorks: "Ahoana no fiasany",
-      features: "Ireo asany",
-      accessibility: "Fidirana ho an’ny rehetra",
       webapp: "Sokafy ny web app",
       install: "Apetraho amin’ny Android",
-      comfort: "Fampiononana amin’ny famakiana",
       login: "Hiditra ao amin’ny Olympe",
       city: "Antananarivo, Madagasikara",
       languages: "Frantsay, malagasy, anglisy",
@@ -60,56 +48,6 @@ const site: SiteMessages = {
     },
     copyright: "© 2026 Olympe",
     madeAt: "Natao nandritra ny hackathon « Fampidirana amin’ny alalan’ny nomerika »",
-  },
-  services: {
-    eyebrow: "Nahoana ny Olympe",
-    title: "Mbola be loatra ny zavatra ataon’ny feo",
-    problem: "Filazana amin’ny mikrô, antso an-tariby, horonan-tsary tsy misy dikanteny: voahilika ianao.",
-    answer: "Soratan’ny Olympe ny zavatra rehetra, ary lazainy ho anao ny teninao.",
-    waysTitle: "Fomba telo hifankahazoana",
-    waysIntro: "Tsy mila kaonty, tsy misy fikirakirana sarotra.",
-    items: {
-      listen: {
-        title: "Vakio izay lazaina",
-        description: "Miseho lehibe sy mivantana ny teny lazain’ny manodidina anao.",
-      },
-      navigate: {
-        title: "Miteny tsy amin’ny feo",
-        description: "Manoratra ianao, vakian’ny finday mafy izany.",
-      },
-      adjust: {
-        title: "Mamaky araka ny fombanao",
-        description: "Soratra lehibe kokoa, mazava kokoa, amin’ny tsindry iray.",
-      },
-    },
-  },
-  features: {
-    previewTitle: "Topimaso ny fampiononana",
-    largerText: "Hanalehibe ny soratra",
-    highContrast: "Fifanohitra avo",
-    previewHeading: "Ny pejinao, araka ny refinao",
-    previewBody: "Tsindrio ireo bokotra: mihalehibe ny soratra, mihamazava ny loko.",
-    title: "Tadidiana ny fahafinaretanao",
-    intro: "Ampifanaraho indray mandeha, tadidiana ho amin’ny manaraka.",
-    list: ["Soratra lehibe kokoa", "Loko mazava kokoa", "Endri-tsoratra ho an’ny dyslexie", "Fihetsehana vitsy kokoa", "Frantsay, malagasy, anglisy"],
-  },
-  inclusion: {
-    title: "Ary mbola misy",
-    intro: "Na dia malemy aza ny tambajotra.",
-    items: {
-      assistant: {
-        title: "Mpanampy manao asa",
-        body: "Soraty hoe « soratra lehibe kokoa »: vita.",
-      },
-      atlas: {
-        title: "Mianara fiteny tanana",
-        body: "Lesona dimy minitra ho an’ny fiainana andavanandro.",
-      },
-      offline: {
-        title: "Na tsy misy tambajotra aza",
-        body: "Mandeha foana ny tena ilaina.",
-      },
-    },
   },
   principles: {
     staticTitle: "Fepetra efatra no tokony hamaliana ho an’ny nomerika azon’ny rehetra idirana.",
