@@ -2,6 +2,7 @@
   "name": "inclusion-kit",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "dev:mobile": "pnpm --filter mobile start",
