@@ -161,10 +161,10 @@ describe("SignMedia", () => {
     expect(screen.queryByAltText("Une main ouverte qui fait un geste.")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("video")).toBeNull();
-    expect(screen.getByText("Placeholder")).toBeTruthy();
     expect(
-      screen.getByText(/vidéo du signe sera ajoutée après validation/),
+      screen.getByText("Aucune démonstration vidéo pour ce signe pour le moment."),
     ).toBeTruthy();
+    expect(screen.queryByText("Placeholder")).toBeNull();
     expect(container.querySelector("figcaption")?.textContent).toBe(
       "La main décrit un arc lent.",
     );
@@ -180,7 +180,7 @@ describe("SignMedia", () => {
 
     expect(screen.getByText("Média indisponible pour le moment.")).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByText("Placeholder")).toBeTruthy();
+    expect(screen.queryByText("Aucune démonstration vidéo pour ce signe pour le moment.")).toBeNull();
   });
 
   it("hides the playback controls in compact mode", () => {

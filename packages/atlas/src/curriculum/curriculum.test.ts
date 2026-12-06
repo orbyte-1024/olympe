@@ -292,15 +292,13 @@ describe("curriculum validation failures", () => {
 
 describe("malagasy wikisigns integration", () => {
   it("imports all 879 wikisigns", () => {
-    const wikisigns = atlasCurriculum.signs.filter(
-      (s) => s.signLanguage === MADAGASCAR_SIGN_LANGUAGE,
-    );
+    const wikisigns = atlasCurriculum.signs.filter((s) => s.id.startsWith("mg-"));
     expect(wikisigns).toHaveLength(879);
   });
 
   it("uses youtube embed URLs for wikisigns media", () => {
     for (const sign of atlasCurriculum.signs) {
-      if (sign.signLanguage === MADAGASCAR_SIGN_LANGUAGE) {
+      if (sign.id.startsWith("mg-")) {
         expect(sign.media.kind).toBe("video");
         expect(sign.media.src).toMatch(/^https:\/\/www\.youtube\.com\/embed\//);
       }

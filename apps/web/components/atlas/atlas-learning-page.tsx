@@ -25,7 +25,6 @@ import {
   CircleCheck,
   CircleX,
   Flame,
-  Info,
   LockKeyhole,
   Sparkles,
   Star,
@@ -372,10 +371,6 @@ function LearningPath({
             label={t("path.lessonProgress")}
           />
         </div>
-        <p className="mt-6 flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
-          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-          {t("path.draftNotice")}
-        </p>
       </section>
 
       <section aria-label={t("path.modulesLabel")} className="space-y-5">
@@ -526,6 +521,10 @@ function LessonPlayer({
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
   const revealSign = useAtlasProgress((state) => state.revealSign);
   const sign = signById(lesson.signIds[session.studyIndex] ?? "");
+  const showGesture =
+    sign !== undefined &&
+    !sign.media.placeholder &&
+    sign.gestureDescription[locale] !== sign.media.captions[locale];
   const exerciseId = lesson.exerciseIds[session.exerciseIndex];
   const exercise = atlasCurriculum.exercises.find(
     (item) => item.id === exerciseId,
@@ -585,34 +584,21 @@ function LessonPlayer({
           </h2>
           {session.revealedSignIds.includes(sign.id) ? (
             <div className="space-y-4">
-              {!sign.validatedBySigner && (
-                <span className="inline-flex rounded-full border border-border px-3 py-1 text-xs font-medium">
-                  {t("lesson.draftBadge")}
-                </span>
-              )}
               <SignMedia
                 key={sign.id}
                 media={sign.media}
                 word={sign.translations[locale]}
-                showCaptions={sign.validatedBySigner}
+                showCaptions={sign.media.captions[locale] !== sign.translations[locale]}
                 className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
-                learningAids={
-                  sign.validatedBySigner
-                    ? getLearningAids(sign, progress.level)
-                    : undefined
-                }
+                learningAids={showGesture ? getLearningAids(sign, progress.level) : undefined}
               />
-              {sign.validatedBySigner ? (
+              {showGesture && (
                 <div>
                   <h3 className="font-medium">{t("lesson.gestureTitle")}</h3>
                   <p className="text-sm text-muted-foreground">
                     {sign.gestureDescription[locale]}
                   </p>
                 </div>
-              ) : (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t("lesson.draftGesturePending")}
-                </p>
               )}
             </div>
           ) : (
@@ -766,12 +752,9 @@ function ChoiceExercise({
           <SignMedia
             media={targetSign.media}
             word={targetSign.translations[locale]}
-            showCaptions={targetSign.validatedBySigner}
+            showCaptions={targetSign.media.captions[locale] !== targetSign.translations[locale]}
             className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
           />
-          {!targetSign.validatedBySigner && (
-            <p className="text-sm text-muted-foreground">{t("path.draftNotice")}</p>
-          )}
         </div>
       )}
 
@@ -790,7 +773,7 @@ function ChoiceExercise({
                   compact
                   media={choiceSign.media}
                   word={choiceSign.translations[locale]}
-                  showCaptions={choiceSign.validatedBySigner}
+                  showCaptions={choiceSign.media.captions[locale] !== choiceSign.translations[locale]}
                   className="rounded-2xl border border-border bg-background/60 p-2"
                 />
                 <span>{choice.label[locale]}</span>
@@ -924,11 +907,7 @@ function MatchPairsExercise({
   }
 
   const matchedCount = Object.keys(matches).length;
-  const corrections = exercise.pairs
-    .map((pair) =>
-      t("media.placeholderFor", { word: pair.label[locale] }),
-    )
-    .join("; ");
+  const corrections = exercise.pairs.map((pair) => pair.label[locale]).join("; ");
 
   return (
     <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
@@ -965,7 +944,7 @@ function MatchPairsExercise({
             <button
               key={pair.id}
               type="button"
-              aria-label={t("media.placeholderFor", {
+              aria-label={t("media.demonstration", {
                 word: pair.label[locale],
               })}
               aria-pressed={selectedSignId === pair.id}

@@ -1,4 +1,5 @@
 import type { SignItem } from "@olympe/contracts";
+import { malagasySignItems } from "./malagasy-wikisigns";
 
 /** Undetermined until the demo sign language has been selected. */
 export const DEMO_SIGN_LANGUAGE = "und" as const;
@@ -49,15 +50,15 @@ const alphabetPlaceholderSigns: SignItem[] = ALPHABET_LETTERS.map(
 /**
  * Seed signs for the Atlas curriculum.
  *
- * Every entry is DRAFT content: `validatedBySigner` is false, `status` is
- * "draft" and all media are marked `placeholder`. Nothing here may reach
- * production until a fluent signer reviews it; `selectProductionSigns` in
- * `@olympe/atlas` filters the whole set out until then.
+ * Every entry is DRAFT content: `validatedBySigner` is false and `status` is
+ * "draft". Thirteen of them reuse the real Wikisigns video of the matching
+ * word; the others keep a placeholder until the word is mapped. Nothing here
+ * claims a signer validation.
  *
  * Gesture descriptions are written for screen readers and for learners who
  * cannot see the media. They are not a substitute for a signer review.
  */
-export const seedSigns: SignItem[] = [
+const draftSeedSigns: SignItem[] = [
   {
     id: "sign-hello",
     slug: "hello",
@@ -65,7 +66,7 @@ export const seedSigns: SignItem[] = [
     signLanguage: DEMO_SIGN_LANGUAGE,
     movementType: "dynamic",
     difficulty: 1,
-    translations: { en: "Hello", fr: "Bonjour", mg: "Manao ahoana" },
+    translations: { en: "Hello", fr: "Bonjour", mg: "Manahoana" },
     gestureDescription: {
       en: "Raise the open hand to shoulder height, palm facing forward, and sweep it once from left to right while smiling.",
       fr: "Lève la main ouverte à la hauteur de l'épaule, paume vers l'avant, et fais-la balayer une fois de gauche à droite en souriant.",
@@ -337,7 +338,7 @@ export const seedSigns: SignItem[] = [
     signLanguage: DEMO_SIGN_LANGUAGE,
     movementType: "dynamic",
     difficulty: 2,
-    translations: { en: "Friend", fr: "Ami", mg: "Namana" },
+    translations: { en: "Close one", fr: "Un proche", mg: "Havana" },
     gestureDescription: {
       en: "Hook the two index fingers together, first one over the other, then swap which finger sits on top without letting go.",
       fr: "Croche les deux index l'un dans l'autre, d'abord l'un sur l'autre, puis inverse quel doigt est au dessus sans lâcher.",
@@ -403,7 +404,7 @@ export const seedSigns: SignItem[] = [
     signLanguage: DEMO_SIGN_LANGUAGE,
     movementType: "dynamic",
     difficulty: 2,
-    translations: { en: "Help", fr: "Aide", mg: "Fanampiana" },
+    translations: { en: "Help", fr: "Aide", mg: "Manampy" },
     gestureDescription: {
       en: "Rest the flat hand palm up, place the closed fist of the other hand on it, then lift both hands together toward the person you ask.",
       fr: "Pose la main à plat paume vers le haut, place l'autre poing fermé dessus, puis lève les deux mains ensemble vers la personne que l'on interpelle.",
@@ -469,7 +470,7 @@ export const seedSigns: SignItem[] = [
     signLanguage: DEMO_SIGN_LANGUAGE,
     movementType: "dynamic",
     difficulty: 2,
-    translations: { en: "Doctor", fr: "Médecin", mg: "Merimandry" },
+    translations: { en: "Doctor", fr: "Médecin", mg: "Dokotera" },
     gestureDescription: {
       en: "Extend the middle finger of one hand and tap its tip twice on the inside of the opposite wrist, where a pulse is felt.",
       fr: "Tends le majeur d'une main et tape deux fois son bout sur l'intérieur du poignet opposé, là où l'on sent le pouls.",
@@ -571,3 +572,26 @@ export const seedSigns: SignItem[] = [
   },
   ...alphabetPlaceholderSigns,
 ];
+
+/** Real Wikisigns demonstrations, keyed by Malagasy word. */
+const wikisignsByWord = new Map(
+  malagasySignItems.map((item) => [item.translations.mg.toLowerCase(), item]),
+);
+
+/**
+ * Seed signs with the real demonstration video wherever the dictionary holds
+ * the exact Malagasy word. The other seed words keep their placeholder.
+ */
+export const seedSigns: SignItem[] = draftSeedSigns.map((sign) => {
+  const video = wikisignsByWord.get(sign.translations.mg.toLowerCase());
+  if (video === undefined || video.media.placeholder) {
+    return sign;
+  }
+  return {
+    ...sign,
+    signLanguage: video.signLanguage,
+    movementType: video.movementType,
+    gestureDescription: video.translations,
+    media: video.media,
+  };
+});

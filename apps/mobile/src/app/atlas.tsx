@@ -569,11 +569,6 @@ export default function AtlasScreen() {
                   learnerLevel={progress.progress.level}
                   theme={theme}
                 />
-                {!sign.validatedBySigner && (
-                  <Text style={textStyle(13, theme.textSecondary)}>
-                    {t('lesson.draftGesturePending')}
-                  </Text>
-                )}
               </>
             )}
             {revealed &&

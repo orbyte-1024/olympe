@@ -46,7 +46,7 @@ describe("AtlasLearningPage", () => {
 
     expect(screen.getByRole("heading", { name: "Parcours" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Salutations" })).toBeTruthy();
-    expect(screen.getByText("Disponible")).toBeTruthy();
+    expect(screen.getAllByText("Disponible").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Verrouillé").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Premiers mots: Commencer" }).hasAttribute("disabled")).toBe(
       false,
@@ -166,24 +166,25 @@ describe("AtlasLearningPage", () => {
     expect(document.querySelector('[data-atlas-motion="feedback"]')).toBeNull();
   });
 
-  it("reveals only marked draft placeholders and completes an accessible lesson", () => {
+  it("reveals the real sign videos and completes an accessible lesson", () => {
     renderWithI18n(<AtlasLearningPage />);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Premiers mots: Commencer" }),
     );
-    expect(screen.queryByText("Placeholder")).toBeNull();
     expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
 
+    const words = ["Bonjour", "Merci", "Au revoir"];
     for (let index = 0; index < 3; index += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Étudier" }));
-      expect(screen.getByText("Placeholder")).toBeTruthy();
       expect(
-        screen.getByText(
-          "La description du geste reste masquée jusqu'à sa validation par un signeur.",
-        ),
-      ).toBeTruthy();
-      expect(screen.queryByText("La main reste à hauteur d'épaule et décrit un arc lent.")).toBeNull();
+        screen
+          .getByTitle(`Démonstration du signe ${words[index]}`)
+          .getAttribute("src"),
+      ).toMatch(/^https:\/\/www\.youtube\.com\/embed\//);
+      expect(
+        screen.queryByText("Aucune démonstration vidéo pour ce signe pour le moment."),
+      ).toBeNull();
 
       fireEvent.click(
         screen.getByRole("button", {
@@ -206,13 +207,13 @@ describe("AtlasLearningPage", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Placeholder de signe non validé pour Bonjour",
+        name: "Démonstration du signe Bonjour",
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Bonjour" }));
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Placeholder de signe non validé pour Au revoir",
+        name: "Démonstration du signe Au revoir",
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Au revoir" }));
@@ -226,6 +227,5 @@ describe("AtlasLearningPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Recommencer la leçon" }));
     expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
-    expect(screen.queryByText("Placeholder")).toBeNull();
   });
 });
