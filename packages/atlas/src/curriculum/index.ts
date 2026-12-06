@@ -28,5 +28,4 @@ export {
   MADAGASCAR_SIGN_LANGUAGE,
   malagasySignItems,
   malagasyWikisigns,
-  malagasyDictionaryByLetter,
 } from "./malagasy-wikisigns";
