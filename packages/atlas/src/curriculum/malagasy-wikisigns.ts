@@ -65,3 +65,19 @@ export const malagasySignItems: SignItem[] = malagasyWikisigns.map((entry) => {
     status: "draft",
   };
 });
+
+/**
+ * Malagasy dictionary signs grouped by their first letter, for the A-Z browser.
+ * Empty letters are omitted; words whose first character is not A-Z go under "#".
+ */
+export function malagasyDictionaryByLetter(): Record<string, SignItem[]> {
+  const groups: Record<string, SignItem[]> = {};
+  for (const sign of [...malagasySignItems].sort((left, right) =>
+    left.translations.mg.localeCompare(right.translations.mg, "mg"),
+  )) {
+    const first = sign.translations.mg.trim().charAt(0).toUpperCase();
+    const letter = /^[A-Z]$/.test(first) ? first : "#";
+    (groups[letter] ??= []).push(sign);
+  }
+  return groups;
+}
