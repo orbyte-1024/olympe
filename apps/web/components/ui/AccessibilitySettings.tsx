@@ -1,29 +1,18 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import styles from "@/app/landing-sections.module.css";
 import { AssistantForm } from "./AssistantForm";
-import { VoiceDictation } from "@/components/voice/VoiceDictation";
+import { isProfileOn, toggleProfile, type ProfileId } from "@/lib/accessibility-profiles";
 import { setProfileNotes, useProfileNotes } from "@/lib/profile-notes";
-import { setPreferences, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
+import { DEFAULTS, setPreferences, TEXT_SIZES, usePreferences, type ColorPalette, type TextSize } from "@/lib/preferences";
 
-function parseTextSize(value: string): TextSize | null {
-  return value === "s" || value === "m" || value === "l" ? value : null;
-}
-
-function parsePalette(value: string): ColorPalette | null {
-  switch (value) {
-    case "neutral":
-    case "protanopia":
-    case "deuteranopia":
-    case "tritanopia":
-      return value;
-    default:
-      return null;
-  }
-}
+const PROFILE_IDS: ProfileId[] = ["lowVision", "dyslexia", "motion"];
+const PALETTES: ColorPalette[] = ["neutral", "protanopia", "deuteranopia", "tritanopia"];
+const SIZE_LABELS: Record<TextSize, "small" | "regular" | "large"> = { s: "small", m: "regular", l: "large" };
 
 /** Opens the panel and focuses its toggle; used by in-page links and the assistant. */
 export function openComfortPanel() {
@@ -55,44 +44,88 @@ export function AccessibilitySettings() {
     >
       <summary className={styles.settingsSummary} aria-label={t("open")}>
         <SlidersHorizontal aria-hidden="true" size={18} />
-        <span className={styles.visuallyHidden}>{t("open")}</span>
+        {/* A visible word: an icon alone hides the panel from people who do not know it. */}
+        <span className={styles.settingsSummaryLabel} aria-hidden="true">{t("short")}</span>
       </summary>
       <div className={styles.settingsInner}>
-        <p className={styles.settingsTitle}>{t("open")}</p>
+        <div className={styles.settingsHeader}>
+          <p className={styles.settingsTitle}>{t("open")}</p>
+          <button
+            type="button"
+            className={styles.settingsClose}
+            onClick={() => {
+              if (!settingsRef.current) return;
+              settingsRef.current.open = false;
+              settingsRef.current.querySelector("summary")?.focus();
+            }}
+          >
+            {t("hide")}
+          </button>
+        </div>
+
+        <fieldset className={styles.settingsGroup}>
+          <legend className={styles.settingsLegend}>{t("profiles")}</legend>
+          <div className={styles.choices}>
+            {PROFILE_IDS.map((id) => {
+              const on = isProfileOn(preferences, id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={on}
+                  className={styles.profileButton}
+                  onClick={() => setPreferences(toggleProfile(preferences, id))}
+                >
+                  {t(`profile.${id}`)}
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.settingsHint}>
+            {t("signHint")}{" "}
+            <Link href="/atlas" className={styles.settingsLink}>
+              {t("signLink")}
+            </Link>
+          </p>
+        </fieldset>
+
+        <fieldset className={styles.settingsGroup}>
+          <legend className={styles.settingsLegend}>{t("textSize")}</legend>
+          <div className={styles.choices}>
+            {TEXT_SIZES.map((size) => (
+              <label key={size} className={styles.choice}>
+                <input
+                  type="radio"
+                  name="accessibility-text-size"
+                  value={size}
+                  checked={preferences.textSize === size}
+                  onChange={() => setPreferences({ textSize: size })}
+                />
+                <span data-size={size}>{t(SIZE_LABELS[size])}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.settingsGroup}>
+          <legend className={styles.settingsLegend}>{t("palette")}</legend>
+          <div className={styles.choices}>
+            {PALETTES.map((palette) => (
+              <label key={palette} className={styles.choice}>
+                <input
+                  type="radio"
+                  name="accessibility-palette"
+                  value={palette}
+                  checked={preferences.palette === palette}
+                  onChange={() => setPreferences({ palette })}
+                />
+                <span>{t(palette)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div className={styles.settingsControls}>
-          <label className={styles.settingsField} htmlFor="accessibility-palette">
-            <span>{t("palette")}</span>
-            <select
-              id="accessibility-palette"
-              value={preferences.palette}
-              onChange={(event) => {
-                const palette = parsePalette(event.currentTarget.value);
-                if (palette) setPreferences({ palette });
-              }}
-            >
-              <option value="neutral">{t("neutral")}</option>
-              <option value="protanopia">{t("protanopia")}</option>
-              <option value="deuteranopia">{t("deuteranopia")}</option>
-              <option value="tritanopia">{t("tritanopia")}</option>
-            </select>
-          </label>
-
-          <label className={styles.settingsField} htmlFor="accessibility-text-size">
-            <span>{t("textSize")}</span>
-            <select
-              id="accessibility-text-size"
-              value={preferences.textSize}
-              onChange={(event) => {
-                const textSize = parseTextSize(event.currentTarget.value);
-                if (textSize) setPreferences({ textSize });
-              }}
-            >
-              <option value="s">{t("small")}</option>
-              <option value="m">{t("regular")}</option>
-              <option value="l">{t("large")}</option>
-            </select>
-          </label>
-
           <label className={styles.contrastSetting}>
             <input
               type="checkbox"
@@ -136,8 +169,10 @@ export function AccessibilitySettings() {
           <p id="profile-notes-hint" className={styles.assistantReply}>
             {tNotes("hint")}
           </p>
-          <VoiceDictation inputId="profile-notes" value={notes} onChange={setProfileNotes} maxLength={500} />
         </div>
+        <button type="button" className={styles.settingsReset} onClick={() => setPreferences(DEFAULTS)}>
+          {t("reset")}
+        </button>
         <AssistantForm />
       </div>
     </details>

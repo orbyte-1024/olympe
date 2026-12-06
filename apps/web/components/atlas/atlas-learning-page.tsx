@@ -21,14 +21,13 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Check,
   CircleCheck,
-  CircleDot,
-  CirclePlay,
   CircleX,
   Flame,
-  Info,
   LockKeyhole,
   Sparkles,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -161,14 +160,12 @@ function AtlasFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("atlas");
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="relative min-h-svh overflow-hidden bg-background text-foreground">
+      {/* The landscape behind the whole app; fixed because Atlas pages scroll. */}
+      <div aria-hidden="true" className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[34rem]"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse at 18% 0%, var(--brand-soft) 0%, transparent 58%), radial-gradient(ellipse at 88% 8%, var(--accent) 0%, transparent 46%)",
-        }}
+        className="fixed inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]"
       />
       <div className="relative z-10">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
@@ -243,8 +240,10 @@ function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
 
 export function AtlasLearningPage() {
   const locale = useLocale();
+  const tSync = useTranslations("atlasSync");
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
+  const syncStatus = useAtlasProgress((state) => state.syncStatus);
   const hydrationError = useAtlasProgress((state) => state.hydrationError);
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
@@ -273,6 +272,23 @@ export function AtlasLearningPage() {
 
   return (
     <AtlasFrame>
+      {(syncStatus.pendingCount > 0 ||
+        syncStatus.rejectedCount > 0 ||
+        syncStatus.storageError) && (
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="mx-auto mt-4 flex max-w-5xl flex-col gap-1 rounded-2xl border border-border bg-background/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-md"
+        >
+          {(syncStatus.pendingCount > 0 || syncStatus.storageError) && (
+            <span>{tSync("notSynced")}</span>
+          )}
+          {syncStatus.rejectedCount > 0 && (
+            <span>{tSync("rejected")}</span>
+          )}
+        </p>
+      )}
       {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
       {session !== null && lesson !== undefined ? (
         <LessonPlayer
@@ -312,24 +328,18 @@ function LearningPath({
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pb-16 pt-9 sm:gap-9 sm:px-6 sm:pt-12">
-      <header className="max-w-3xl space-y-4">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/75 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-          <Sparkles aria-hidden="true" className="size-3.5 text-brand" />
-          Atlas
-        </p>
-        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight sm:text-5xl">
+      <header className="max-w-3xl">
+        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl">
           {t("path.title")}
         </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {t("path.description")}
-        </p>
       </header>
 
       <section
         aria-labelledby="atlas-progress-heading"
-        className="rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-7"
+        className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-7"
       >
-        <h2 id="atlas-progress-heading" className="font-serif text-xl font-normal sm:text-2xl">
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t("path.description")}</p>
+        <h2 id="atlas-progress-heading" className="mt-5 font-serif text-xl font-normal sm:text-2xl">
           {t("path.progressHeading")}
         </h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -363,11 +373,6 @@ function LearningPath({
         </div>
       </section>
 
-      <p className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card/50 px-4 py-3 text-sm text-muted-foreground">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-        {t("path.draftNotice")}
-      </p>
-
       <section aria-label={t("path.modulesLabel")} className="space-y-5">
         {atlasCurriculum.lessons.length === 0 && (
           <div
@@ -383,104 +388,113 @@ function LearningPath({
             </Link>
           </div>
         )}
-        {atlasCurriculum.tracks.map((track, trackIndex) => (
-          <article
-            key={track.id}
-            className={cn(
-              "relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-md backdrop-blur sm:p-7",
-              trackIndex % 2 === 0
-                ? "bg-gradient-to-br from-brand-soft/60 via-card to-card"
-                : "bg-gradient-to-br from-accent/70 via-card to-card",
-            )}
-          >
-            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-accent to-transparent" />
-            <header className="mb-5 flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
-                <BookOpen aria-hidden="true" className="size-5" />
-              </span>
-              <div className="space-y-1">
-                <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {track.description[locale]}
-                </p>
-              </div>
-            </header>
-            <ol className="space-y-3">
-              {track.lessonIds.map((lessonId) => {
-                const trackLesson = atlasCurriculum.lessons.find(
-                  (item) => item.id === lessonId,
-                );
-                if (trackLesson === undefined) return null;
-
-                const state = lessonState(
-                  atlasCurriculum,
-                  progress,
-                  trackLesson,
-                );
-                const stateKey =
-                  state === "in-progress" ? "inProgress" : state;
-                const stateLabel = t(`path.state.${stateKey}`);
-                const StateIcon =
-                  state === "locked"
-                    ? LockKeyhole
-                    : state === "completed"
-                      ? CircleCheck
-                      : state === "in-progress"
-                        ? CircleDot
-                        : CirclePlay;
-                const actionLabel =
-                  state === "completed"
-                    ? t("path.replay")
-                    : state === "in-progress"
-                      ? t("path.continue")
-                      : t("path.start");
-
-                return (
-                  <li
-                    key={trackLesson.id}
-                    className="flex flex-col gap-4 rounded-2xl border border-border bg-background/75 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="font-medium sm:text-lg">{trackLesson.title[locale]}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {t("path.lessonMeta", {
-                          signs: trackLesson.signIds.length,
-                          exercises: trackLesson.exerciseIds.length,
-                        })}
-                      </p>
-                      <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium">
-                        <StateIcon aria-hidden="true" className="size-4 text-brand" />
-                        {stateLabel}
-                      </p>
-                      {state === "locked" && (
-                        <p className="text-sm text-muted-foreground">
-                          {t("path.lockedHint")}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={state === "locked"}
-                      aria-label={`${trackLesson.title[locale]}: ${actionLabel}`}
-                      onClick={() => onStartLesson(trackLesson.id)}
-                      className={cn(
-                        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 py-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto",
-                        state === "available" || state === "in-progress"
-                          ? "border-brand bg-brand text-brand-foreground hover:opacity-90"
-                          : "border-border bg-card text-foreground hover:bg-muted",
-                      )}
-                    >
-                      {actionLabel}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </article>
-        ))}
+        {atlasCurriculum.lessons.length > 0 && (
+          <div className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md space-y-8 sm:p-7">
+            {atlasCurriculum.tracks.map((track, trackIndex) => (
+              <article key={track.id} className="space-y-8">
+                <header className="flex items-start gap-4 rounded-2xl bg-brand px-5 py-4 text-brand-foreground shadow-[0_4px_0_color-mix(in_oklab,var(--brand)_65%,black)]">
+                  <BookOpen aria-hidden="true" className="mt-1 size-5 shrink-0" />
+                  <div className="space-y-1">
+                    <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
+                    <p className="text-sm leading-relaxed sm:text-base">{track.description[locale]}</p>
+                  </div>
+                </header>
+                <LessonRoadmap
+                  lessons={track.lessonIds.flatMap((id) => atlasCurriculum.lessons.filter((item) => item.id === id))}
+                  firstIndex={atlasCurriculum.tracks
+                    .slice(0, trackIndex)
+                    .reduce((count, previous) => count + previous.lessonIds.length, 0)}
+                  locale={locale}
+                  progress={progress}
+                  onStartLesson={onStartLesson}
+                />
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
+  );
+}
+
+// Horizontal offset of each stop on the winding path, in px from the centre: a slow zigzag.
+const ROADMAP_WAVE = [0, 44, 72, 44, 0, -44, -72, -44];
+
+/** A track's lessons as raised stops along one zigzag that carries on from the previous track. */
+function LessonRoadmap({
+  lessons,
+  firstIndex,
+  locale,
+  progress,
+  onStartLesson,
+}: {
+  lessons: AtlasLesson[];
+  firstIndex: number;
+  locale: AtlasLocale;
+  progress: UserAtlasProgress;
+  onStartLesson(lessonId: string): void;
+}) {
+  const t = useTranslations("atlas");
+
+  return (
+    <ol className="mx-auto flex w-full max-w-sm flex-col items-center gap-7 py-2">
+      {lessons.map((lesson, index) => {
+        const state = lessonState(atlasCurriculum, progress, lesson);
+        const stateKey = state === "in-progress" ? "inProgress" : state;
+        const actionLabel =
+          state === "completed" ? t("path.replay") : state === "in-progress" ? t("path.continue") : t("path.start");
+        const StateIcon = state === "locked" ? LockKeyhole : state === "completed" ? Check : Star;
+        const isNext = state === "available" || state === "in-progress";
+        const offset = ROADMAP_WAVE[(firstIndex + index) % ROADMAP_WAVE.length] ?? 0;
+        const detailsId = `${lesson.id}-details`;
+        return (
+          <li key={lesson.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
+            {isNext && (
+              <span
+                aria-hidden="true"
+                className="relative mb-3 rounded-xl border-2 border-border bg-background px-3 py-1.5 text-sm font-bold text-brand after:absolute after:left-1/2 after:top-full after:size-3 after:-translate-x-1/2 after:-translate-y-1.5 after:rotate-45 after:border-b-2 after:border-r-2 after:border-border after:bg-background"
+              >
+                {actionLabel}
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={state === "locked"}
+              aria-label={`${lesson.title[locale]}: ${actionLabel}`}
+              aria-describedby={detailsId}
+              onClick={() => onStartLesson(lesson.id)}
+              className={cn(
+                "grid h-[60px] w-[68px] place-items-center rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-[transform,box-shadow] motion-safe:duration-100 disabled:cursor-not-allowed",
+                state === "locked"
+                  ? "bg-muted text-muted-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--muted-foreground)_45%,transparent)]"
+                  : "bg-brand text-brand-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--brand)_65%,black)] active:translate-y-1.5 active:shadow-none",
+                isNext && "ring-[6px] ring-brand/25 ring-offset-4 ring-offset-background",
+              )}
+            >
+              <StateIcon aria-hidden="true" strokeWidth={2.75} className="size-7" />
+            </button>
+            <div
+              id={detailsId}
+              className={cn(
+                "absolute top-1/2 w-28 -translate-y-1/2 text-sm leading-snug sm:w-36",
+                isNext && "top-[calc(50%+1.25rem)]",
+                offset > 0 ? "right-[calc(100%+0.75rem)] text-right" : "left-[calc(100%+0.75rem)]",
+              )}
+            >
+              <p className="font-semibold">{lesson.title[locale]}</p>
+              <p className="text-xs text-muted-foreground">
+                {t(`path.state.${stateKey}`)}
+                <span className="sr-only">
+                  {", "}
+                  {t("path.lessonMeta", { signs: lesson.signIds.length, exercises: lesson.exerciseIds.length })}
+                  {state === "locked" && `. ${t("path.lockedHint")}`}
+                </span>
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -507,6 +521,10 @@ function LessonPlayer({
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
   const revealSign = useAtlasProgress((state) => state.revealSign);
   const sign = signById(lesson.signIds[session.studyIndex] ?? "");
+  const showGesture =
+    sign !== undefined &&
+    !sign.media.placeholder &&
+    sign.gestureDescription[locale] !== sign.media.captions[locale];
   const exerciseId = lesson.exerciseIds[session.exerciseIndex];
   const exercise = atlasCurriculum.exercises.find(
     (item) => item.id === exerciseId,
@@ -537,7 +555,7 @@ function LessonPlayer({
 
       <header className="space-y-3">
         <h1
-          className="font-serif text-3xl font-normal leading-tight tracking-tight focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
+          className="font-serif text-3xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-white sm:text-4xl"
         >
           {lesson.title[locale]}
         </h1>
@@ -549,7 +567,7 @@ function LessonPlayer({
       </header>
 
       {session.phase === "study" && sign !== undefined && (
-        <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+        <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
           <p className="text-sm text-muted-foreground">
             {t("lesson.signPosition", {
               current: session.studyIndex + 1,
@@ -566,34 +584,21 @@ function LessonPlayer({
           </h2>
           {session.revealedSignIds.includes(sign.id) ? (
             <div className="space-y-4">
-              {!sign.validatedBySigner && (
-                <span className="inline-flex rounded-full border border-border px-3 py-1 text-xs font-medium">
-                  {t("lesson.draftBadge")}
-                </span>
-              )}
               <SignMedia
                 key={sign.id}
                 media={sign.media}
                 word={sign.translations[locale]}
-                showCaptions={sign.validatedBySigner}
+                showCaptions={sign.media.captions[locale] !== sign.translations[locale]}
                 className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
-                learningAids={
-                  sign.validatedBySigner
-                    ? getLearningAids(sign, progress.level)
-                    : undefined
-                }
+                learningAids={showGesture ? getLearningAids(sign, progress.level) : undefined}
               />
-              {sign.validatedBySigner ? (
+              {showGesture && (
                 <div>
                   <h3 className="font-medium">{t("lesson.gestureTitle")}</h3>
                   <p className="text-sm text-muted-foreground">
                     {sign.gestureDescription[locale]}
                   </p>
                 </div>
-              ) : (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t("lesson.draftGesturePending")}
-                </p>
               )}
             </div>
           ) : (
@@ -717,7 +722,7 @@ function ChoiceExercise({
   const correctAnswer = correctChoice.label[locale];
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -747,12 +752,9 @@ function ChoiceExercise({
           <SignMedia
             media={targetSign.media}
             word={targetSign.translations[locale]}
-            showCaptions={targetSign.validatedBySigner}
+            showCaptions={targetSign.media.captions[locale] !== targetSign.translations[locale]}
             className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
           />
-          {!targetSign.validatedBySigner && (
-            <p className="text-sm text-muted-foreground">{t("path.draftNotice")}</p>
-          )}
         </div>
       )}
 
@@ -771,7 +773,7 @@ function ChoiceExercise({
                   compact
                   media={choiceSign.media}
                   word={choiceSign.translations[locale]}
-                  showCaptions={choiceSign.validatedBySigner}
+                  showCaptions={choiceSign.media.captions[locale] !== choiceSign.translations[locale]}
                   className="rounded-2xl border border-border bg-background/60 p-2"
                 />
                 <span>{choice.label[locale]}</span>
@@ -905,14 +907,10 @@ function MatchPairsExercise({
   }
 
   const matchedCount = Object.keys(matches).length;
-  const corrections = exercise.pairs
-    .map((pair) =>
-      t("media.placeholderFor", { word: pair.label[locale] }),
-    )
-    .join("; ");
+  const corrections = exercise.pairs.map((pair) => pair.label[locale]).join("; ");
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -946,7 +944,7 @@ function MatchPairsExercise({
             <button
               key={pair.id}
               type="button"
-              aria-label={t("media.placeholderFor", {
+              aria-label={t("media.demonstration", {
                 word: pair.label[locale],
               })}
               aria-pressed={selectedSignId === pair.id}
@@ -1079,7 +1077,7 @@ function LessonSummary({
     }).format(new Date(`${day}T12:00:00`));
 
   return (
-    <section className="space-y-6 rounded-3xl border border-border bg-card/90 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-8">
+    <section className="space-y-6 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
       <header className="flex items-center gap-3">
         {!reducedMotion && (
           <motion.span

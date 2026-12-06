@@ -3,7 +3,7 @@ import type { AtlasMessages } from "./atlas.fr";
 // Shared Atlas interface copy for English.
 const atlas: AtlasMessages = {
   meta: {
-    title: "Atlas — Learn sign language",
+    title: "Learn sign language",
     description:
       "An interactive path to learn sign language: lessons, exercises and XP progression.",
   },
@@ -30,8 +30,6 @@ const atlas: AtlasMessages = {
     start: "Start",
     continue: "Continue",
     replay: "Review the lesson",
-    draftNotice:
-      "Demonstration content: the signs are not validated by a signer yet.",
     empty: "No lesson is available right now.",
   },
   lesson: {
@@ -40,26 +38,22 @@ const atlas: AtlasMessages = {
     study: "Study",
     reveal: "Show the sign",
     gestureTitle: "Gesture description",
-    draftBadge: "Draft",
     signPosition: "Sign {current} of {total}",
     nextSign: "Next sign",
     startExercises: "Start the exercises",
     progressLabel: "Lesson progress",
     heading: "Lesson",
-    draftGesturePending:
-      "The gesture description stays hidden until a signer validates it.",
   },
   media: {
-    placeholderBadge: "Placeholder",
-    placeholderNote:
-      "Demonstration media: the sign video will be added once a signer validates it.",
-    placeholderFor: "Unvalidated sign placeholder for {word}",
+    placeholderNote: "No video demonstration for this sign yet.",
+    placeholderFor: "Sign {word} without a video demonstration",
     unavailable: "Media unavailable for now.",
     replay: "Replay",
     slowMotion: "Slow motion",
     secondAngle: "Second angle",
     primaryAngle: "Main angle",
     demonstration: "Demonstration of the sign {word}",
+    watchOnYouTube: "Watch the sign for {word} on YouTube",
   },
   exercises: {
     heading: "Exercise",
@@ -89,6 +83,10 @@ const atlas: AtlasMessages = {
     reviewEmpty: "Nothing to review yet. Come back tomorrow!",
     backToPath: "Back to the path",
     replay: "Restart the lesson",
+  },
+  sync: {
+    notSynced: "Progress not synced yet.",
+    rejected: "Some progress events were rejected.",
   },
   common: {
     offline: "You are offline: your progress stays saved on this device.",

@@ -9,6 +9,7 @@ import {
   useScroll,
 } from "framer-motion"
 import { useTranslations } from "next-intl"
+import { BACKDROPS, FLOWER_COLORS } from "@/components/ui/soft-backdrop"
 import { useRef, useState } from "react"
 
 const flowerPositions = [
@@ -18,7 +19,7 @@ const flowerPositions = [
   "right-[13%] bottom-[25%]",
 ] as const
 
-const flowerColors = ["#7158c8", "#e84122", "#f29b18"] as const
+const flowerColors = FLOWER_COLORS
 type Flower = { position: (typeof flowerPositions)[number]; color: (typeof flowerColors)[number] }
 const flowerDelays = [0, 0.06, 0.12] as const
 
@@ -43,26 +44,10 @@ function randomFlowers(): Flower[] {
 }
 
 const principles = [
-  {
-    key: "perceivable",
-    backdrop:
-      "radial-gradient(ellipse at 52% 48%, rgba(243, 170, 148, 0.3), transparent 46%), radial-gradient(ellipse at 20% 12%, rgba(213, 201, 226, 0.42), transparent 48%), repeating-radial-gradient(circle at 50% 48%, transparent 0 76px, rgba(213, 201, 226, 0.11) 77px 78px)",
-  },
-  {
-    key: "operable",
-    backdrop:
-      "radial-gradient(ellipse at 30% 55%, rgba(97, 183, 199, 0.34), transparent 42%), repeating-linear-gradient(135deg, transparent 0 92px, rgba(97, 183, 199, 0.1) 93px 94px)",
-  },
-  {
-    key: "understandable",
-    backdrop:
-      "radial-gradient(ellipse at 68% 42%, rgba(129, 91, 229, 0.24), transparent 38%), repeating-linear-gradient(0deg, transparent 0 78px, rgba(129, 91, 229, 0.1) 79px 80px)",
-  },
-  {
-    key: "robust",
-    backdrop:
-      "radial-gradient(circle at 50% 50%, rgba(104, 140, 75, 0.22), transparent 42%), radial-gradient(ellipse at 25% 80%, rgba(243, 170, 148, 0.22), transparent 50%), repeating-linear-gradient(45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px), repeating-linear-gradient(-45deg, transparent 0 110px, rgba(52, 77, 38, 0.07) 111px 112px)",
-  },
+  { key: "perceivable", backdrop: BACKDROPS.perceivable },
+  { key: "operable", backdrop: BACKDROPS.operable },
+  { key: "understandable", backdrop: BACKDROPS.understandable },
+  { key: "robust", backdrop: BACKDROPS.robust },
 ] as const
 
 function usePrinciples() {
@@ -93,7 +78,7 @@ function StaticPrinciples() {
               className="grid gap-3 py-7 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-6"
               style={{ backgroundImage: backdrop }}
             >
-              <span className="pt-1 text-sm tabular-nums text-muted-foreground">
+              <span className="pt-1 text-base font-semibold tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="grid gap-2 md:grid-cols-2 md:gap-8">
@@ -173,7 +158,7 @@ function ScrollPrinciples() {
                 type="button"
                 aria-current={activeIndex === index ? "step" : undefined}
                 onClick={() => scrollToPrinciple(index)}
-                className="group flex min-h-11 items-center gap-3 text-left text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="group flex min-h-11 items-center gap-3 text-left text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden="true"
@@ -189,7 +174,7 @@ function ScrollPrinciples() {
           </nav>
 
           <div className="pointer-events-none absolute inset-0 z-10">
-            <p className="absolute inset-x-6 top-28 text-center text-sm text-muted-foreground">
+            <p className="absolute inset-x-6 top-28 text-center text-lg text-muted-foreground">
               {t("eyebrow")}
             </p>
 
@@ -242,14 +227,10 @@ function ScrollPrinciples() {
                 </motion.article>
               </AnimatePresence>
             </div>
-
-            <p className="absolute inset-x-6 bottom-8 mx-auto max-w-2xl text-center text-xs leading-relaxed text-muted-foreground sm:bottom-10 sm:text-sm">
-              {t("footnote")}
-            </p>
           </div>
 
           <aside className="absolute right-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 sm:flex">
-            <span className="text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-base font-semibold tabular-nums text-muted-foreground">
               {String(activeIndex + 1).padStart(2, "0")}
             </span>
             <div
@@ -266,7 +247,7 @@ function ScrollPrinciples() {
                 style={{ transform: `scaleY(${(activeIndex + 1) / principles.length})` }}
               />
             </div>
-            <span className="text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-base font-semibold tabular-nums text-muted-foreground">
               {String(principles.length).padStart(2, "0")}
             </span>
           </aside>

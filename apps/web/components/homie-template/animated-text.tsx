@@ -13,7 +13,7 @@ export function AnimatedText({ text, delay = 0 }: AnimatedTextProps) {
 
   return (
     <motion.span
-      className="font-bold text-center text-6xl leading-[0.75] tracking-tighter font-serif text-foreground lg:text-9xl"
+      className="font-semibold text-center text-5xl leading-[1.05] tracking-tight sm:text-6xl font-serif text-foreground lg:text-9xl"
       initial="hidden"
       animate="visible"
       style={{ perspective: 400, display: "inline-block" }}

@@ -97,6 +97,31 @@ describe("SignMedia", () => {
     expect(video?.getAttribute("src")).toBe("/media/a.mp4");
   });
 
+  it("embeds a YouTube sign without faking playback controls", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        media={media({
+          kind: "video",
+          src: "https://www.youtube.com/embed/_59cgy-ZjKc",
+          loop: true,
+          slowMotionAvailable: true,
+        })}
+        word="Fotsy"
+      />,
+    );
+
+    const iframe = container.querySelector("iframe");
+    expect(iframe?.getAttribute("src")).toBe(
+      "https://www.youtube.com/embed/_59cgy-ZjKc",
+    );
+    expect(iframe?.getAttribute("title")).toBe("Démonstration du signe Fotsy");
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("figure")?.getAttribute("data-media-kind")).toBe(
+      "video",
+    );
+  });
+
   it("toggles to the second angle when the asset provides one", () => {
     const { container } = renderWithI18n(
       <SignMedia
@@ -136,10 +161,10 @@ describe("SignMedia", () => {
     expect(screen.queryByAltText("Une main ouverte qui fait un geste.")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("video")).toBeNull();
-    expect(screen.getByText("Placeholder")).toBeTruthy();
     expect(
-      screen.getByText(/vidéo du signe sera ajoutée après validation/),
+      screen.getByText("Aucune démonstration vidéo pour ce signe pour le moment."),
     ).toBeTruthy();
+    expect(screen.queryByText("Placeholder")).toBeNull();
     expect(container.querySelector("figcaption")?.textContent).toBe(
       "La main décrit un arc lent.",
     );
@@ -155,7 +180,7 @@ describe("SignMedia", () => {
 
     expect(screen.getByText("Média indisponible pour le moment.")).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByText("Placeholder")).toBeTruthy();
+    expect(screen.queryByText("Aucune démonstration vidéo pour ce signe pour le moment.")).toBeNull();
   });
 
   it("hides the playback controls in compact mode", () => {
