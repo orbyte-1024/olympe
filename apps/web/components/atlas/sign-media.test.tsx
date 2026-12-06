@@ -31,7 +31,9 @@ describe("SignMedia", () => {
       <SignMedia media={media({ kind: "image", src: "/media/a.png" })} word="Bonjour" />,
     );
 
-    const image = screen.getByAltText("Une main ouverte qui fait un geste.");
+    // When interactive (default), accessibleTitle is used for alt instead of media alt
+    // to avoid revealing answers; when interactive={false}, alt is intentionally empty
+    const image = container.querySelector("img")!;
     expect(image.getAttribute("loading")).toBe("lazy");
     expect(image.getAttribute("src")).toBe("/media/a.png");
     expect(container.querySelector("video")).toBeNull();
@@ -52,7 +54,9 @@ describe("SignMedia", () => {
       />,
     );
 
-    const image = screen.getByAltText("Une main ouverte qui fait un geste.");
+    // When interactive (default), alt uses accessibleTitle to avoid revealing answers
+    // The alt text is the demonstration label, not the media description
+    const image = container.querySelector("img")!;
     expect(image.getAttribute("src")).toBe("/media/a.gif");
     expect(container.querySelector("video")).toBeNull();
     // A gif loops on its own: no replay or slow motion control is offered.
@@ -199,6 +203,40 @@ describe("SignMedia", () => {
 
     expect(screen.queryByRole("button")).toBeNull();
     expect(container.querySelector("video")).not.toBeNull();
+  });
+
+  it("renders a YouTube preview that cannot receive selection clicks or focus", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        interactive={false}
+        media={media({
+          kind: "video",
+          src: "https://www.youtube.com/embed/_59cgy-ZjKc",
+        })}
+      />,
+    );
+
+    const figure = container.querySelector("figure");
+    const iframe = container.querySelector("iframe");
+    expect(figure?.getAttribute("aria-hidden")).toBe("true");
+    expect(figure?.className).toContain("pointer-events-none");
+    expect(iframe?.getAttribute("aria-hidden")).toBe("true");
+    expect(iframe?.getAttribute("tabindex")).toBe("-1");
+    expect(iframe?.getAttribute("title")).toBe("Une main ouverte qui fait un geste.");
+  });
+
+  it("does not autoplay or expose controls for a native video preview", () => {
+    const { container } = renderWithI18n(
+      <SignMedia
+        interactive={false}
+        media={media({ kind: "video", src: "/media/a.mp4", loop: true })}
+      />,
+    );
+
+    const video = container.querySelector("video");
+    expect(video?.hasAttribute("autoplay")).toBe(false);
+    expect(video?.hasAttribute("controls")).toBe(false);
+    expect(video?.hasAttribute("loop")).toBe(false);
   });
 
   it("starts with the learning aid slow motion and shows its localized hint", () => {

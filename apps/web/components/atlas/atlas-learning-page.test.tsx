@@ -1,8 +1,10 @@
+import { createRef } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AtlasMatchPairsExercise } from "@olympe/contracts";
 import { atlasCurriculum, createLessonSession } from "@olympe/atlas";
 import { useAtlasProgress } from "@/lib/atlas-progress";
-import { AtlasLearningPage } from "./atlas-learning-page";
+import { AtlasLearningPage, MatchPairsExercise } from "./atlas-learning-page";
 import { renderWithI18n } from "./test-utils";
 
 const motionPreference = vi.hoisted(() => ({
@@ -44,6 +46,69 @@ vi.mock("next/navigation", async (importOriginal) => {
   };
   return { ...actual, useRouter: () => router };
 });
+
+function getMatchingExercise(): AtlasMatchPairsExercise {
+  const exercise = atlasCurriculum.exercises.find(
+    (item) => item.type === "match-pairs",
+  );
+  if (exercise?.type !== "match-pairs") {
+    throw new Error("Expected the curriculum matching exercise.");
+  }
+  return exercise;
+}
+
+function renderMatchingExercise(
+  exercise: AtlasMatchPairsExercise = getMatchingExercise(),
+  onContinue = vi.fn(),
+) {
+  const session = {
+    ...createLessonSession(exercise.lessonId),
+    phase: "exercises" as const,
+  };
+  useAtlasProgress.setState({ session });
+
+  const view = renderWithI18n(
+    <MatchPairsExercise
+      exercise={exercise}
+      feedbackFocus={createRef<HTMLDivElement>()}
+      isLast
+      locale="fr"
+      onContinue={onContinue}
+      reducedMotion={motionPreference.reduced}
+      session={session}
+      stepHeading={createRef<HTMLHeadingElement>()}
+      totalExercises={1}
+    />,
+  );
+  return { ...view, onContinue, session };
+}
+
+function getMatchButton(
+  container: HTMLElement,
+  side: "sign" | "word",
+  id: string,
+): HTMLButtonElement {
+  const button = container.querySelector<HTMLButtonElement>(
+    `button[data-match-side="${side}"][data-match-id="${id}"]`,
+  );
+  if (button === null) throw new Error(`Missing ${side} matching button.`);
+  return button;
+}
+
+function createFourPairExercise(): AtlasMatchPairsExercise {
+  const base = getMatchingExercise();
+  const signs = atlasCurriculum.signs.slice(0, 4);
+  if (signs.length !== 4) throw new Error("Expected four curriculum signs.");
+  return {
+    ...base,
+    id: "test-four-pair-match",
+    pairs: signs.map((sign) => ({
+      id: sign.id,
+      media: sign.media,
+      label: sign.translations,
+    })),
+  };
+}
 
 describe("AtlasLearningPage", () => {
   beforeEach(async () => {
@@ -215,6 +280,62 @@ describe("AtlasLearningPage", () => {
     );
   });
 
+  it("uses a safe media name for glossary videos whose alt text is the answer", () => {
+    const exercise = atlasCurriculum.exercises.find((item) => {
+      if (item.type !== "video-recognition") return false;
+      const correctChoice = item.choices.find(
+        (choice) => choice.id === item.correctChoiceId,
+      );
+      const sign = atlasCurriculum.signs.find(
+        (candidate) => candidate.id === item.signId,
+      );
+      return (
+        correctChoice !== undefined &&
+        sign !== undefined &&
+        !sign.media.placeholder &&
+        item.textAlternative.fr === correctChoice.label.fr
+      );
+    });
+    if (exercise?.type !== "video-recognition") {
+      throw new Error("Expected a glossary video whose alt text is its answer.");
+    }
+    const correctChoice = exercise.choices.find(
+      (choice) => choice.id === exercise.correctChoiceId,
+    );
+    const lesson = atlasCurriculum.lessons.find(
+      (item) => item.id === exercise.lessonId,
+    );
+    if (correctChoice === undefined || lesson === undefined) {
+      throw new Error("Expected the glossary exercise and lesson data.");
+    }
+    const exerciseIndex = lesson.exerciseIds.indexOf(exercise.id);
+    if (exerciseIndex < 0) throw new Error("Expected the exercise in its lesson.");
+
+    useAtlasProgress.setState({
+      session: {
+        ...createLessonSession(lesson.id),
+        phase: "exercises",
+        exerciseIndex,
+      },
+    });
+
+    const { container } = renderWithI18n(<AtlasLearningPage />);
+    const media = container.querySelector("iframe, video, img");
+    const accessibleText = [
+      media?.getAttribute("title"),
+      media?.getAttribute("aria-label"),
+      media?.getAttribute("alt"),
+    ]
+      .filter((value): value is string => value !== null)
+      .join(" ");
+
+    expect(container.querySelector("figcaption")).toBeNull();
+    expect(accessibleText).toBe("Démonstration du signe pour cette question");
+    expect(accessibleText.toLocaleLowerCase()).not.toContain(
+      correctChoice.label.fr.toLocaleLowerCase(),
+    );
+  });
+
   it("keeps the sign caption visible while learning the sign", () => {
     const lesson = atlasCurriculum.lessons.find(
       (item) => item.id === "lesson-greetings-1",
@@ -234,6 +355,40 @@ describe("AtlasLearningPage", () => {
 
     expect(container.querySelector("figcaption")?.textContent).toBe(
       sign.media.captions.fr,
+    );
+  });
+
+  it("keeps captions on sign-to-word exercises", () => {
+    const exercise = atlasCurriculum.exercises.find(
+      (item) => item.type === "sign-to-word",
+    );
+    if (exercise?.type !== "sign-to-word") {
+      throw new Error("Expected a sign-to-word exercise.");
+    }
+    const lesson = atlasCurriculum.lessons.find(
+      (item) => item.id === exercise.lessonId,
+    );
+    const targetSign = atlasCurriculum.signs.find(
+      (item) => item.id === exercise.signId,
+    );
+    if (lesson === undefined || targetSign === undefined) {
+      throw new Error("Expected the sign-to-word lesson and sign.");
+    }
+    const exerciseIndex = lesson.exerciseIds.indexOf(exercise.id);
+    if (exerciseIndex < 0) throw new Error("Expected the exercise in its lesson.");
+
+    useAtlasProgress.setState({
+      session: {
+        ...createLessonSession(lesson.id),
+        phase: "exercises",
+        exerciseIndex,
+      },
+    });
+
+    const { container } = renderWithI18n(<AtlasLearningPage />);
+
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      targetSign.media.captions.fr,
     );
   });
 
@@ -339,7 +494,7 @@ describe("AtlasLearningPage", () => {
   });
 
   it("reveals the real sign videos and completes an accessible lesson", () => {
-    renderWithI18n(<AtlasLearningPage />);
+    const { container } = renderWithI18n(<AtlasLearningPage />);
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -379,27 +534,310 @@ describe("AtlasLearningPage", () => {
     expect(screen.getByText("Correct !")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Démonstration du signe Bonjour",
-      }),
+    const exercise = atlasCurriculum.exercises.find(
+      (item) => item.type === "match-pairs",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Bonjour" }));
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Démonstration du signe Au revoir",
-      }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Au revoir" }));
+    if (exercise?.type !== "match-pairs") {
+      throw new Error("Expected the greetings matching exercise.");
+    }
+    const hello = exercise.pairs.find((pair) => pair.label.fr === "Bonjour");
+    const goodbye = exercise.pairs.find((pair) => pair.label.fr === "Au revoir");
+    if (hello === undefined || goodbye === undefined) {
+      throw new Error("Expected greetings matching pairs.");
+    }
+    const matchButton = (side: "sign" | "word", id: string) => {
+      const button = container.querySelector<HTMLButtonElement>(
+        `[data-match-side="${side}"][data-match-id="${id}"]`,
+      );
+      if (button === null) throw new Error(`Missing ${side} matching button.`);
+      return button;
+    };
+
+    fireEvent.click(matchButton("sign", hello.id));
+    fireEvent.click(matchButton("word", hello.id));
+    fireEvent.click(matchButton("word", goodbye.id));
+    fireEvent.click(matchButton("sign", goodbye.id));
     expect(screen.getByText("Paires associées : 2 sur 2.")).toBeTruthy();
     expect(screen.getByText("Correct !")).toBeTruthy();
+    expect(
+      useAtlasProgress.getState().session?.answers.filter(
+        (answer) => answer.exerciseId === exercise.id,
+      ),
+    ).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Terminer la leçon" }));
     expect(screen.getByRole("heading", { name: "Leçon terminée !" })).toBeTruthy();
     expect(screen.getByText("Série de 1 jour")).toBeTruthy();
     expect(screen.getByText("Signes à réviser")).toBeTruthy();
+    const completion = useAtlasProgress.getState().lastCompletion;
+    if (completion === null) throw new Error("Expected lesson completion.");
+    expect(
+      screen.getByText(`Bonnes réponses : ${completion.correct} sur ${completion.total}`),
+    ).toBeTruthy();
+    expect(screen.getByText(`+${completion.xpGained} XP`)).toBeTruthy();
+    expect(useAtlasProgress.getState().progress.xp).toBe(completion.xpGained);
+    expect(
+      useAtlasProgress.getState().progress.completedLessonIds.filter(
+        (lessonId) => lessonId === "lesson-greetings-1",
+      ),
+    ).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Recommencer la leçon" }));
     expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
+  });
+
+  it("supports selection in either order, deselection, pair locking and single scoring", () => {
+    const exercise = getMatchingExercise();
+    const [first, second] = exercise.pairs;
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected two matching pairs.");
+    }
+    const onContinue = vi.fn();
+    const { container } = renderMatchingExercise(exercise, onContinue);
+    const firstSign = getMatchButton(container, "sign", first.id);
+    const firstWord = getMatchButton(container, "word", first.id);
+    const secondSign = getMatchButton(container, "sign", second.id);
+    const secondWord = getMatchButton(container, "word", second.id);
+
+    expect(firstSign.tabIndex).toBe(0);
+    fireEvent.click(firstSign);
+    expect(firstSign.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(firstSign, { key: "Escape" });
+    expect(firstSign.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(firstSign);
+    fireEvent.click(firstSign);
+    expect(firstSign.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(firstSign);
+    fireEvent.click(firstWord);
+    expect(screen.getByText("Paires associées : 1 sur 2.")).toBeTruthy();
+    expect(firstSign.disabled).toBe(true);
+    expect(firstWord.disabled).toBe(true);
+    expect(firstSign.getAttribute("aria-label")).toContain("Associé");
+
+    fireEvent.click(secondWord);
+    expect(secondWord.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(secondSign);
+    expect(screen.getByText("Paires associées : 2 sur 2.")).toBeTruthy();
+    expect(screen.getByText("Correct !")).toBeTruthy();
+    expect(useAtlasProgress.getState().session?.answers).toHaveLength(1);
+    expect(useAtlasProgress.getState().session?.answers[0]?.correct).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Terminer la leçon" }));
+    expect(onContinue).toHaveBeenCalledOnce();
+    expect(useAtlasProgress.getState().session?.answers).toHaveLength(1);
+  });
+
+  it("announces incorrect pairs, clears selection and honors reduced motion", () => {
+    motionPreference.reduced = true;
+    const exercise = getMatchingExercise();
+    const [first, second] = exercise.pairs;
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected two matching pairs.");
+    }
+    const { container } = renderMatchingExercise(exercise);
+    const firstSign = getMatchButton(container, "sign", first.id);
+    const firstWord = getMatchButton(container, "word", first.id);
+    const secondWord = getMatchButton(container, "word", second.id);
+    const secondSign = getMatchButton(container, "sign", second.id);
+
+    fireEvent.click(firstSign);
+    fireEvent.click(secondWord);
+
+    expect(screen.getByRole("status").textContent).toContain(
+      "Cette démonstration et ce mot ne correspondent pas.",
+    );
+    expect(firstSign.getAttribute("aria-pressed")).toBe("false");
+    expect(secondWord.getAttribute("aria-pressed")).toBe("false");
+    expect(firstSign.getAttribute("data-match-state")).toBe("incorrect");
+    expect(secondWord.getAttribute("data-match-state")).toBe("incorrect");
+    expect(firstSign.getAttribute("data-shake")).toBe("false");
+    expect(firstSign.disabled).toBe(false);
+    expect(secondWord.disabled).toBe(false);
+
+    fireEvent.click(firstSign);
+    fireEvent.click(firstWord);
+    fireEvent.click(secondSign);
+    fireEvent.click(secondWord);
+    expect(screen.getByText("Pas tout à fait")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(screen.getByText("Paires associées : 0 sur 2.")).toBeTruthy();
+    fireEvent.click(firstWord);
+    fireEvent.click(firstSign);
+    fireEvent.click(secondSign);
+    fireEvent.click(secondWord);
+    expect(screen.getByText("Correct !")).toBeTruthy();
+    expect(useAtlasProgress.getState().session?.answers).toHaveLength(1);
+    expect(useAtlasProgress.getState().session?.answers[0]?.correct).toBe(false);
+  });
+
+  it("keeps a stable distinct word order and matches four curriculum pairs", () => {
+    const exercise = createFourPairExercise();
+    const { container } = renderMatchingExercise(exercise);
+    const order = (side: "sign" | "word") =>
+      Array.from(
+        container.querySelectorAll<HTMLButtonElement>(
+          `button[data-match-side="${side}"]`,
+        ),
+      ).map((button) => button.dataset.matchId);
+    const signOrder = order("sign");
+    const wordOrder = order("word");
+
+    expect(signOrder).toHaveLength(4);
+    expect(wordOrder).toHaveLength(4);
+    expect(new Set(signOrder).size).toBe(4);
+    expect(signOrder).not.toEqual(wordOrder);
+
+    const firstId = signOrder[0];
+    if (firstId === undefined) throw new Error("Expected a first sign.");
+    fireEvent.click(getMatchButton(container, "sign", firstId));
+    expect(order("sign")).toEqual(signOrder);
+    expect(order("word")).toEqual(wordOrder);
+    fireEvent.click(getMatchButton(container, "word", firstId));
+
+    for (const id of signOrder.slice(1)) {
+      if (id === undefined) throw new Error("Expected a matching sign id.");
+      fireEvent.click(getMatchButton(container, "word", id));
+      fireEvent.click(getMatchButton(container, "sign", id));
+    }
+
+    expect(screen.getByText("Paires associées : 4 sur 4.")).toBeTruthy();
+    expect(screen.getByText("Correct !")).toBeTruthy();
+  });
+
+  it("keeps sign selection separate from playback and hides answer words from media names", () => {
+    const exercise = getMatchingExercise();
+    const hello = exercise.pairs.find((pair) => pair.label.fr === "Bonjour");
+    if (hello === undefined) throw new Error("Expected the hello sign pair.");
+    const { container } = renderMatchingExercise(exercise);
+    const sign = getMatchButton(container, "sign", hello.id);
+    const signButtons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(
+        'button[data-match-side="sign"]',
+      ),
+    );
+    const signIndex = signButtons.findIndex(
+      (button) => button.dataset.matchId === hello.id,
+    );
+    if (signIndex < 0) throw new Error("Expected the hello sign button.");
+    const playback = screen.getByRole("button", {
+      name: `Lire la vidéo de la démonstration ${signIndex + 1}`,
+    });
+
+    expect(sign.getAttribute("aria-label")).not.toContain("Bonjour");
+    fireEvent.click(sign);
+    expect(sign.getAttribute("aria-pressed")).toBe("true");
+    expect(playback.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(playback);
+    expect(playback.getAttribute("aria-expanded")).toBe("true");
+    const playerId = playback.getAttribute("aria-controls");
+    const player = container.querySelector(
+      `#${playerId} iframe, #${playerId} video, #${playerId} img`,
+    );
+    expect(player).not.toBeNull();
+    const accessibleText = [
+      player?.getAttribute("title"),
+      player?.getAttribute("aria-label"),
+      player?.getAttribute("alt"),
+    ]
+      .filter((value): value is string => value !== null)
+      .join(" ");
+    expect(accessibleText.toLocaleLowerCase()).not.toContain("bonjour");
+  });
+
+  it("supports desktop drag-and-drop between sign demonstrations and words", async () => {
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(
+      window,
+      "matchMedia",
+    );
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) =>
+        ({
+          matches: query === "(pointer: fine)",
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        }) satisfies MediaQueryList,
+    });
+
+    try {
+      const exercise = getMatchingExercise();
+      const first = exercise.pairs[0];
+      if (first === undefined) throw new Error("Expected a matching pair.");
+      const { container } = renderMatchingExercise(exercise);
+      const sign = getMatchButton(container, "sign", first.id);
+      const word = getMatchButton(container, "word", first.id);
+      await waitFor(() => expect(sign.getAttribute("draggable")).toBe("true"));
+
+      const data = new Map<string, string>();
+      const dataTransfer = {
+        effectAllowed: "",
+        getData: (format: string) => data.get(format) ?? "",
+        setData: (format: string, value: string) => data.set(format, value),
+      };
+      const dispatchDrag = (target: HTMLElement, type: string) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+        fireEvent(target, event);
+      };
+
+      dispatchDrag(sign, "dragstart");
+      dispatchDrag(word, "dragover");
+      dispatchDrag(word, "drop");
+
+      expect(screen.getByText("Paires associées : 1 sur 2.")).toBeTruthy();
+      expect(sign.disabled).toBe(true);
+      expect(word.disabled).toBe(true);
+    } finally {
+      if (previousMatchMedia === undefined) {
+        Reflect.deleteProperty(window, "matchMedia");
+      } else {
+        Object.defineProperty(window, "matchMedia", previousMatchMedia);
+      }
+    }
+  });
+
+  it("does not enable dragging for a coarse pointer", async () => {
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(
+      window,
+      "matchMedia",
+    );
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        }) satisfies MediaQueryList,
+    });
+
+    try {
+      const exercise = getMatchingExercise();
+      const first = exercise.pairs[0];
+      if (first === undefined) throw new Error("Expected a matching pair.");
+      const { container } = renderMatchingExercise(exercise);
+      const sign = getMatchButton(container, "sign", first.id);
+
+      await waitFor(() => expect(sign.getAttribute("draggable")).toBe("false"));
+    } finally {
+      if (previousMatchMedia === undefined) {
+        Reflect.deleteProperty(window, "matchMedia");
+      } else {
+        Object.defineProperty(window, "matchMedia", previousMatchMedia);
+      }
+    }
   });
 });

@@ -81,6 +81,19 @@
   background-image: linear-gradient(90deg, #3fbf7a, #2fa862);
 }
 
+.matchShake {
+  animation: atlas-match-shake 180ms ease-in-out;
+}
+
+@keyframes atlas-match-shake {
+  25% {
+    transform: translateX(-0.2rem);
+  }
+  75% {
+    transform: translateX(0.2rem);
+  }
+}
+
 .modulePath {
   --module-accent: #6d4fc2;
   --module-accent-ink: #523597;
@@ -739,7 +752,9 @@ html[data-contrast="high"] .connectorCompleted {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stepCircle {
+  .stepCircle,
+  .matchShake {
     transition: none;
+    animation: none;
   }
 }

@@ -26,6 +26,7 @@
   --accent-foreground: #161616;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: #f4f4f4;
+  --success: #1e7f4a;
   --border: #d9d9d9;
   --input: #ececec;
   --ring: #3c87f7;
@@ -70,6 +71,7 @@
   --accent-foreground: #f4f4f4;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: #f4f4f4;
+  --success: #81dba4;
   --border: #2a2a2a;
   --input: #1c1c1c;
   --ring: #3c87f7;
@@ -111,6 +113,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -170,6 +173,7 @@ html[data-contrast="high"] {
   --muted-foreground: #1f1f1f;
   --border: #595959;
   --input: #595959;
+  --success: #000000;
 }
 
 html[data-dyslexia="true"] body {
