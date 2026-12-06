@@ -9,7 +9,6 @@ import type { TranscribeMessage, TranscribeResult } from "../lib/transcribe";
 import { describeVideos, findVideos, type VideoInfo } from "../lib/videos";
 
 export type ContentMessage =
-  | { type: "olympe:selection" }
   | { type: "olympe:subtitles" | "olympe:subtitles-stop" }
   | { type: "olympe:subtitles-start"; index: number; locale: Locale };
 
@@ -51,8 +50,6 @@ export default defineContentScript({
       if (message.type === "olympe:subtitles") return sendResponse(subtitles.report());
       if (message.type === "olympe:subtitles-start") return sendResponse(subtitles.start(message.index, message.locale));
       if (message.type === "olympe:subtitles-stop") return sendResponse(subtitles.stop());
-      // The selection leaves the page only on this explicit request from the popup.
-      if (message.type === "olympe:selection") sendResponse(window.getSelection()?.toString().trim() ?? "");
     });
   },
 });

@@ -43,7 +43,7 @@ Trois principes guident chaque choix :
 | --- | :---: | :---: | :---: |
 | Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | oui |
 | Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | oui, et sans réseau (Hestia) | |
-| Simplifier un texte difficile (Ariane) | oui, via Hermès | | oui, sur la sélection |
+| Simplifier un texte difficile (Ariane) | oui, via Hermès | | |
 | Poser une question sur l’événement (Pythie) | oui | oui | |
 | Dicter au lieu de taper (Écho) | oui | oui, même hors ligne | |
 | Écouter la voix d’accueil avec sous-titres (Calliope) | oui | | |
@@ -82,7 +82,7 @@ dans le code, les routes et les variables gardent leurs noms techniques.
 | Nom | Rôle dans Olympe | Pourquoi cette figure | État |
 | --- | --- | --- | --- |
 | **Hermès** | Assistant qui agit sur l’interface : langue, taille du texte, lecture à voix haute | Messager et guide des dieux : il comprend la demande, puis il agit | En ligne (web) |
-| **Ariane** | Simplification de texte | Son fil fait sortir du labyrinthe, comme une réécriture simple fait sortir d’un texte dense | En ligne, via Hermès et l’extension |
+| **Ariane** | Simplification de texte | Son fil fait sortir du labyrinthe, comme une réécriture simple fait sortir d’un texte dense | En ligne, via Hermès |
 | **Pythie** | Réponses à la FAQ de l’événement en fr, mg et en | L’oracle que l’on venait interroger | En ligne, via Hermès et `GET /api/faq` |
 | **Écho** | Dictée vocale (Whisper) | La nymphe qui répète ce qu’elle entend | En ligne (web et mobile) |
 | **Calliope** | Voix d’accueil (ElevenLabs) | La muse dont le nom signifie « belle voix » | En ligne |

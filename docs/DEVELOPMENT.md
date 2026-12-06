@@ -291,16 +291,15 @@ and English and works fully from the keyboard.
 
 ### Build and load it
 
-1. `pnpm install`, then `pnpm --filter extension build`. To make simplification call a
+1. `pnpm install`, then `pnpm --filter extension build`. To make subtitles call a
    deployed app by default, set `WXT_WEBAPP_URL` (e.g. the Vercel URL) before building.
    Without it, the default is `http://localhost:3000`, and users can change it under
    **Settings** in the popup.
 2. In Chrome, Edge or Brave, open `chrome://extensions` (`edge://extensions`,
    `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose
    `apps/extension/.output/chrome-mv3`.
-3. Open any website, click the Olympe icon and pick your settings. For simplification, run
-   the web app (`pnpm --filter web dev`), select a passage and click **Simplify
-   selection**.
+3. Run the web app (`pnpm --filter web dev`), open a page with a video, click the Olympe
+   icon and choose **Start subtitles**.
 
 For live reload while developing, run `pnpm --filter extension dev`. For the stores,
 `pnpm --filter extension zip` (or `zip:firefox`) writes the archive to
@@ -312,15 +311,12 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
 | --- | --- |
 | `activeTab`, `scripting` | Apply settings and run subtitles on the tab where you open the popup, and only that tab. |
 | `storage` | Keep your settings, language and app address on this device (`storage.local`). |
-| Optional: the Olympe app origin | Asked the first time you click **Simplify selection** or **Start subtitles**, so the extension can call `/api/assistant` and `/api/stt`. |
+| Optional: the Olympe app origin | Asked the first time you click **Start subtitles**, so the extension can call `/api/stt`. |
 | Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
 
-- The extension holds no API key: simplification goes through the Olympe web API, which
-  keeps the AI keys on the server.
-- Page content never leaves the browser on its own. Only the passage you select (up to 900
-  characters) is sent, and only when you click **Simplify selection**. The result shows in
-  the popup and the page is not changed.
-- If the app cannot be reached, the popup shows a shorter excerpt made on the device.
+- The extension holds no API key: transcription goes through the Olympe web API, which
+  keeps the provider keys on the server.
+- Page text never leaves the browser.
 - Subtitles send the chosen video's sound, and nothing else, to `/api/stt`, only while they
   are on and the video plays. Chunks stay in memory, are dropped once transcribed, and the
   server does not keep them either.
@@ -368,8 +364,8 @@ Limits:
 - Each chunk is one `/api/stt` request: about 8 per minute of video, under the quota
   of 20 per minute that the route shares with web dictation.
 
-`pnpm --filter extension test` covers the style engine, the
-simplification client with its offline fallback, video detection, the caption timeline,
+`pnpm --filter extension test` covers the style engine,
+video detection, the caption timeline,
 the subtitle session (chunks, pauses, seeks, silence, errors), the transcription relay,
 the overlay and the subtitle appearance settings.
 

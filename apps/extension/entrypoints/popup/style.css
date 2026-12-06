@@ -252,17 +252,6 @@ input[type="range"] {
   border-left: 4px solid #8a5300;
 }
 
-.result p {
-  margin: 0;
-}
-
-.simplified {
-  padding: 10px;
-  background: #f1f5fd;
-  border-radius: 8px;
-  white-space: pre-wrap;
-}
-
 details {
   display: grid;
   gap: 8px;

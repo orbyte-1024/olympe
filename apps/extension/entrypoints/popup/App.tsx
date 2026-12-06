@@ -1,11 +1,9 @@
-import { createApiClient, type ApiClient } from "@olympe/contracts";
 import { useEffect, useState } from "react";
 import { browser } from "wxt/browser";
 import type { ContentMessage, SubtitleReport } from "../content";
 import { DEFAULT_COMFORT, parseComfort, STORAGE_KEY, type Comfort, type Contrast, type TextSize } from "../../lib/comfort";
 import { detectLocale, LOCALES, MESSAGES, type Locale } from "../../lib/i18n";
 import { baseFontSize, OVERLAY_CSS } from "../../lib/overlay";
-import { simplifySelection, type Simplified } from "../../lib/simplify";
 import {
   ALIGNS,
   DEFAULT_SUBTITLE_PREFS,
@@ -31,8 +29,6 @@ const CONTRASTS: Contrast[] = ["standard", "high-contrast", "soft-sepia"];
 // The preview is 16:9 across the popup's content width.
 const PREVIEW_HEIGHT = 175;
 
-const unreachable: Pick<ApiClient, "assistant"> = { assistant: () => Promise.reject(new Error("permission_denied")) };
-
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => detectLocale(navigator.language));
   const [comfort, setComfort] = useState<Comfort>(DEFAULT_COMFORT);
@@ -40,9 +36,6 @@ export default function App() {
   const [everySite, setEverySite] = useState(false);
   const [tabId, setTabId] = useState<number>();
   const [restricted, setRestricted] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [result, setResult] = useState<Simplified>();
   const [subtitles, setSubtitles] = useState<SubtitleReport>({ videos: [], state: { status: "off" } });
   const [videoIndex, setVideoIndex] = useState(0);
   // Kept apart from the report: the next poll would otherwise erase it before it is read.
@@ -107,21 +100,6 @@ export default function App() {
     void browser.storage.local.set({ [LOCALE_KEY]: next });
   }
 
-  async function simplify() {
-    if (tabId === undefined) return;
-    setResult(undefined);
-    setNotice("");
-    const origin = apiOrigin(apiUrl);
-    // Ask for the API origin first, while the click still counts as a user gesture.
-    const granted = origin ? await browser.permissions.request({ origins: [`${origin}/*`] }).catch(() => false) : false;
-    const selection = (await send(tabId, { type: "olympe:selection" })) as string;
-    if (!selection) return setNotice(t.noSelection);
-    setBusy(true);
-    const client = granted ? createApiClient({ baseUrl: apiUrl, retries: 1, timeoutMs: 15_000 }) : unreachable;
-    setResult(await simplifySelection(selection, locale, client));
-    setBusy(false);
-  }
-
   async function startSubtitles() {
     if (tabId === undefined) return;
     const origin = apiOrigin(apiUrl);
@@ -159,7 +137,6 @@ export default function App() {
 
   function reset() {
     update(DEFAULT_COMFORT);
-    setResult(undefined);
   }
 
   return (
@@ -344,26 +321,6 @@ export default function App() {
             {t.resetAppearance}
           </button>
         </details>
-      </section>
-
-      <section aria-labelledby="simplify-title">
-        <h2 id="simplify-title">{t.simplify}</h2>
-        <p className="hint" id="simplify-hint">
-          {t.simplifyHint}
-        </p>
-        <button type="button" disabled={restricted || busy} aria-describedby="simplify-hint" onClick={() => void simplify()}>
-          {busy ? t.simplifying : t.simplify}
-        </button>
-        <div aria-live="polite" className="result">
-          {notice && <p>{notice}</p>}
-          {result && (
-            <>
-              {result.source === "local" && <p className="hint">{t.simplifiedLocal}</p>}
-              {result.truncated && <p className="hint">{t.truncated}</p>}
-              <p className="simplified">{result.text}</p>
-            </>
-          )}
-        </div>
       </section>
 
       <button type="button" className="reset" onClick={reset}>
