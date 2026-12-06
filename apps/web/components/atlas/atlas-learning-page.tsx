@@ -11,7 +11,6 @@ import type {
 import {
   atlasCurriculum,
   getLearningAids,
-  lessonState,
   sessionScore,
   type LessonSession,
   malagasyDictionaryByLetter,
@@ -27,8 +26,10 @@ import {
   CircleX,
   Flame,
   LockKeyhole,
+  Play,
   Sparkles,
   Star,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -44,9 +45,21 @@ import {
 import Link from "next/link";
 import { AccessibilitySettings } from "@/components/ui/AccessibilitySettings";
 import { SignMedia } from "@/components/atlas/sign-media";
-import { useAtlasProgress } from "@/lib/atlas-progress";
-import { useReducedMotionPreference } from "@/lib/preferences";
+import {
+  useAtlasProgress,
+  useAtlasProgressHydrated,
+} from "@/lib/atlas-progress";
+import {
+  usePreferences,
+  useReducedMotionPreference,
+} from "@/lib/preferences";
+import {
+  isSolidSegment,
+  summarizeAtlasPath,
+  type ModulePathSummary,
+} from "@/lib/atlas-path";
 import { cn } from "@/lib/utils";
+import styles from "./atlas-learning-page.module.css";
 
 function shuffled<T>(items: readonly T[]): T[] {
   const result = [...items];
@@ -66,14 +79,17 @@ function AtlasProgressBar({
   total,
   label,
   className,
+  percent,
 }: {
   current: number;
   total: number;
   label: string;
   className?: string;
+  percent?: number;
 }) {
   const value = Math.min(current, total);
-  const percentage = total > 0 ? (value / total) * 100 : 0;
+  const percentage =
+    percent ?? (total > 0 ? (value / total) * 100 : 0);
 
   return (
     <Progress.Root
@@ -83,10 +99,10 @@ function AtlasProgressBar({
       aria-valuetext={`${value} / ${total}`}
       className={cn("w-full", className)}
     >
-      <Progress.Track className="h-3 w-full overflow-hidden rounded-full bg-secondary">
+      <Progress.Track className={cn("w-full", styles.progressTrack)}>
         <Progress.Indicator
-          className="block h-full rounded-full bg-brand"
-          style={{ width: `${percentage}%` }}
+          className={styles.progressFill}
+          style={{ width: `${value > 0 ? Math.max(percentage, 2) : 0}%` }}
         />
       </Progress.Track>
     </Progress.Root>
@@ -95,17 +111,28 @@ function AtlasProgressBar({
 
 function ProgressStat({
   icon: Icon,
+  kind,
+  label,
   value,
 }: {
   icon: LucideIcon;
+  kind: "level" | "xp" | "streak";
+  label: string;
   value: string;
 }) {
   return (
-    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-background/75 px-4 py-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-        <Icon aria-hidden="true" className="size-5" />
+    <div className="flex min-h-[4.25rem] items-center gap-3 rounded-[20px] border border-border/70 bg-card/80 px-4 py-3">
+      <span className={styles.statIcon} data-kind={kind}>
+        <Icon aria-hidden="true" className="size-5" strokeWidth={2.25} />
       </span>
-      <span className="font-medium text-foreground">{value}</span>
+      <span className="min-w-0">
+        <span className="block text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
+        <span className="block text-lg font-bold leading-tight text-foreground">
+          {value}
+        </span>
+      </span>
     </div>
   );
 }
@@ -162,18 +189,17 @@ function AtlasFrame({ children }: { children: ReactNode }) {
 
   return (
     <main className="relative min-h-svh overflow-hidden bg-background text-foreground">
-      {/* The landscape behind the whole app; fixed because Atlas pages scroll. */}
-      <div aria-hidden="true" className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-[linear-gradient(180deg,rgba(17,24,31,0.3)_0%,rgba(17,24,31,0.08)_45%,rgba(17,24,31,0.2)_100%)]"
+        className="fixed inset-0 bg-cover bg-center"
+        style={{ backgroundImage: "url('/images/hero-bg.png')" }}
       />
       <div className="relative z-10">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pt-5 sm:px-6 sm:pt-7">
+        <div className="mx-auto flex max-w-[920px] items-center justify-between gap-4 px-6 pt-5 sm:pt-7">
           <Link
             href="/"
             aria-label={t("path.backHome")}
-            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-1 text-sm font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-1 text-sm font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             <span>Olympe</span>
@@ -205,7 +231,10 @@ function OfflineNotice() {
   return online ? null : (
     <p
       role="status"
-      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground"
+      className={cn(
+        "mx-auto mt-4 flex max-w-[920px] items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm",
+        styles.glassSurface,
+      )}
     >
       {t("offline")}
       <button
@@ -225,7 +254,10 @@ function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
   return (
     <div
       role="alert"
-      className="mx-auto mt-4 flex max-w-5xl items-center justify-between gap-4 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-card-foreground"
+      className={cn(
+        "mx-auto mt-4 flex max-w-[920px] items-center justify-between gap-4 rounded-2xl border border-destructive/40 px-4 py-3 text-sm",
+        styles.glassSurface,
+      )}
     >
       <span>{t("common.progressLoadError")}</span>
       <button
@@ -242,6 +274,7 @@ function ProgressStorageNotice({ onRetry }: { onRetry(): void }) {
 export function AtlasLearningPage() {
   const locale = useLocale();
   const tSync = useTranslations("atlasSync");
+  const progressHydrated = useAtlasProgressHydrated();
   const progress = useAtlasProgress((state) => state.progress);
   const session = useAtlasProgress((state) => state.session);
   const syncStatus = useAtlasProgress((state) => state.syncStatus);
@@ -249,6 +282,7 @@ export function AtlasLearningPage() {
   const startLesson = useAtlasProgress((state) => state.startLesson);
   const leaveLesson = useAtlasProgress((state) => state.leaveLesson);
   const retryHydration = useAtlasProgress((state) => state.retryHydration);
+  const preferences = usePreferences();
   const reducedMotion = useReducedMotionPreference();
   const lesson = atlasCurriculum.lessons.find(
     (item) => item.id === session?.lessonId,
@@ -273,14 +307,17 @@ export function AtlasLearningPage() {
 
   return (
     <AtlasFrame>
-      {(syncStatus.pendingCount > 0 ||
+      {progressHydrated && (syncStatus.pendingCount > 0 ||
         syncStatus.rejectedCount > 0 ||
         syncStatus.storageError) && (
         <p
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          className="mx-auto mt-4 flex max-w-5xl flex-col gap-1 rounded-2xl border border-border bg-background/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-md"
+          className={cn(
+            "mx-auto mt-4 flex max-w-[920px] flex-col gap-1 rounded-2xl border px-4 py-3 text-sm text-muted-foreground",
+            styles.glassSurface,
+          )}
         >
           {(syncStatus.pendingCount > 0 || syncStatus.storageError) && (
             <span>{tSync("notSynced")}</span>
@@ -290,8 +327,12 @@ export function AtlasLearningPage() {
           )}
         </p>
       )}
-      {hydrationError && <ProgressStorageNotice onRetry={retryHydration} />}
-      {session !== null && lesson !== undefined ? (
+      {progressHydrated && hydrationError && (
+        <ProgressStorageNotice onRetry={retryHydration} />
+      )}
+      {!progressHydrated ? (
+        <PathLoading expandedText={preferences.textSize === "l"} />
+      ) : session !== null && lesson !== undefined ? (
         <LessonPlayer
           feedbackFocus={feedbackFocus}
           lesson={lesson}
@@ -304,80 +345,173 @@ export function AtlasLearningPage() {
       ) : (
         <LearningPath
           locale={locale}
+          expandedText={preferences.textSize === "l"}
           onStartLesson={startLesson}
           progress={progress}
+          session={session}
         />
       )}
     </AtlasFrame>
   );
 }
 
+function PathLoading({ expandedText }: { expandedText: boolean }) {
+  const t = useTranslations("atlas");
+  const dictionaryGroupCount = Object.keys(malagasyDictionaryByLetter()).length;
+
+  return (
+    <section
+      aria-label={t("path.loading")}
+      aria-busy="true"
+      className={cn(
+        "mx-auto grid max-w-[920px] gap-5 px-6 pb-16 pt-8 sm:gap-7 sm:pt-10",
+        styles.loadingPath,
+      )}
+      data-expanded-text={expandedText ? "true" : "false"}
+    >
+      <span className="sr-only" role="status">
+        {t("path.loading")}
+      </span>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "grid gap-5 rounded-[28px] border p-6 sm:gap-6 sm:p-7",
+          styles.glassSurface,
+        )}
+      >
+        <div className={styles.loadingTitle} />
+        <div className={styles.loadingLine} style={{ width: "68%" }} />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className={styles.loadingStat} />
+          <div className={styles.loadingStat} />
+          <div className={styles.loadingStat} />
+        </div>
+        <div className={styles.loadingLine} />
+        <div className={styles.loadingLine} />
+      </div>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "space-y-10 rounded-[28px] border p-5 sm:p-7",
+          styles.glassSurface,
+        )}
+      >
+        {atlasCurriculum.tracks.map((track) => {
+          const count = atlasCurriculum.lessons.filter(
+            (lesson) => lesson.trackId === track.id,
+          ).length;
+          return (
+            <article key={track.id} className="space-y-6">
+              <div className={styles.loadingModuleHeader} />
+              <ol className="m-0 list-none p-0">
+                {Array.from({ length: count }, (_, index) => (
+                  <li
+                    key={`${track.id}-${index}`}
+                    className={styles.loadingStep}
+                    data-side={index % 2 === 0 ? "left" : "right"}
+                  />
+                ))}
+              </ol>
+            </article>
+          );
+        })}
+        <div className="space-y-3">
+          {Array.from({ length: dictionaryGroupCount }, (_, index) => (
+            <div key={index} className={styles.loadingDictionaryItem} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const MODULE_ACCENTS = ["violet", "orange", "lagoon", "coral"] as const;
+
 function LearningPath({
+  expandedText,
   locale,
   onStartLesson,
   progress,
+  session,
 }: {
+  expandedText: boolean;
   locale: AtlasLocale;
   onStartLesson(lessonId: string): void;
   progress: UserAtlasProgress;
+  session: LessonSession | null;
 }) {
   const t = useTranslations("atlas");
   const dictionaryGroups = useMemo(() => malagasyDictionaryByLetter(), []);
   const [expandedLetters, setExpandedLetters] = useState<Set<string>>(new Set());
-  const completedLessons = atlasCurriculum.lessons.filter((item) =>
-    progress.completedLessonIds.includes(item.id),
-  ).length;
-  const lessonCount = atlasCurriculum.lessons.length;
+  const path = useMemo(
+    () => summarizeAtlasPath({ curriculum: atlasCurriculum, progress, session }),
+    [progress, session],
+  );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-7 px-4 pb-16 pt-9 sm:gap-9 sm:px-6 sm:pt-12">
-      <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] sm:text-5xl">
+    <div className="mx-auto flex max-w-[920px] flex-col gap-5 px-6 pb-16 pt-8 sm:gap-7 sm:pt-10">
+      <section
+        aria-labelledby="atlas-path-title"
+        className={cn(
+          "rounded-[28px] border p-6 sm:p-7",
+          styles.glassSurface,
+        )}
+      >
+        <h1
+          id="atlas-path-title"
+          className="font-serif text-4xl font-normal leading-tight tracking-tight text-foreground sm:text-[2.75rem]"
+        >
           {t("path.title")}
         </h1>
-      </header>
-
-      <section
-        aria-labelledby="atlas-progress-heading"
-        className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-7"
-      >
-        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t("path.description")}</p>
-        <h2 id="atlas-progress-heading" className="mt-5 font-serif text-xl font-normal sm:text-2xl">
-          {t("path.progressHeading")}
-        </h2>
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          {t("path.description")}
+        </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <ProgressStat
-            icon={Award}
-            value={t("path.level", { level: progress.level })}
+            icon={Star}
+            kind="level"
+            label={t("path.stats.level")}
+            value={String(path.level)}
           />
           <ProgressStat
-            icon={Sparkles}
-            value={t("path.xp", { xp: progress.xp })}
+            icon={Zap}
+            kind="xp"
+            label={t("path.stats.xp")}
+            value={t("path.xp", { xp: path.xp })}
           />
           <ProgressStat
             icon={Flame}
-            value={t("path.streak", { days: progress.streak.current })}
+            kind="streak"
+            label={t("path.stats.streak")}
+            value={t("path.streak", { days: path.streakDays })}
           />
         </div>
         <div className="mt-6 space-y-2">
           <div className="flex items-center justify-between gap-4 text-sm">
-            <span id="atlas-path-progress-label" className="font-medium">
+            <span className="font-medium">
               {t("path.lessonProgress")}
             </span>
-            <span aria-hidden="true" className="tabular-nums text-muted-foreground">
-              {completedLessons}/{lessonCount}
+            <span className="tabular-nums text-muted-foreground">
+              {path.completedCount}/{path.totalCount}
             </span>
           </div>
           <AtlasProgressBar
-            current={completedLessons}
-            total={lessonCount}
+            current={path.completedCount}
+            total={path.totalCount}
             label={t("path.lessonProgress")}
+            percent={path.percent}
           />
         </div>
       </section>
 
-      <section aria-label={t("path.modulesLabel")} className="space-y-5">
-        {atlasCurriculum.lessons.length === 0 && (
+      <section
+        aria-label={t("path.modulesLabel")}
+        className={cn(
+          "space-y-6 rounded-[28px] border p-5 sm:p-7",
+          styles.glassSurface,
+        )}
+      >
+        {path.totalCount === 0 && (
           <div
             role="status"
             className="rounded-2xl border border-dashed border-border bg-card/70 p-6 text-center"
@@ -391,86 +525,136 @@ function LearningPath({
             </Link>
           </div>
         )}
-        {atlasCurriculum.lessons.length > 0 && (
+        {path.totalCount > 0 && (
           <>
-          <div className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md space-y-8 sm:p-7">
-            {atlasCurriculum.tracks.map((track, trackIndex) => (
-              <article key={track.id} className="space-y-8">
-                <header className="flex items-start gap-4 rounded-2xl bg-brand px-5 py-4 text-brand-foreground shadow-[0_4px_0_color-mix(in_oklab,var(--brand)_65%,black)]">
-                  <BookOpen aria-hidden="true" className="mt-1 size-5 shrink-0" />
-                  <div className="space-y-1">
-                    <h2 className="font-serif text-xl font-normal sm:text-2xl">{track.title[locale]}</h2>
-                    <p className="text-sm leading-relaxed sm:text-base">{track.description[locale]}</p>
-                  </div>
-                </header>
-                <LessonRoadmap
-                  lessons={track.lessonIds.flatMap((id) => atlasCurriculum.lessons.filter((item) => item.id === id))}
-                  firstIndex={atlasCurriculum.tracks
-                    .slice(0, trackIndex)
-                    .reduce((count, previous) => count + previous.lessonIds.length, 0)}
-                  locale={locale}
-                  progress={progress}
-                  onStartLesson={onStartLesson}
-                />
-              </article>
-            ))}
-          </div>
-          <section
-            aria-label="Dictionnaire malgache A-Z"
-            className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-7"
-          >
-            <h2 className="font-serif text-xl font-normal sm:text-2xl">
-              Dictionnaire malgache (A-Z)
-            </h2>
-            <div className="mt-5 space-y-3">
-              {Object.entries(dictionaryGroups).map(([letter, signs]) => {
-                const open = expandedLetters.has(letter);
+            <div className="space-y-10">
+              {path.modules.map((pathModule) => {
+                const accent =
+                  MODULE_ACCENTS[(pathModule.number - 1) % MODULE_ACCENTS.length] ??
+                  MODULE_ACCENTS[0];
                 return (
-                  <div key={letter} className="rounded-2xl border border-border bg-background/70 p-4">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={`dictionary-group-${letter}`}
-                      onClick={() =>
-                        setExpandedLetters((current) => {
-                          const next = new Set(current);
-                          if (next.has(letter)) next.delete(letter);
-                          else next.add(letter);
-                          return next;
-                        })
-                      }
-                      className="flex min-h-11 w-full items-center justify-between rounded-xl text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  <article key={pathModule.track.id} className="space-y-6">
+                    <header
+                      data-accent={accent}
+                      className={cn(
+                        "flex items-start gap-4 rounded-[22px] border p-4 sm:items-center sm:px-5 sm:py-4",
+                        styles.moduleHeader,
+                      )}
                     >
-                      <span>{letter}</span>
-                      <span className="text-sm text-muted-foreground">{signs.length}</span>
-                    </button>
-                    {open && (
-                      <div
-                        id={`dictionary-group-${letter}`}
-                        className="mt-4 grid gap-4 sm:grid-cols-2"
+                      <span
+                        className={cn(
+                          "grid size-12 shrink-0 place-items-center rounded-2xl",
+                          styles.moduleIcon,
+                        )}
                       >
-                        {signs.map((sign) => (
+                        {pathModule.locked ? (
+                          <LockKeyhole
+                            aria-hidden="true"
+                            className="size-6"
+                            strokeWidth={2.25}
+                          />
+                        ) : (
+                          <BookOpen
+                            aria-hidden="true"
+                            className="size-6"
+                            strokeWidth={2.25}
+                          />
+                        )}
+                      </span>
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">
+                          {t("path.moduleLabel", {
+                            number: pathModule.number,
+                            completed: pathModule.completedCount,
+                            total: pathModule.totalCount,
+                          })}
+                        </p>
+                        <h2 className="font-serif text-2xl font-normal leading-tight sm:text-[1.625rem]">
+                          {pathModule.track.title[locale]}
+                        </h2>
+                        <p className="text-sm leading-relaxed sm:text-[0.9375rem]">
+                          {pathModule.locked
+                            ? t("path.moduleLocked", {
+                                number: pathModule.number - 1,
+                              })
+                            : pathModule.track.description[locale]}
+                        </p>
+                      </div>
+                    </header>
+                    <LessonRoadmap
+                      accent={accent}
+                      expandedText={expandedText}
+                      locale={locale}
+                      module={pathModule}
+                      onStartLesson={onStartLesson}
+                    />
+                  </article>
+                );
+              })}
+            </div>
+            <section
+              aria-label={t("dictionary.label")}
+              className="rounded-[28px] border border-border bg-background/95 p-5 shadow-sm backdrop-blur-md sm:p-7"
+            >
+              <h2 className="font-serif text-xl font-normal sm:text-2xl">
+                {t("dictionary.title")}
+              </h2>
+              <div className="mt-5 space-y-3">
+                {Object.entries(dictionaryGroups).map(([letter, signs]) => {
+                  const open = expandedLetters.has(letter);
+                  return (
+                    <div
+                      key={letter}
+                      className="rounded-2xl border border-border bg-background/70 p-4"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={`dictionary-group-${letter}`}
+                        onClick={() =>
+                          setExpandedLetters((current) => {
+                            const next = new Set(current);
+                            if (next.has(letter)) next.delete(letter);
+                            else next.add(letter);
+                            return next;
+                          })
+                        }
+                        className="flex min-h-11 w-full items-center justify-between rounded-xl text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <span>{letter}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {signs.length}
+                        </span>
+                      </button>
+                      {open && (
+                        <div
+                          id={`dictionary-group-${letter}`}
+                          className="mt-4 grid gap-4 sm:grid-cols-2"
+                        >
+                          {signs.map((sign) => (
                           <div
                             key={sign.id}
                             className="rounded-2xl border border-border bg-background/60 p-3"
                           >
-                            <p className="mb-2 font-medium">{sign.translations[locale]}</p>
-                            <SignMedia
-                              compact
-                              media={sign.media}
-                              word={sign.translations[locale]}
-                              showCaptions={false}
-                              className="rounded-2xl"
-                            />
+                              <p className="mb-2 font-medium">
+                                {sign.translations[locale]}
+                              </p>
+                              <SignMedia
+                                compact
+                                media={sign.media}
+                                word={sign.translations[locale]}
+                                showCaptions={false}
+                                className="rounded-2xl"
+                              />
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           </>
         )}
       </section>
@@ -478,84 +662,181 @@ function LearningPath({
   );
 }
 
-// Horizontal offset of each stop on the winding path, in px from the centre: a slow zigzag.
-const ROADMAP_WAVE = [0, 44, 72, 44, 0, -44, -72, -44];
+type ModuleAccent = (typeof MODULE_ACCENTS)[number];
 
-/** A track's lessons as raised stops along one zigzag that carries on from the previous track. */
 function LessonRoadmap({
-  lessons,
-  firstIndex,
+  accent,
+  expandedText,
   locale,
-  progress,
+  module,
   onStartLesson,
 }: {
-  lessons: AtlasLesson[];
-  firstIndex: number;
+  accent: ModuleAccent;
+  expandedText: boolean;
   locale: AtlasLocale;
-  progress: UserAtlasProgress;
+  module: ModulePathSummary;
   onStartLesson(lessonId: string): void;
 }) {
   const t = useTranslations("atlas");
+  const steps = module.steps;
+  const desktopPathHeight = steps.length * 140;
+  const stackedPathHeight = steps.length * 352;
 
   return (
-    <ol className="mx-auto flex w-full max-w-sm flex-col items-center gap-7 py-2">
-      {lessons.map((lesson, index) => {
-        const state = lessonState(atlasCurriculum, progress, lesson);
-        const stateKey = state === "in-progress" ? "inProgress" : state;
-        const actionLabel =
-          state === "completed" ? t("path.replay") : state === "in-progress" ? t("path.continue") : t("path.start");
-        const StateIcon = state === "locked" ? LockKeyhole : state === "completed" ? Check : Star;
-        const isNext = state === "available" || state === "in-progress";
-        const offset = ROADMAP_WAVE[(firstIndex + index) % ROADMAP_WAVE.length] ?? 0;
-        const detailsId = `${lesson.id}-details`;
-        return (
-          <li key={lesson.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
-            {isNext && (
-              <span
-                aria-hidden="true"
-                className="relative mb-3 rounded-xl border-2 border-border bg-background px-3 py-1.5 text-sm font-bold text-brand after:absolute after:left-1/2 after:top-full after:size-3 after:-translate-x-1/2 after:-translate-y-1.5 after:rotate-45 after:border-b-2 after:border-r-2 after:border-border after:bg-background"
+    <div
+      className={styles.modulePath}
+      data-accent={accent}
+      data-expanded-text={expandedText ? "true" : "false"}
+    >
+      <svg
+        aria-hidden="true"
+        className={styles.desktopConnector}
+        viewBox={`0 0 880 ${desktopPathHeight}`}
+        preserveAspectRatio="none"
+      >
+        {steps.slice(0, -1).map((step, index) => {
+          const next = steps[index + 1];
+          if (next === undefined) return null;
+          const fromX = index % 2 === 0 ? 350 : 510;
+          const toX = (index + 1) % 2 === 0 ? 350 : 510;
+          const fromY = index * 140 + 70;
+          const toY = (index + 1) * 140 + 70;
+          const path = `M ${fromX} ${fromY} C ${fromX} ${fromY + 50}, ${toX} ${toY - 50}, ${toX} ${toY}`;
+          return (
+            <g key={`${step.lesson.id}-${next.lesson.id}`}>
+              <path className={styles.connectorTrack} d={path} />
+              {isSolidSegment(step, next) && (
+                <path className={styles.connectorCompleted} d={path} />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <svg
+        aria-hidden="true"
+        className={styles.stackedConnector}
+        viewBox={`0 0 880 ${stackedPathHeight}`}
+        preserveAspectRatio="none"
+      >
+        {steps.slice(0, -1).map((step, index) => {
+          const next = steps[index + 1];
+          if (next === undefined) return null;
+          const fromY = index * 352 + 176;
+          const toY = (index + 1) * 352 + 176;
+          const path = `M 440 ${fromY} L 440 ${toY}`;
+          return (
+            <g key={`${step.lesson.id}-${next.lesson.id}`}>
+              <path className={styles.connectorTrack} d={path} />
+              {isSolidSegment(step, next) && (
+                <path className={styles.connectorCompleted} d={path} />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <ol className="m-0 list-none p-0">
+        {steps.map((step, index) => {
+          const { lesson, status } = step;
+          const statusKey =
+            status === "in-progress" ? "inProgress" : status;
+          const statusLabel = t(`path.state.${statusKey}`);
+          const actionLabel =
+            step.action === undefined
+              ? status === "completed"
+                ? t("path.replay")
+                : null
+              : t(`path.${step.action === "continue" ? "continue" : "start"}`);
+          const StateIcon =
+            status === "locked"
+              ? LockKeyhole
+              : status === "completed"
+                ? Check
+                : status === "available"
+                  ? BookOpen
+                  : status === "in-progress"
+                    ? Play
+                    : Star;
+          const side = index % 2 === 0 ? "left" : "right";
+          const isLocked = status === "locked";
+          const isHighlighted = step.action !== undefined;
+          const describedBy = `${lesson.id}-details`;
+          const accessibleName = [
+            `${lesson.title[locale]}: ${statusLabel}`,
+            actionLabel,
+          ]
+            .filter(Boolean)
+            .join(" — ");
+
+          return (
+            <li
+              key={lesson.id}
+              className={styles.stepRow}
+              data-atlas-step={status}
+            >
+              <div className={styles.stepPositioned} data-side={side}>
+                {isHighlighted && actionLabel !== null && (
+                  <span className={styles.stepBubble} aria-hidden="true">
+                    {actionLabel}
+                  </span>
+                )}
+                <div className={styles.stepNode} data-status={status}>
+                  <span className={styles.stepFloor} aria-hidden="true" />
+                  {isHighlighted && (
+                    <span className={styles.petalRing} aria-hidden="true">
+                      {Array.from({ length: 8 }, (_, petal) => (
+                        <span key={petal} />
+                      ))}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isLocked}
+                    aria-disabled={isLocked}
+                    aria-label={accessibleName}
+                    aria-describedby={describedBy}
+                    data-atlas-step-button={status}
+                    onClick={() => onStartLesson(lesson.id)}
+                    className={styles.stepCircle}
+                  >
+                    <StateIcon
+                      aria-hidden="true"
+                      className={status === "completed" ? "size-9" : "size-8"}
+                      strokeWidth={status === "completed" ? 3.5 : 2.5}
+                    />
+                  </button>
+                </div>
+              </div>
+              <div
+                id={describedBy}
+                className={styles.stepLabel}
+                data-side={side}
               >
-                {actionLabel}
-              </span>
-            )}
-            <button
-              type="button"
-              disabled={state === "locked"}
-              aria-label={`${lesson.title[locale]}: ${actionLabel}`}
-              aria-describedby={detailsId}
-              onClick={() => onStartLesson(lesson.id)}
-              className={cn(
-                "grid h-[60px] w-[68px] place-items-center rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-[transform,box-shadow] motion-safe:duration-100 disabled:cursor-not-allowed",
-                state === "locked"
-                  ? "bg-muted text-muted-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--muted-foreground)_45%,transparent)]"
-                  : "bg-brand text-brand-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--brand)_65%,black)] active:translate-y-1.5 active:shadow-none",
-                isNext && "ring-[6px] ring-brand/25 ring-offset-4 ring-offset-background",
-              )}
-            >
-              <StateIcon aria-hidden="true" strokeWidth={2.75} className="size-7" />
-            </button>
-            <div
-              id={detailsId}
-              className={cn(
-                "absolute top-1/2 w-28 -translate-y-1/2 text-sm leading-snug sm:w-36",
-                isNext && "top-[calc(50%+1.25rem)]",
-                offset > 0 ? "right-[calc(100%+0.75rem)] text-right" : "left-[calc(100%+0.75rem)]",
-              )}
-            >
-              <p className="font-semibold">{lesson.title[locale]}</p>
-              <p className="text-xs text-muted-foreground">
-                {t(`path.state.${stateKey}`)}
+                <p className="text-[1.0625rem] font-semibold leading-snug text-foreground">
+                  {lesson.title[locale]}
+                </p>
+                <p
+                  className={styles.stepStatus}
+                  data-status={status}
+                >
+                  {statusLabel}
+                  {isLocked && (
+                    <span className="sr-only">
+                      {`. ${t("path.lockedHint")}`}
+                    </span>
+                  )}
+                </p>
                 <span className="sr-only">
-                  {", "}
-                  {t("path.lessonMeta", { signs: lesson.signIds.length, exercises: lesson.exerciseIds.length })}
-                  {state === "locked" && `. ${t("path.lockedHint")}`}
+                  {t("path.lessonMeta", {
+                    signs: lesson.signIds.length,
+                    exercises: lesson.exerciseIds.length,
+                  })}
                 </span>
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
@@ -614,9 +895,14 @@ function LessonPlayer({
         {t("lesson.back")}
       </button>
 
-      <header className="space-y-3">
+      <header
+        className={cn(
+          "space-y-3 rounded-[28px] border p-5 sm:p-8",
+          styles.glassSurface,
+        )}
+      >
         <h1
-          className="font-serif text-3xl font-normal leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-white sm:text-4xl"
+          className="font-serif text-3xl font-normal leading-tight tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl"
         >
           {lesson.title[locale]}
         </h1>
@@ -628,7 +914,12 @@ function LessonPlayer({
       </header>
 
       {session.phase === "study" && sign !== undefined && (
-        <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+        <section
+          className={cn(
+            "space-y-5 rounded-[28px] border p-5 sm:p-8",
+            styles.glassSurface,
+          )}
+        >
           <p className="text-sm text-muted-foreground">
             {t("lesson.signPosition", {
               current: session.studyIndex + 1,
@@ -783,7 +1074,12 @@ function ChoiceExercise({
   const correctAnswer = correctChoice.label[locale];
 
   return (
-    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+    <section
+      className={cn(
+        "space-y-5 rounded-[28px] border p-5 sm:p-8",
+        styles.glassSurface,
+      )}
+    >
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -971,7 +1267,12 @@ function MatchPairsExercise({
   const corrections = exercise.pairs.map((pair) => pair.label[locale]).join("; ");
 
   return (
-    <section className="space-y-5 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+    <section
+      className={cn(
+        "space-y-5 rounded-[28px] border p-5 sm:p-8",
+        styles.glassSurface,
+      )}
+    >
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           {t("exercises.position", {
@@ -1138,7 +1439,12 @@ function LessonSummary({
     }).format(new Date(`${day}T12:00:00`));
 
   return (
-    <section className="space-y-6 rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-8">
+    <section
+      className={cn(
+        "space-y-6 rounded-[28px] border p-5 sm:p-8",
+        styles.glassSurface,
+      )}
+    >
       <header className="flex items-center gap-3">
         {!reducedMotion && (
           <motion.span
@@ -1178,10 +1484,14 @@ function LessonSummary({
       <div className="grid gap-3 sm:grid-cols-2">
         <ProgressStat
           icon={Award}
-          value={t("summary.level", { level: progress.level })}
+          kind="level"
+          label={t("path.stats.level")}
+          value={String(progress.level)}
         />
         <ProgressStat
           icon={Flame}
+          kind="streak"
+          label={t("path.stats.streak")}
           value={t("summary.streak", { days: progress.streak.current })}
         />
       </div>

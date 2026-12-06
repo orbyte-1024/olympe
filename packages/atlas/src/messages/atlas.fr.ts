@@ -11,11 +11,18 @@ const atlas = {
     backHome: "Retour à l’accueil Olympe",
     progressHeading: "Votre progression",
     lessonProgress: "Leçons terminées",
+    stats: {
+      level: "Niveau",
+      xp: "Expérience (XP)",
+      streak: "Série",
+    },
     level: "Niveau {level}",
     xp: "{xp} XP",
     streak:
       "{days, plural, =0 {Aucune série pour le moment} one {Série de 1 jour} other {Série de # jours}}",
     modulesLabel: "Modules et leçons",
+    moduleLabel: "Module {number} · {completed}/{total} leçons",
+    moduleLocked: "Se débloque après le module {number}",
     lessonMeta:
       "{signs, plural, one {# signe} other {# signes}} · {exercises, plural, one {# exercice} other {# exercices}}",
     state: {
@@ -23,12 +30,18 @@ const atlas = {
       available: "Disponible",
       inProgress: "En cours",
       completed: "Terminé",
+      current: "À faire maintenant",
     },
     lockedHint: "Terminez la leçon précédente pour débloquer celle-ci.",
     start: "Commencer",
     continue: "Continuer",
     replay: "Revoir la leçon",
+    loading: "Chargement de votre progression",
     empty: "Aucune leçon n'est disponible pour le moment.",
+  },
+  dictionary: {
+    title: "Dictionnaire malgache (A-Z)",
+    label: "Dictionnaire malgache de A à Z",
   },
   lesson: {
     back: "Retour au parcours",

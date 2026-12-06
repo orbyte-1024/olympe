@@ -1,17 +1,33 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createLessonSession } from "@olympe/atlas";
+import { atlasCurriculum, createLessonSession } from "@olympe/atlas";
 import { useAtlasProgress } from "@/lib/atlas-progress";
 import { AtlasLearningPage } from "./atlas-learning-page";
 import { renderWithI18n } from "./test-utils";
 
-const motionPreference = vi.hoisted(() => ({ reduced: false }));
+const motionPreference = vi.hoisted(() => ({
+  reduced: false,
+  textSize: "m" as "s" | "m" | "l",
+}));
+const progressHydration = vi.hoisted(() => ({ hydrated: true }));
 
 vi.mock("@/lib/preferences", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/preferences")>();
   return {
     ...actual,
     useReducedMotionPreference: () => motionPreference.reduced,
+    usePreferences: () => ({
+      ...actual.usePreferences(),
+      textSize: motionPreference.textSize,
+    }),
+  };
+});
+
+vi.mock("@/lib/atlas-progress", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/atlas-progress")>();
+  return {
+    ...actual,
+    useAtlasProgressHydrated: () => progressHydration.hydrated,
   };
 });
 
@@ -30,8 +46,10 @@ vi.mock("next/navigation", async (importOriginal) => {
 });
 
 describe("AtlasLearningPage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     motionPreference.reduced = false;
+    motionPreference.textSize = "m";
+    progressHydration.hydrated = true;
     Object.defineProperty(navigator, "onLine", {
       configurable: true,
       value: true,
@@ -39,6 +57,7 @@ describe("AtlasLearningPage", () => {
     localStorage.clear();
     useAtlasProgress.getState().reset();
     localStorage.clear();
+    await useAtlasProgress.persist.rehydrate();
   });
 
   it("shows module and lesson states with locked lessons disabled", () => {
@@ -48,12 +67,91 @@ describe("AtlasLearningPage", () => {
     expect(screen.getByRole("heading", { name: "Salutations" })).toBeTruthy();
     expect(screen.getAllByText("Disponible").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Verrouillé").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Premiers mots: Commencer" }).hasAttribute("disabled")).toBe(
-      false,
+    expect(
+      screen.getByRole("button", {
+        name: "Premiers mots: À faire maintenant — Commencer",
+      }).hasAttribute("disabled"),
+    ).toBe(false);
+    expect(
+      screen.getByRole("button", {
+        name: "La politesse: Verrouillé",
+      }).hasAttribute("disabled"),
+    ).toBe(true);
+    const lockedButton = screen.getByRole("button", {
+      name: "La politesse: Verrouillé",
+    });
+    expect(lockedButton.getAttribute("aria-disabled")).toBe("true");
+    expect(lockedButton.getAttribute("aria-describedby")).toBeTruthy();
+    expect(lockedButton.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+  });
+
+  it("shows a continue action for the saved in-progress lesson", () => {
+    const first = atlasCurriculum.lessons[0]!;
+    const second = atlasCurriculum.lessons.find(
+      (lesson) => lesson.trackId === first.trackId && lesson.order === first.order + 1,
+    );
+    if (second === undefined) throw new Error("Expected a second lesson.");
+    useAtlasProgress.setState((state) => ({
+      progress: {
+        ...state.progress,
+        completedLessonIds: [first.id],
+      },
+    }));
+    useAtlasProgress.getState().startLesson(second.id);
+
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(
+      screen.getByRole("button", {
+        name: `${second.title.fr}: En cours — Continuer`,
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText("Continuer")).toBeTruthy();
+  });
+
+  it("shows the completed state, icon, and updated counters", () => {
+    const first = atlasCurriculum.lessons[0]!;
+    useAtlasProgress.setState((state) => ({
+      progress: {
+        ...state.progress,
+        completedLessonIds: [first.id],
+      },
+    }));
+
+    renderWithI18n(<AtlasLearningPage />);
+
+    const completedButton = screen.getByRole("button", {
+      name: "Premiers mots: Terminé — Revoir la leçon",
+    });
+    expect(completedButton.getAttribute("data-atlas-step-button")).toBe(
+      "completed",
+    );
+    expect(completedButton.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
     );
     expect(
-      screen.getByRole("button", { name: "La politesse: Commencer" }).hasAttribute("disabled"),
-    ).toBe(true);
+      screen.getByRole("progressbar", { name: "Leçons terminées" }).getAttribute(
+        "aria-valuenow",
+      ),
+    ).toBe("1");
+    expect(screen.getByText(/1\/2 leçons/)).toBeTruthy();
+  });
+
+  it("stacks lesson steps when enlarged text is enabled", () => {
+    motionPreference.textSize = "l";
+
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(
+      document.querySelector('[data-expanded-text="true"]'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "Premiers mots: À faire maintenant — Commencer",
+      }),
+    ).toBeTruthy();
   });
 
   it("provides an accessible home link and learning-path progress", () => {
@@ -67,6 +165,17 @@ describe("AtlasLearningPage", () => {
         "aria-valuenow",
       ),
     ).toBe("0");
+  });
+
+  it("keeps the path neutral until saved progress is hydrated", () => {
+    progressHydration.hydrated = false;
+
+    renderWithI18n(<AtlasLearningPage />);
+
+    expect(screen.getByText("Chargement de votre progression")).toBeTruthy();
+    expect(document.querySelector('[aria-busy="true"]')).toBeTruthy();
+    expect(screen.queryByText("0 XP")).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
   it("shows a retry action when offline", async () => {
@@ -90,7 +199,9 @@ describe("AtlasLearningPage", () => {
     renderWithI18n(<AtlasLearningPage />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+      screen.getByRole("button", {
+        name: "Premiers mots: À faire maintenant — Commencer",
+      }),
     );
     expect(document.querySelector('[data-atlas-motion="slide"]')).toBeTruthy();
     for (let index = 0; index < 3; index += 1) {
@@ -147,7 +258,9 @@ describe("AtlasLearningPage", () => {
     renderWithI18n(<AtlasLearningPage />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+      screen.getByRole("button", {
+        name: "Premiers mots: À faire maintenant — Commencer",
+      }),
     );
     expect(document.querySelector('[data-atlas-motion="slide"]')).toBeNull();
     expect(document.querySelector('[data-atlas-motion="reduced"]')).toBeTruthy();
@@ -170,7 +283,9 @@ describe("AtlasLearningPage", () => {
     renderWithI18n(<AtlasLearningPage />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Premiers mots: Commencer" }),
+      screen.getByRole("button", {
+        name: "Premiers mots: À faire maintenant — Commencer",
+      }),
     );
     expect(screen.getByRole("heading", { name: "Bonjour" })).toBeTruthy();
 

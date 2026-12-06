@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import type {
   AtlasCurriculum,
   AtlasLesson,
@@ -291,6 +292,23 @@ export const useAtlasProgress = create<AtlasProgressStore>()(
     },
   ),
 );
+
+function subscribeToAtlasHydration(onStoreChange: () => void): () => void {
+  return useAtlasProgress.persist.onFinishHydration(() => onStoreChange());
+}
+
+function getAtlasHydrationSnapshot(): boolean {
+  return useAtlasProgress.persist.hasHydrated();
+}
+
+/** Keeps the path neutral until the persisted progress has been read. */
+export function useAtlasProgressHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToAtlasHydration,
+    getAtlasHydrationSnapshot,
+    () => false,
+  );
+}
 
 export const atlasProgressSyncQueue = createAtlasProgressQueue({
   storage: {
