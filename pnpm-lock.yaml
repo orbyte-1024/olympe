@@ -159,6 +159,9 @@ importers:
       expo-web-browser:
         specifier: ~58.1.0
         version: 58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.2)(react@19.3.0))
+      llama.rn:
+        specifier: 0.13.0-rc.13
+        version: 0.13.0-rc.13(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.2)(react@19.3.0))(react@19.3.0)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -6725,6 +6728,14 @@ packages:
     peerDependenciesMeta:
       canvas:
         optional: true
+
+  llama.rn@0.13.0-rc.13:
+    resolution: {integrity: sha512-Vg3C/XSbz91+i1myUn5zn3VINPvSF7hSLocmSZdyoW4P4/mki4xqdVd+N+elCoOEsX9VpARq77A6Vsl4fdc4cA==}
+    engines: {node: '>= 16.0.0'}
+    hasBin: true
+    peerDependencies:
+      react: '*'
+      react-native: '*'
 
   local-pkg@1.2.1:
     resolution: {integrity: sha512-++gUqRDEvcnN6Zhqrr+y/CkVEHhlrR96vZn3nZZPYzMcBUyBtTKzB9NadClFIsIVSsu+3i9tfk/erqy9kAmt7Q==}
@@ -16055,6 +16066,11 @@ snapshots:
       html-escaper: 3.0.3
       htmlparser2: 10.1.0
       uhyphen: 0.2.0
+
+  llama.rn@0.13.0-rc.13(react-native@0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.2)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.13)(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.2)(react@19.3.0)
 
   local-pkg@1.2.1:
     dependencies:

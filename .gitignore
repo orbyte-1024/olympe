@@ -9,3 +9,6 @@ build/
 .DS_Store
 .turbo/
 .output/
+
+# Local AI models are downloaded on the phone, never committed.
+*.gguf
