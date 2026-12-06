@@ -1,31 +1,20 @@
 import Link from "next/link"
-import { Globe, Link2, Share2 } from "lucide-react"
 import { OlympeMark } from "@/components/ui/olympe-mark"
-import Image from "next/image"
 import { useTranslations } from "next-intl"
 import type { SiteMessages } from "@/content/site.fr"
 import { LINKS } from "@/lib/links"
 
 type LinkKey = keyof SiteMessages["footer"]["links"]
 type FooterLink = { key: LinkKey; href?: string }
-type ColumnKey = "discover" | "app" | "event" | "help"
+type ColumnKey = "app" | "event" | "help"
 
 // Entries without href are plain facts, not dead links. Organisers are proper names.
 const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = [
-  {
-    key: "discover",
-    links: [
-      { key: "howItWorks", href: "#how-it-works" },
-      { key: "features", href: "#features" },
-      { key: "accessibility", href: "#inclusion" },
-    ],
-  },
   {
     key: "app",
     links: [
       { key: "webapp", href: LINKS.webapp },
       { key: "install", href: "/download" },
-      { key: "comfort", href: "#features" },
       { key: "login", href: "/login" },
     ],
   },
@@ -42,48 +31,22 @@ const columns: { key: ColumnKey; links: (FooterLink | { name: string })[] }[] = 
 export function Footer() {
   const t = useTranslations("footer")
   return (
-    <div className="relative mt-[20vw]">
-      <div className="absolute -top-[20vw] left-0 right-0 w-full h-[20vw] z-0 overflow-hidden">
-        <Image src="/images/inclusion-coast.webp" alt="" fill sizes="100vw" className="object-cover object-[center_85%]" />
-      </div>
+    <div className="relative">
 
-      <footer id="contact" className="relative z-20 border-t border-border py-16 px-6 bg-background">
+      <footer id="contact" className="relative z-20 py-16 px-6 bg-background">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
             <div className="col-span-2 md:col-span-1">
               <Link href="/" className="flex items-center gap-2 mb-4">
                 <OlympeMark className="h-6 w-auto text-foreground" />
                 <span className="text-base font-medium text-foreground">Olympe</span>
               </Link>
-              <p className="text-sm text-muted-foreground mb-6">{t("tagline")}</p>
-              <div className="flex gap-4">
-                <Link
-                  href="#how-it-works"
-                  aria-label={t("icons.discover")}
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/download"
-                  aria-label={t("icons.install")}
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
-                >
-                  <Link2 className="w-4 h-4" />
-                </Link>
-                <Link
-                  href={LINKS.webapp}
-                  aria-label={t("icons.webapp")}
-                  className="w-9 h-9 border border-border rounded-full flex items-center justify-center text-muted-foreground hover:text-brand hover:border-brand transition-colors"
-                >
-                  <Globe className="w-4 h-4" />
-                </Link>
-              </div>
+              <p className="text-base text-muted-foreground">{t("tagline")}</p>
             </div>
 
             {columns.map((column) => (
               <div key={column.key}>
-                <h4 className="text-sm font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
+                <h4 className="text-base font-semibold text-foreground mb-4">{t(`columns.${column.key}`)}</h4>
                 <ul className="space-y-3">
                   {column.links.map((link) => {
                     const label = "name" in link ? link.name : t(`links.${link.key}`)
@@ -92,12 +55,12 @@ export function Footer() {
                         {"href" in link && link.href ? (
                           <Link
                             href={link.href}
-                            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                            className="text-base text-muted-foreground hover:text-foreground transition-colors"
                           >
                             {label}
                           </Link>
                         ) : (
-                          <span className="text-sm text-muted-foreground">{label}</span>
+                          <span className="text-base text-muted-foreground">{label}</span>
                         )}
                       </li>
                     )
@@ -108,8 +71,8 @@ export function Footer() {
           </div>
 
           <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-muted-foreground">{t("copyright")}</p>
-            <p className="text-xs text-muted-foreground">{t("madeAt")}</p>
+            <p className="text-sm text-muted-foreground">{t("copyright")}</p>
+            <p className="text-sm text-muted-foreground">{t("madeAt")}</p>
           </div>
         </div>
       </footer>

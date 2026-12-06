@@ -77,33 +77,15 @@ export function Header() {
 
           <nav className="hidden md:flex items-center gap-8">
             <a
-              href="#how-it-works"
-              onClick={(e) => handleSmoothScroll(e, "how-it-works")}
-              className={`text-sm transition-colors cursor-pointer ${
-                "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("nav.howItWorks")}
-            </a>
-            <a
-              href="#features"
-              onClick={(e) => handleSmoothScroll(e, "features")}
-              className={`text-sm transition-colors cursor-pointer ${
-                "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("nav.features")}
-            </a>
-            <a
               href="#inclusion"
               onClick={(e) => handleSmoothScroll(e, "inclusion")}
-              className={`text-sm transition-colors cursor-pointer ${
+              className={`text-base transition-colors cursor-pointer ${
                 "text-muted-foreground hover:text-foreground"
               }`}
             >
               {t("nav.accessibility")}
             </a>
-            <Link href="/atlas" className="text-sm transition-colors cursor-pointer text-muted-foreground hover:text-foreground">
+            <Link href="/atlas" className="text-base transition-colors cursor-pointer text-muted-foreground hover:text-foreground">
               {t("nav.signLanguage")}
             </Link>
           </nav>
@@ -124,7 +106,7 @@ export function Header() {
                 }`}
               />
               <span
-                className={`text-sm pr-3 relative z-10 transition-colors duration-300 ${
+                className={`text-base pr-3 relative z-10 transition-colors duration-300 ${
                   "text-foreground group-hover:text-brand-foreground"
                 }`}
               >
@@ -166,24 +148,6 @@ export function Header() {
             }`}
           >
             <a
-              href="#how-it-works"
-              onClick={(e) => handleSmoothScroll(e, "how-it-works")}
-              className={`transition-colors cursor-pointer ${
-                "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("nav.howItWorks")}
-            </a>
-            <a
-              href="#features"
-              onClick={(e) => handleSmoothScroll(e, "features")}
-              className={`transition-colors cursor-pointer ${
-                "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("nav.features")}
-            </a>
-            <a
               href="#inclusion"
               onClick={(e) => handleSmoothScroll(e, "inclusion")}
               className={`transition-colors cursor-pointer ${
@@ -210,7 +174,7 @@ export function Header() {
                   }`}
                 />
                 <span
-                  className={`text-sm pr-3 relative z-10 transition-colors duration-300 ${
+                  className={`text-base pr-3 relative z-10 transition-colors duration-300 ${
                     "text-foreground group-hover:text-brand-foreground"
                   }`}
                 >

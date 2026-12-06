@@ -45,7 +45,8 @@ export function AccessibilitySettings() {
     >
       <summary className={styles.settingsSummary} aria-label={t("open")}>
         <SlidersHorizontal aria-hidden="true" size={18} />
-        <span className={styles.visuallyHidden}>{t("open")}</span>
+        {/* A visible word: an icon alone hides the panel from people who do not know it. */}
+        <span className={styles.settingsSummaryLabel} aria-hidden="true">{t("short")}</span>
       </summary>
       <div className={styles.settingsInner}>
         <p className={styles.settingsTitle}>{t("open")}</p>

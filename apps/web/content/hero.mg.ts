@@ -35,6 +35,7 @@ const messages = {
     },
     comfort: {
       open: "Fampiononana amin’ny famakiana",
+      short: "Fikirakirana",
       close: "Akatona ny fikirakirana famakiana",
       textSize: "Haben’ny soratra",
       small: "Kely",
