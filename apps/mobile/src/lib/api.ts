@@ -47,7 +47,7 @@ export const networkStats = {
   },
 };
 
-const countingFetch: typeof fetch = async (input, init) => {
+export const countingFetch: typeof fetch = async (input, init) => {
   const started = Date.now();
   stats = { ...stats, requests: stats.requests + 1 };
   listeners.forEach((listener) => listener());

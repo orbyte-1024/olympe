@@ -84,3 +84,16 @@ export function resolveMediaPresentation(
 export function isMediaKind(value: unknown): value is MediaKind {
   return mediaKindSchema.safeParse(value).success;
 }
+
+const YOUTUBE_EMBED_URL =
+  /^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})(?:[?&].*)?$/;
+
+/**
+ * Video id of a YouTube embed URL, or null for any other media source.
+ *
+ * YouTube pages are not playable files: the web player must use an iframe and
+ * the mobile player must open them externally.
+ */
+export function youTubeVideoId(src: string): string | null {
+  return YOUTUBE_EMBED_URL.exec(src)?.[1] ?? null;
+}

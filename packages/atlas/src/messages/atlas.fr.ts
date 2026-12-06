@@ -1,7 +1,7 @@
 // Shared Atlas messages. The other locales are typed against this file.
 const atlas = {
   meta: {
-    title: "Atlas — Apprendre la langue des signes",
+    title: "Apprendre la langue des signes",
     description:
       "Un parcours interactif pour apprendre la langue des signes : leçons, exercices et progression en XP.",
   },
@@ -28,8 +28,6 @@ const atlas = {
     start: "Commencer",
     continue: "Continuer",
     replay: "Revoir la leçon",
-    draftNotice:
-      "Contenu de démonstration : les signes ne sont pas encore validés par un signeur.",
     empty: "Aucune leçon n'est disponible pour le moment.",
   },
   lesson: {
@@ -38,26 +36,22 @@ const atlas = {
     study: "Étudier",
     reveal: "Afficher le signe",
     gestureTitle: "Description du geste",
-    draftBadge: "Brouillon",
     signPosition: "Signe {current} sur {total}",
     nextSign: "Signe suivant",
     startExercises: "Commencer les exercices",
     progressLabel: "Progression de la leçon",
     heading: "Leçon",
-    draftGesturePending:
-      "La description du geste reste masquée jusqu'à sa validation par un signeur.",
   },
   media: {
-    placeholderBadge: "Placeholder",
-    placeholderNote:
-      "Média de démonstration : la vidéo du signe sera ajoutée après validation par un signeur.",
-    placeholderFor: "Placeholder de signe non validé pour {word}",
+    placeholderNote: "Aucune démonstration vidéo pour ce signe pour le moment.",
+    placeholderFor: "Signe {word} sans démonstration vidéo",
     unavailable: "Média indisponible pour le moment.",
     replay: "Rejouer",
     slowMotion: "Ralenti",
     secondAngle: "Deuxième angle",
     primaryAngle: "Angle principal",
     demonstration: "Démonstration du signe {word}",
+    watchOnYouTube: "Regarder le signe {word} sur YouTube",
   },
   exercises: {
     heading: "Exercice",
@@ -87,6 +81,10 @@ const atlas = {
     reviewEmpty: "Rien à réviser pour le moment. Revenez demain !",
     backToPath: "Retour au parcours",
     replay: "Recommencer la leçon",
+  },
+  sync: {
+    notSynced: "Progression pas encore synchronisée.",
+    rejected: "Certains événements de progression ont été refusés.",
   },
   common: {
     offline:

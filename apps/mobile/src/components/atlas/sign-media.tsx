@@ -1,11 +1,13 @@
 import { useEvent } from 'expo';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   resolveMediaPresentation,
+  youTubeVideoId,
   type SignItem,
 } from '@olympe/contracts';
 import { getLearningAids } from '@olympe/atlas';
@@ -33,12 +35,16 @@ export function SignMedia({
   const [preferSecondAngle, setPreferSecondAngle] = useState(false);
   const [slowMotionOverride, setSlowMotionOverride] = useState<boolean | null>(null);
   const [failedSource, setFailedSource] = useState<string | null>(null);
-  const aids = sign.validatedBySigner ? getLearningAids(sign, learnerLevel) : null;
+  const hasGesture =
+    !sign.media.placeholder &&
+    sign.gestureDescription[locale] !== sign.media.captions[locale];
+  const aids = hasGesture ? getLearningAids(sign, learnerLevel) : null;
   const slowMotion = slowMotionOverride ?? aids?.slowMotion ?? false;
   const presentation = resolveMediaPresentation(sign.media, {
     slowMotion,
     preferSecondAngle,
   });
+  const youTubeId = youTubeVideoId(presentation.src);
   const secondAngle = preferSecondAngle ? sign.media.secondAngle : undefined;
   const mediaSource = secondAngle?.src ?? sign.media.src;
   const source = cache.mediaUris[mediaSource] ?? mediaSource;
@@ -60,9 +66,6 @@ export function SignMedia({
         accessibilityLabel={t('media.placeholderFor').replace('{word}', sign.translations[locale])}
         style={[styles.placeholder, { borderColor: theme.border, backgroundColor: theme.background }]}
       >
-        <Text style={[atlasTextStyle(settings, 12), styles.badge, { color: theme.text }]}>
-          {t('media.placeholderBadge')}
-        </Text>
         <Text style={[atlasTextStyle(settings, 14), { color: theme.textSecondary, textAlign: 'center' }]}>
           {t('media.placeholderNote')}
         </Text>
@@ -76,6 +79,31 @@ export function SignMedia({
         <Text accessibilityRole="alert" style={[atlasTextStyle(settings, 14), { color: theme.danger }]}>
           {t('media.unavailable')}
         </Text>
+      ) : youTubeId !== null ? (
+        <View
+          style={[styles.embed, { borderColor: theme.border, backgroundColor: theme.background }]}
+        >
+          <Text style={[atlasTextStyle(settings, 14), { color: theme.textSecondary, textAlign: 'center' }]}>
+            {sign.media.captions[locale]}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('media.watchOnYouTube').replace(
+              '{word}',
+              sign.translations[locale],
+            )}
+            onPress={() => {
+              void WebBrowser.openBrowserAsync(
+                `https://www.youtube.com/watch?v=${youTubeId}`,
+              ).catch(() => setFailedSource(source));
+            }}
+            style={[styles.control, { backgroundColor: theme.brand, borderColor: theme.brand }]}
+          >
+            <Text style={[atlasTextStyle(settings, 14), { color: theme.brandText }]}>
+              {t('media.watchOnYouTube').replace('{word}', sign.translations[locale])}
+            </Text>
+          </Pressable>
+        </View>
       ) : presentation.kind === 'video' ? (
         <VideoPresentation
           source={source}
@@ -133,20 +161,20 @@ export function SignMedia({
         </Pressable>
       )}
 
-      {sign.validatedBySigner && (
-        <>
-          <Text style={[atlasTextStyle(settings, 13), { color: theme.textSecondary }]}>
-            {sign.media.captions[locale]}
-          </Text>
-          <Text accessibilityLabel={sign.gestureDescription[locale]} style={[atlasTextStyle(settings, 14), { color: theme.text }]}>
-            {sign.gestureDescription[locale]}
-          </Text>
-          {aids?.textHint !== null && aids?.textHint !== undefined && (
-            <Text style={[atlasTextStyle(settings, 13), { color: theme.textSecondary }]}>
-              {aids.textHint[locale]}
-            </Text>
-          )}
-        </>
+      {sign.media.captions[locale] !== sign.translations[locale] && (
+        <Text style={[atlasTextStyle(settings, 13), { color: theme.textSecondary }]}>
+          {sign.media.captions[locale]}
+        </Text>
+      )}
+      {hasGesture && (
+        <Text accessibilityLabel={sign.gestureDescription[locale]} style={[atlasTextStyle(settings, 14), { color: theme.text }]}>
+          {sign.gestureDescription[locale]}
+        </Text>
+      )}
+      {aids?.textHint !== null && aids?.textHint !== undefined && (
+        <Text style={[atlasTextStyle(settings, 13), { color: theme.textSecondary }]}>
+          {aids.textHint[locale]}
+        </Text>
       )}
     </View>
   );
@@ -237,6 +265,13 @@ const styles = StyleSheet.create({
   videoContainer: { gap: 10 },
   video: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden' },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16 },
+  embed: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
+    alignItems: 'center',
+  },
   placeholder: {
     minHeight: 150,
     borderWidth: 1,
@@ -246,15 +281,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-  },
-  badge: {
-    borderWidth: 1,
-    borderColor: '#777777',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    overflow: 'hidden',
-    fontWeight: '700',
   },
   control: {
     minHeight: 44,

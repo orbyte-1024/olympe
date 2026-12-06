@@ -1,3 +1,4 @@
+import type { SignItem } from "@olympe/contracts";
 import raw from "../data/signs.mg.json";
 
 /** ISO 639-3 code of Madagascar Sign Language (Tenin'ny tanana malagasy). */
@@ -18,8 +19,49 @@ export type WikisignsEntry = {
   license: "CC BY-SA 4.0";
 };
 
-// Kept as raw entries, not lesson signs: there are no French or English translations, no
-// gesture descriptions and no categories yet, and a YouTube page cannot play in <video> or
-// expo-video. Imported from "@olympe/atlas/wikisigns-mg" only, so the 200 KB of data stays
-// out of every bundle that does not use it.
+// Imported from "@olympe/atlas/wikisigns-mg" by callers that only need the raw dictionary,
+// so the 200 KB of data stays out of every bundle that does not use it.
 export const malagasyWikisigns = raw as WikisignsEntry[];
+
+/**
+ * Lesson-ready signs derived from the raw dictionary.
+ *
+ * The dictionary has no French or English translations yet, so every locale
+ * reuses the Malagasy gloss. Media point at the YouTube embed: the web player
+ * renders it in an iframe and the mobile player opens it in a browser.
+ * Nothing here is validated by a signer, so it stays draft.
+ */
+export const malagasySignItems: SignItem[] = malagasyWikisigns.map((entry) => {
+  const gloss = { en: entry.glose, fr: entry.glose, mg: entry.glose };
+  return {
+    id: entry.id,
+    slug: entry.glose.toLowerCase().replace(/\s+/g, "-"),
+    category: "greetings",
+    signLanguage: MADAGASCAR_SIGN_LANGUAGE,
+    movementType: entry.youtubeId !== null ? "dynamic" : "static",
+    difficulty: 1,
+    translations: gloss,
+    gestureDescription: gloss,
+    media: entry.youtubeId !== null
+      ? {
+          kind: "video",
+          src: `https://www.youtube.com/embed/${entry.youtubeId}`,
+          alt: gloss,
+          captions: gloss,
+          placeholder: false,
+          loop: false,
+          slowMotionAvailable: false,
+        }
+      : {
+          kind: "image",
+          src: "/media/atlas/placeholder/letter-a.png",
+          alt: gloss,
+          captions: gloss,
+          placeholder: true,
+          loop: false,
+          slowMotionAvailable: false,
+        },
+    validatedBySigner: false,
+    status: "draft",
+  };
+});

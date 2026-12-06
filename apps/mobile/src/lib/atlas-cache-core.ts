@@ -1,9 +1,10 @@
-import type {
-  AtlasCurriculum,
-  AtlasLesson,
-  MediaKind,
-  MediaSource,
-  SignItem,
+import {
+  youTubeVideoId,
+  type AtlasCurriculum,
+  type AtlasLesson,
+  type MediaKind,
+  type MediaSource,
+  type SignItem,
 } from '@olympe/contracts';
 
 export const ATLAS_CACHE_BUDGET_BYTES = 128 * 1024 * 1024;
@@ -143,6 +144,8 @@ function addMedia(
   secondAngleKey = `${key}:second`,
 ): void {
   if (media.placeholder) return;
+  // YouTube embeds are streamed by the player, not downloadable files.
+  if (youTubeVideoId(media.src) !== null) return;
   if (!assets.has(media.src)) {
     assets.set(media.src, { key, url: media.src, kind: media.kind });
   }

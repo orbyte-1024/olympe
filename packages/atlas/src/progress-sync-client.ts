@@ -149,6 +149,11 @@ export function createAtlasProgressSyncClient({
 
   const root = baseUrl.replace(/\/+$/, "");
   let syncInFlight: Promise<AtlasProgressSyncResult> | undefined;
+  let onError: ((error: unknown) => void) | undefined;
+
+  function reportError(error: unknown) {
+    onError?.(error);
+  }
 
   async function fetchAttempt(
     path: string,
@@ -327,19 +332,22 @@ export function createAtlasProgressSyncClient({
   return {
     async enqueue(payload: Parameters<AtlasProgressQueue["enqueue"]>[0]) {
       const event = await queue.enqueue(payload);
-      if (connectivity.isOnline()) await sync();
+      if (connectivity.isOnline()) void sync().catch(reportError);
       return event;
     },
 
     sync,
 
-    start(onError: (error: unknown) => void): () => void {
-      const reportError = (error: unknown) => onError(error);
+    start(errorHandler: (error: unknown) => void): () => void {
+      onError = errorHandler;
       const unsubscribe = connectivity.subscribe((online) => {
         if (online) void sync().catch(reportError);
       });
       if (connectivity.isOnline()) void sync().catch(reportError);
-      return unsubscribe;
+      return () => {
+        unsubscribe();
+        if (onError === errorHandler) onError = undefined;
+      };
     },
   };
 }

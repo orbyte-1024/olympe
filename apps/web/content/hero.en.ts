@@ -35,6 +35,9 @@ const messages = {
     },
     comfort: {
       open: "Reading comfort",
+      short: "Comfort",
+      hide: "Close",
+      reset: "Reset everything",
       close: "Close reading comfort settings",
       textSize: "Text size",
       small: "Small",
@@ -49,6 +52,14 @@ const messages = {
       deuteranopia: "Deuteranopia",
       tritanopia: "Tritanopia",
       intro: "Choose the settings that make reading easier.",
+      profiles: "Quick profiles",
+      profile: {
+        lowVision: "Low vision",
+        dyslexia: "Dyslexia",
+        motion: "Motion sensitive",
+      },
+      signHint: "Talk in sign language?",
+      signLink: "Learn sign language",
     },
     voice: {
       firstVisit:

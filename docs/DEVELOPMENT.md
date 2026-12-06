@@ -289,6 +289,10 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 4. Check offline handling with airplane mode: the home screen shows "Vous êtes hors
    ligne" with the cached answers. Turn the network back on: the FAQ reloads and queued
    telemetry is sent once.
+5. Local model, on a physical 64-bit phone with 3 GB+ of RAM: download the model on Wi-Fi
+   (pause and resume once), switch to airplane mode, then ask Hermès "mets le texte plus grand",
+   "parle en anglais" and "lis la page". Delete the model and check the storage is freed and the
+   same commands still work through the parser.
 
 `pnpm --filter mobile test` covers the telemetry queue and the dictation lifecycle; `typecheck` and `lint` run in CI.
 
@@ -453,19 +457,19 @@ the translated `/~offline` page. The worker is off in `next dev`: test it with
 ### Android download and APK releases
 
 `/download` shows a QR code and a button. Both point to `/apk` on this site, which
-redirects (302, not cached) to `APK_URL`. **A printed QR code never changes**: to ship a
+redirects (302, not cached) to `APK_URL`, or, when it is empty, to the APK attached to the
+latest GitHub release (`https://github.com/orbyte-1024/olympe/releases/latest/download/olympe.apk`). **A printed QR code never changes**: to ship a
 new APK, replace the file or change `APK_URL`, not the code.
 
 Release steps:
 
 1. Build the APK: `cd apps/mobile && npx eas-cli@latest build --platform android --profile preview`
    (the `preview` profile produces an installable `.apk`). Download it from the build page.
-2. Upload it to storage that serves a fixed https URL, always under the same name
-   `olympe.apk`. The repository is private, so its GitHub releases are not public. Use, for
-   example, a Vercel Blob store (upload with "overwrite" and no random suffix), or a
-   release of a public repository (`https://github.com/<owner>/<repo>/releases/latest/download/olympe.apk`).
-3. First release only: set `APK_URL` to that URL in Vercel and redeploy. Later releases
-   just replace the file.
+2. Publish a GitHub release (`vX.Y.Z`, marked as latest) with the file attached under the
+   exact name `olympe.apk`: `gh release create vX.Y.Z olympe.apk --title "Olympe X.Y.Z"`.
+   `/apk` follows `releases/latest`, so nothing else changes and no redeploy is needed.
+3. Only to serve the APK from other storage: set `APK_URL` to its https URL in Vercel and
+   redeploy.
 4. Check from a phone: scan the QR code on `/download`; the download must start.
 
 ## CI/CD Pipeline

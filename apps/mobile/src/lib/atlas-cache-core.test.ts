@@ -114,10 +114,16 @@ describe('lessonMediaAssets', () => {
     expect(lessonMediaAssets(atlasCurriculum.lessons[0]!, atlasCurriculum)).toEqual([]);
 
     const { curriculum } = dependencies();
-    const assets = lessonMediaAssets(curriculum.lessons[0]!, curriculum);
-    expect(assets.some((asset) => asset.key === 'sign-hello:second')).toBe(true);
+    const lesson = curriculum.lessons.find((item) => item.id === 'lesson-emergencies-2')!;
+    const assets = lessonMediaAssets(lesson, curriculum);
+    expect(assets.some((asset) => asset.key === 'sign-ambulance:second')).toBe(true);
     expect(new Set(assets.map((asset) => asset.url)).size).toBe(assets.length);
     expect(assets.every((asset) => asset.url.startsWith('https://media.test/'))).toBe(true);
+  });
+
+  it('skips YouTube embeds that the player streams instead of downloading', () => {
+    const lesson = atlasCurriculum.lessons.find((item) => item.id === 'lesson-malagasy-1')!;
+    expect(lessonMediaAssets(lesson, atlasCurriculum)).toEqual([]);
   });
 
   it('includes sign choices used by a lesson exercise even when they are from another lesson', () => {

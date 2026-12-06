@@ -178,8 +178,8 @@ progress. Validate this policy with the backend owner before server rollout.
 `setItem`) and stores its serialized queue under `atlas:progress:sync-queue` by
 default. Enqueue persists the event before it returns. Pending events retain
 their UUID across retries and restarts; only acknowledged events are removed.
-Corrupt queue data and storage failures are surfaced rather than silently
-discarded.
+Corrupt queue data is preserved under a `:corrupt` backup key, and the queue
+continues from an empty snapshot. Storage failures are surfaced.
 
 `createAtlasProgressSyncClient` requires an injected `fetch`, a queue, a
 connectivity adapter (`isOnline` and `subscribe`), and an `applyProgress`
@@ -188,6 +188,8 @@ uses that snapshot's version as `baseVersion`, merges returned progress, and
 retries transient errors. Calling `start(onError)` attempts a startup sync and
 flushes again when connectivity returns. `enqueue(event)` persists first and
 then attempts a sync if the connectivity adapter reports online.
+Sync failures are reported through the `start(onError)` callback; they do not
+reject an enqueue after its event has been persisted.
 
 ## Suggested storage model for review
 

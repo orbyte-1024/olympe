@@ -62,6 +62,10 @@ class FakeConnectivity implements AtlasProgressSyncConnectivity {
     this.online = online;
     for (const listener of this.listeners) listener(online);
   }
+
+  setOnlineWithoutNotifying(online: boolean) {
+    this.online = online;
+  }
 }
 
 const json = (body: unknown, status = 200) =>
@@ -147,6 +151,8 @@ describe("createAtlasProgressSyncClient", () => {
     const { client, queue, applyProgress } = createClient({ fetch });
 
     await client.enqueue(event);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await vi.waitFor(async () => expect(await queue.pending()).toEqual([]));
 
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch.mock.calls[0]?.[0]).toBe(
@@ -181,6 +187,35 @@ describe("createAtlasProgressSyncClient", () => {
     expect(await queue.pending()).toHaveLength(1);
   });
 
+  it("resolves enqueue and reports sync failure while retaining the event", async () => {
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(json(readResponse))
+      .mockResolvedValueOnce(json({ error: "server_error" }, 500))
+      .mockResolvedValueOnce(json({ error: "server_error" }, 500));
+    const connectivity = new FakeConnectivity(false);
+    const { client, queue } = createClient({
+      fetch,
+      connectivity,
+      retries: 1,
+    });
+    const onError = vi.fn();
+    const stop = client.start(onError);
+
+    connectivity.setOnlineWithoutNotifying(true);
+    const created = await client.enqueue(event);
+    expect(await queue.pending()).toEqual([created]);
+
+    await vi.waitFor(async () => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: "server", status: 500 }),
+      );
+    });
+
+    expect(await queue.pending()).toEqual([created]);
+    stop();
+  });
+
   it("automatically flushes queued events when connectivity returns", async () => {
     const fetch = vi
       .fn<typeof globalThis.fetch>()
@@ -213,6 +248,8 @@ describe("createAtlasProgressSyncClient", () => {
     const { client, queue } = createClient({ fetch, retries: 1 });
 
     await client.enqueue(event);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+    await vi.waitFor(async () => expect(await queue.pending()).toEqual([]));
 
     const firstPost = JSON.parse(
       String(fetch.mock.calls[1]?.[1]?.body),

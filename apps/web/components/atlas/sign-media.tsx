@@ -1,7 +1,7 @@
 "use client";
 
 import type { MediaSource } from "@olympe/contracts";
-import { resolveMediaPresentation } from "@olympe/contracts";
+import { resolveMediaPresentation, youTubeVideoId } from "@olympe/contracts";
 import type { LearningAids } from "@olympe/atlas";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -52,6 +52,7 @@ export function SignMedia({
     slowMotion,
     preferSecondAngle,
   });
+  const isEmbed = youTubeVideoId(presentation.src) !== null;
 
   // Slow motion halves the playback rate; jsdom accepts the assignment too.
   useEffect(() => {
@@ -63,6 +64,7 @@ export function SignMedia({
 
   const captions = media.captions[locale];
   const alt = media.alt[locale];
+  const accessibleTitle = word !== undefined ? t("demonstration", { word }) : alt;
   const unavailable = failed && !media.placeholder;
   const showPanel = media.placeholder || failed;
 
@@ -80,6 +82,7 @@ export function SignMedia({
 
   const showControls =
     !compact &&
+    !isEmbed &&
     (presentation.canReplay || presentation.canSlowDown || presentation.hasSecondAngle);
 
   return (
@@ -92,13 +95,20 @@ export function SignMedia({
           className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card p-4 text-center"
           data-atlas-media="placeholder"
         >
-          <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            {t("placeholderBadge")}
-          </span>
           <p className="text-sm text-muted-foreground">
             {unavailable ? t("unavailable") : t("placeholderNote")}
           </p>
         </div>
+      ) : isEmbed ? (
+        <iframe
+          className="aspect-video w-full rounded-2xl border-0 bg-card"
+          src={presentation.src}
+          title={accessibleTitle}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
       ) : presentation.kind === "video" ? (
         <video
           ref={videoRef}

@@ -21,7 +21,7 @@ export type Preferences = {
 export const TEXT_SIZES: readonly TextSize[] = ["s", "m", "l"];
 
 const KEY = PREFERENCES_KEY;
-const DEFAULTS: Preferences = { textSize: "m", contrast: false, reduceMotion: false, dyslexiaFont: false, palette: "neutral" };
+export const DEFAULTS: Preferences = { textSize: "m", contrast: false, reduceMotion: false, dyslexiaFont: false, palette: "neutral" };
 
 let preferences: Preferences = DEFAULTS;
 const listeners = new Set<() => void>();

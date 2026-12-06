@@ -5,6 +5,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { LocalModelCard } from '@/components/local-model-card';
 import { VoiceDictation } from '@/components/voice-dictation';
 import { SENTENCE_BUILDER_MESSAGES } from '@/content/sentence-builder';
 import { Spacing } from '@/constants/theme';
@@ -17,6 +18,7 @@ import { useAtlasAccessibility } from '@/lib/atlas-accessibility';
 import { atlasTextStyle } from '@/lib/atlas-theme';
 import { applyHermesActions } from '@/lib/hermes';
 import { askHermes, type HermesAnswer } from '@/lib/hermes-core';
+import { loadLocalModel } from '@/lib/local-llm';
 import { atlasMessage } from '@/lib/atlas-i18n';
 
 const HERO_BACKGROUND = require('../../assets/images/hero-bg.png');
@@ -101,7 +103,7 @@ export default function HomeScreen() {
     const message = request.trim();
     if (!message || asking) return;
     setAsking(true);
-    const result = await askHermes(message, atlasSettings.locale, connection.online, (body) => api.assistant(body));
+    const result = await askHermes(message, atlasSettings.locale, connection.online, (body) => api.assistant(body), loadLocalModel);
     setAsking(false);
     setAnswer(result);
     const openAnswer = faq?.find((item) => item.key === open)?.answer;
@@ -138,7 +140,25 @@ export default function HomeScreen() {
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           Olympe
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/settings')}
+          style={[styles.secondaryButton, styles.settingsButton, { borderColor: theme.backgroundSelected }]}
+        >
+          <Text style={[styles.segmentText, { color: theme.text }]}>Confort de lecture</Text>
+        </Pressable>
         <Text style={[styles.lead, readable(16), { color: theme.textSecondary }]}>{LEAD}</Text>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/captions')}
+          style={[styles.atlasEntry, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Text style={[styles.atlasEntryTitle, { color: theme.text }]}>Sous-titres en direct</Text>
+          <Text style={[styles.atlasEntryDescription, { color: theme.textSecondary }]}>
+            Lisez ce que disent les personnes autour de vous, et faites dire vos phrases au téléphone.
+          </Text>
+        </Pressable>
 
         <Pressable
           accessibilityRole="button"
@@ -170,13 +190,13 @@ export default function HomeScreen() {
 
         <View style={styles.section}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
-            Demander à Hermès
+            Demander à l’assistant
           </Text>
           <Text style={[styles.bannerText, { color: theme.textSecondary }]}>
-            Par exemple : « agrandis le texte et lis la page ». Sans réseau, Hestia répond depuis le téléphone.
+            Par exemple : « agrandis le texte et lis la page ». Sans réseau, le téléphone répond lui-même.
           </Text>
           <TextInput
-            accessibilityLabel="Votre demande à Hermès"
+            accessibilityLabel="Votre demande à l’assistant"
             placeholder="Votre demande"
             placeholderTextColor={theme.textSecondary}
             value={request}
@@ -194,15 +214,17 @@ export default function HomeScreen() {
             onPress={() => void ask()}
             style={[styles.button, { opacity: asking || !request.trim() ? 0.6 : 1 }]}
           >
-            <Text style={styles.buttonText}>{asking ? 'Hermès réfléchit…' : 'Demander'}</Text>
+            <Text style={styles.buttonText}>{asking ? 'Réflexion…' : 'Demander'}</Text>
           </Pressable>
           {answer && (
             <Text accessibilityLiveRegion="polite" style={[readable(15), { color: theme.text }]}>
               {answer.reply}
-              {answer.source === 'device' ? ' (Hestia, sur le téléphone)' : ''}
+              {answer.source === 'device' ? ' (réponse hors ligne)' : ''}
             </Text>
           )}
         </View>
+
+        <LocalModelCard />
 
         {!connection.online && (
           <View accessibilityRole="alert" style={[styles.banner, { backgroundColor: theme.backgroundElement }]}>
@@ -366,6 +388,7 @@ const styles = StyleSheet.create({
   errorBox: { gap: Spacing.two },
   button: { minHeight: 48, borderRadius: 16, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: Spacing.four },
   buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
+  settingsButton: { alignSelf: 'flex-start', paddingHorizontal: Spacing.three },
   secondaryButton: { minHeight: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   search: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: Spacing.three, fontSize: 16 },
   faqItem: { borderBottomWidth: 1 },
