@@ -17,13 +17,15 @@ export type TranscribeRequest = {
   language?: string;
   signal?: AbortSignal;
 };
+export type TranscriptionSegment = { start: number; end: number; text: string };
+export type TranscriptionResult = { text: string; segments: TranscriptionSegment[] };
 
 // A key sits out after a quota or server failure; a bad request is the audio's fault, not the key's.
 const COOLDOWN_MS: Partial<Record<FailureReason, number>> = { rate_limit: 60_000, auth: 10 * 60_000, server: 15_000, network: 15_000 };
 
 /**
  * Whisper speech-to-text over Groq's OpenAI-compatible endpoint, rotating GROQ_API_KEYS.
- * The audio is only streamed to the provider: nothing is written to disk or kept after the call.
+ * Audio is streamed to the provider; Olympe does not persist the upload or transcript.
  */
 export function createTranscriber({
   keys,
@@ -35,7 +37,7 @@ export function createTranscriber({
 }: TranscriberOptions) {
   const pool = new KeyPool(keys, now);
 
-  async function transcribe({ audio, language, signal }: TranscribeRequest): Promise<string> {
+  async function transcribe({ audio, language, signal }: TranscribeRequest): Promise<TranscriptionResult> {
     const reasons: string[] = [];
     for (let attempt = 0; attempt < pool.size; attempt += 1) {
       signal?.throwIfAborted();
@@ -45,7 +47,7 @@ export function createTranscriber({
       const form = new FormData();
       form.append("file", audio, audio instanceof File ? audio.name : "audio.webm");
       form.append("model", model);
-      form.append("response_format", "json");
+      form.append("response_format", "verbose_json");
       form.append("temperature", "0");
       if (language) form.append("language", language);
 
@@ -60,8 +62,18 @@ export function createTranscriber({
         });
         if (response.ok) {
           pool.succeed(key);
-          const body = (await response.json().catch(() => null)) as { text?: unknown } | null;
-          return typeof body?.text === "string" ? body.text.trim() : "";
+          const body = (await response.json().catch(() => null)) as { text?: unknown; segments?: unknown } | null;
+          const text = typeof body?.text === "string" ? body.text.trim() : "";
+          const segments = Array.isArray(body?.segments)
+            ? body.segments.flatMap((raw): TranscriptionSegment[] => {
+                if (!raw || typeof raw !== "object") return [];
+                const segment = raw as Record<string, unknown>;
+                return typeof segment.start === "number" && typeof segment.end === "number" && typeof segment.text === "string"
+                  ? [{ start: segment.start, end: segment.end, text: segment.text }]
+                  : [];
+              })
+            : [];
+          return { text, segments };
         }
         reason = classifyStatus(response.status);
       } catch {

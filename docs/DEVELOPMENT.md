@@ -217,7 +217,7 @@ When the native module and the model are present, it transcribes on the device w
   needs a development build (`eas build --profile development`) to run offline.
 - Malagasy is weaker on the small offline model. The server model handles it better.
 
-**Limits and zero audio retention.**
+**Limits and provider retention.**
 
 | Limit | Value | Where |
 | --- | --- | --- |
@@ -226,8 +226,12 @@ When the native module and the model are present, it transcribes on the device w
 | Audio types | webm, ogg, mp4/m4a/aac, wav, mpeg, else `415` | `STT_AUDIO_TYPES` |
 | Rate | 20 dictations per minute and client | `/api/stt` |
 
-- The server keeps the upload in memory only, sends it to the provider and drops it with
-  the request. Nothing is written to disk or logged.
+- Olympe keeps the upload in server memory only and does not store or log the audio or
+  transcript. Groq performs transcription and may temporarily retain inputs and outputs
+  for up to 30 days, depending on its policy and the organization's applicable settings.
+  Zero Data Retention may be available subject to eligibility and organization
+  configuration; Olympe does not assume it is enabled and cannot guarantee provider-side
+  deletion.
 - On mobile, the WAV recording is deleted in a `finally` block after every transcription,
   whether it succeeded or failed. It is also deleted when the screen closes mid-recording.
 - The browser releases the microphone and drops the recorded chunks as soon as a
@@ -288,23 +292,23 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
 
 ## Browser extension
 
-`apps/extension` is a Manifest V3 extension built with WXT. It brings reading comfort to
-any website: text size (normal, large, extra large), contrast (standard, high contrast,
-soft sepia), a readable font, reduced motion, read-aloud and "Simplify selection". The
-popup is available in French, Malagasy and English and works fully from the keyboard.
+`apps/extension` ("Sous-titrage Olympe") is a Manifest V3 extension built with WXT. It
+adds automatic subtitles to the videos of any website. The popup also keeps three display
+settings for the page: text size (normal, large, extra large), contrast (standard, high
+contrast, soft sepia) and a readable font. The popup is available in French, Malagasy and
+English and works fully from the keyboard.
 
 ### Build and load it
 
-1. `pnpm install`, then `pnpm --filter extension build`. To make simplification call a
+1. `pnpm install`, then `pnpm --filter extension build`. To make subtitles call a
    deployed app by default, set `WXT_WEBAPP_URL` (e.g. the Vercel URL) before building.
    Without it, the default is `http://localhost:3000`, and users can change it under
    **Settings** in the popup.
 2. In Chrome, Edge or Brave, open `chrome://extensions` (`edge://extensions`,
    `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose
    `apps/extension/.output/chrome-mv3`.
-3. Open any website, click the Olympe icon and pick your settings. For simplification, run
-   the web app (`pnpm --filter web dev`), select a passage and click **Simplify
-   selection**.
+3. Run the web app (`pnpm --filter web dev`), open a page with a video, click the Olympe
+   icon and choose **Start subtitles**.
 
 For live reload while developing, run `pnpm --filter extension dev`. For the stores,
 `pnpm --filter extension zip` (or `zip:firefox`) writes the archive to
@@ -314,23 +318,71 @@ For live reload while developing, run `pnpm --filter extension dev`. For the sto
 
 | Permission | Why |
 | --- | --- |
-| `activeTab`, `scripting` | Apply settings and read aloud on the tab where you open the popup, and only that tab. |
+| `activeTab`, `scripting` | Apply settings and run subtitles on the tab where you open the popup, and only that tab. |
 | `storage` | Keep your settings, language and app address on this device (`storage.local`). |
-| Optional: the Olympe app origin | Asked the first time you click **Simplify selection**, so the popup can call `/api/assistant`. |
+| Optional: the Olympe app origin | Asked the first time you click **Start subtitles**, so the extension can call `/api/stt`. |
 | Optional: all websites | Asked only if you turn on **Apply on every website automatically**. Settings then come back after a reload and in new tabs without opening the popup. Turning the option off removes the permission. |
 
-- The extension holds no API key: simplification goes through the Olympe web API, which
-  keeps the AI keys on the server.
-- Page content never leaves the browser on its own. Only the passage you select (up to 900
-  characters) is sent, and only when you click **Simplify selection**. The result shows in
-  the popup and the page is not changed.
-- If the app cannot be reached, the popup shows a shorter excerpt made on the device.
-- Read-aloud uses the browser's own `speechSynthesis`, so no audio is sent anywhere.
+- The extension holds no API key: transcription goes through the Olympe web API, which
+  keeps the provider keys on the server.
+- Page text never leaves the browser.
+- Subtitles send the chosen video's sound, and nothing else, to `/api/stt`, only while they
+  are on and the video plays. Chunks stay in memory and are dropped once transcribed.
+  Olympe does not store or log them; Groq may temporarily retain inputs and outputs for up
+  to 30 days under its policy and the organization's settings. Zero Data Retention may be
+  available when eligible and configured, but is not presumed active and provider-side
+  deletion is not guaranteed.
 - Browser pages such as `chrome://` pages and the web store do not accept extensions. The
   popup says so and keeps the settings for other sites.
 
-`pnpm --filter extension test` covers the style engine, the read-aloud queue and the
-simplification client with its offline fallback.
+### Automatic subtitles
+
+Open a page with a video, open the popup and choose **Start subtitles** (pick the video
+first when the page has several). Subtitles appear on the video and keep running once the
+popup is closed. **Subtitle appearance** sets the text size, text and background colours,
+background opacity, position and alignment, with a live preview; settings are saved on
+the device and apply to the video straight away.
+
+How it works:
+
+1. The content script captures the chosen video's own sound with
+   `HTMLMediaElement.captureStream()`. No microphone or tab capture is involved.
+2. While the video plays, `MediaRecorder` records 4 second Opus chunks; a pause, a seek or
+   the end of the video closes the current chunk early. Silent chunks are skipped, because
+   Whisper tends to invent text for silence.
+3. The background worker sends each chunk to `/api/stt` (Whisper). The language comes from
+   **Language spoken in the video** in the popup (French, Malagasy or English); left on
+   **Detect automatically**, Whisper guesses it per chunk, which often fails on short
+   Malagasy chunks. Content scripts follow the page's CORS rules, so they cannot call the
+   API themselves.
+4. Groq segment timestamps are converted from chunk-relative to absolute media time; when
+   segments are unavailable, the text is cut into cues of one sentence or two lines and
+   timed proportionally. Live, each chunk shows a few seconds after the speech (chunk length plus
+   transcription time). After a seek back, cues show exactly in sync and the moment is not
+   sent again. The overlay sits in a shadow root above the video and never takes clicks.
+   When a player puts its container in fullscreen, the overlay moves into it.
+
+Limits:
+
+- **Chrome, Edge and Brave only.** Firefox only offers `mozCaptureStream()`, which mutes
+  the page while it records; there, **Start subtitles** answers that the browser is not
+  supported.
+- A bare `<video>` put in fullscreen with the browser's own controls hides the overlay:
+  nothing can be drawn over that element. Players that make their container fullscreen
+  (most video sites) are not affected.
+- **Videos from another site or with DRM** (most streaming services) refuse capture. The
+  popup and the video say so. Capturing the whole tab with `tabCapture` and an offscreen
+  document would lift the cross-origin limit, but not DRM.
+- Videos inside iframes or shadow roots are not found.
+- A word cut at a chunk boundary may be misheard. If Groq omits usable segment timestamps,
+  cue timing falls back to an estimate based on text length.
+- Each chunk is one `/api/stt` request: about 15 per minute of video, under the quota
+  of 20 per minute that the route shares with web dictation.
+
+`pnpm --filter extension test` covers the style engine,
+video detection, the caption timeline,
+the subtitle session (chunks, pauses, seeks, silence, errors), the transcription relay,
+the overlay and the subtitle appearance settings.
 
 ## Accessible prompts (`@inclusion-kit/ai`)
 

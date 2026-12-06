@@ -9,14 +9,13 @@ describe("reading comfort engine", () => {
   beforeEach(() => resetComfort(document));
 
   it("applies every setting as scoped attributes and one style element", () => {
-    applyComfort(document, { textSize: "large", contrast: "high-contrast", readableFont: true, reduceMotion: true });
+    applyComfort(document, { textSize: "large", contrast: "high-contrast", readableFont: true });
 
     expect(root().getAttribute("data-olympe-text")).toBe("large");
     expect(root().getAttribute("data-olympe-contrast")).toBe("high-contrast");
     expect(root().getAttribute("data-olympe-font")).toBe("readable");
-    expect(root().getAttribute("data-olympe-motion")).toBe("reduce");
     expect(document.querySelectorAll(`#${STYLE_ID}`)).toHaveLength(1);
-    expect(document.getElementById(STYLE_ID)?.textContent).toContain("animation-duration: 0.01ms !important");
+    expect(document.getElementById(STYLE_ID)?.textContent).not.toContain("animation-duration");
   });
 
   it("updates in place without duplicating the style", () => {
@@ -31,13 +30,13 @@ describe("reading comfort engine", () => {
 
   it("restores the page completely on reset or default profile", () => {
     root().setAttribute("data-theme", "site-owned");
-    applyComfort(document, { textSize: "large", contrast: "high-contrast", readableFont: true, reduceMotion: true });
+    applyComfort(document, { textSize: "large", contrast: "high-contrast", readableFont: true });
     resetComfort(document);
     expect(olympeAttributes()).toEqual([]);
     expect(document.getElementById(STYLE_ID)).toBeNull();
     expect(root().getAttribute("data-theme")).toBe("site-owned");
 
-    applyComfort(document, { ...DEFAULT_COMFORT, reduceMotion: true });
+    applyComfort(document, { ...DEFAULT_COMFORT, readableFont: true });
     applyComfort(document, DEFAULT_COMFORT);
     expect(olympeAttributes()).toEqual([]);
     expect(document.getElementById(STYLE_ID)).toBeNull();
@@ -45,9 +44,13 @@ describe("reading comfort engine", () => {
 
   it("falls back to defaults for untrusted stored values", () => {
     expect(parseComfort(undefined)).toEqual(DEFAULT_COMFORT);
-    expect(parseComfort({ textSize: "huge", contrast: 1, readableFont: "yes", reduceMotion: true })).toEqual({
-      ...DEFAULT_COMFORT,
-      reduceMotion: true,
-    });
+    expect(parseComfort({ textSize: "huge", contrast: 1, readableFont: "yes" })).toEqual(DEFAULT_COMFORT);
+  });
+
+  it("drops the removed reduce-motion setting saved by older versions", () => {
+    const legacy = { textSize: "large", contrast: "soft-sepia", readableFont: true, reduceMotion: true };
+    expect(parseComfort(legacy)).toEqual({ textSize: "large", contrast: "soft-sepia", readableFont: true });
+    applyComfort(document, parseComfort(legacy));
+    expect(root().hasAttribute("data-olympe-motion")).toBe(false);
   });
 });

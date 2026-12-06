@@ -41,13 +41,14 @@ Trois principes guident chaque choix :
 
 | | Sur le web | Sur Android | Dans l’extension |
 | --- | :---: | :---: | :---: |
-| Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | oui |
+| Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | taille, contraste et police |
 | Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | oui, et sans réseau (Hestia) | |
-| Simplifier un texte difficile (Ariane) | oui, via Hermès | | oui, sur la sélection |
+| Simplifier un texte difficile (Ariane) | oui, via Hermès | | |
 | Poser une question sur l’événement (Pythie) | oui | oui | |
 | Dicter au lieu de taper (Écho) | oui | oui, même hors ligne | |
 | Écouter la voix d’accueil avec sous-titres (Calliope) | oui | | |
-| Lire la page à voix haute | oui | | oui |
+| Lire la page à voix haute | oui | | |
+| Sous-titrer automatiquement les vidéos d’une page | | | oui (Chrome, Edge, Brave) |
 | Apprendre la langue des signes (Atlas) | oui, en cours | | |
 | Utiliser l’application hors ligne | oui (PWA) | oui (mode léger) | |
 | Se connecter : e-mail et mot de passe, code par e-mail, Google, passkey ou invité | oui | oui, sans passkey | |
@@ -81,7 +82,7 @@ dans le code, les routes et les variables gardent leurs noms techniques.
 | Nom | Rôle dans Olympe | Pourquoi cette figure | État |
 | --- | --- | --- | --- |
 | **Hermès** | Assistant qui agit sur l’interface : langue, taille du texte, lecture à voix haute | Messager et guide des dieux : il comprend la demande, puis il agit | En ligne (web) |
-| **Ariane** | Simplification de texte | Son fil fait sortir du labyrinthe, comme une réécriture simple fait sortir d’un texte dense | En ligne, via Hermès et l’extension |
+| **Ariane** | Simplification de texte | Son fil fait sortir du labyrinthe, comme une réécriture simple fait sortir d’un texte dense | En ligne, via Hermès |
 | **Pythie** | Réponses à la FAQ de l’événement en fr, mg et en | L’oracle que l’on venait interroger | En ligne, via Hermès et `GET /api/faq` |
 | **Écho** | Dictée vocale (Whisper) | La nymphe qui répète ce qu’elle entend | En ligne (web et mobile) |
 | **Calliope** | Voix d’accueil (ElevenLabs) | La muse dont le nom signifie « belle voix » | En ligne |
@@ -289,7 +290,7 @@ Tous les appels aux modèles passent par `buildAccessiblePromptContext` (`packag
 | **Web** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, next-intl 4, Framer Motion, GSAP, Three.js avec React Three Fiber, Radix UI, lucide |
 | **Hors ligne** | Serwist (service worker et PWA), page hors ligne traduite, mode léger sur mobile |
 | **Mobile** | Expo SDK 58, React Native 0.88, Expo Router, Reanimated 4, expo-audio, expo-network, expo-secure-store, whisper.rn |
-| **Extension** | WXT 0.21, Manifest V3, React 19, `speechSynthesis` du navigateur |
+| **Extension** | WXT 0.21, Manifest V3, React 19, `captureStream` et `MediaRecorder` pour les sous-titres |
 | **API et contrats** | Route handlers Next.js, Zod 4, client typé partagé `@olympe/contracts` |
 | **Comptes** | Better Auth 1.7 : e-mail et mot de passe, code par e-mail (Resend), Google, passkeys, invité, plugin Expo |
 | **Données** | Neon Postgres 18 (pilote serverless en WebSocket), Drizzle ORM 0.45, Postgres dans Docker en local |

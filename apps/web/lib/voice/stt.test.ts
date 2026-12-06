@@ -14,15 +14,15 @@ const webm = (bytes = 10) => new Blob([new Uint8Array(bytes)], { type: "audio/we
 
 describe("handleTranscription", () => {
   it("transcribes a valid upload with its language hint", async () => {
-    const transcribe = vi.fn().mockResolvedValue("hello");
+    const transcribe = vi.fn().mockResolvedValue({ text: "hello", segments: [{ start: 0, end: 1, text: "hello" }] });
     const response = await handleTranscription(upload(webm(), "mg"), transcribe);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ text: "hello" });
+    expect(await response.json()).toEqual({ text: "hello", segments: [{ start: 0, end: 1, text: "hello" }] });
     expect(transcribe).toHaveBeenCalledWith(expect.objectContaining({ language: "mg" }));
   });
 
   it("returns an empty transcript as is", async () => {
-    const response = await handleTranscription(upload(webm()), async () => "");
+    const response = await handleTranscription(upload(webm()), async () => ({ text: "", segments: [] }));
     expect(await response.json()).toEqual({ text: "" });
   });
 

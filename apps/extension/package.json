@@ -2,7 +2,7 @@
   "name": "extension",
   "version": "0.0.0",
   "private": true,
-  "description": "Olympe reading comfort browser extension",
+  "description": "Olympe automatic video subtitles browser extension",
   "type": "module",
   "scripts": {
     "dev": "wxt",
