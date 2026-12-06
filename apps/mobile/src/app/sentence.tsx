@@ -47,6 +47,12 @@ export default function SentenceScreen() {
   // Leaving the screen stops the voice.
   useEffect(() => () => void Speech.stop(), []);
 
+  // New words make the last error stale: hide it instead of showing it under dictation or downloads.
+  const changeWords = (value: string) => {
+    setWords(value);
+    setProblem(null);
+  };
+
   const propose = async () => {
     if (!words.trim() || proposing) return;
     setProposing(true);
@@ -116,13 +122,13 @@ export default function SentenceScreen() {
             placeholderTextColor={theme.textSecondary}
             value={words}
             maxLength={COMPOSE_MAX_CHARS}
-            onChangeText={setWords}
+            onChangeText={changeWords}
             onSubmitEditing={() => void propose()}
             returnKeyType="send"
             submitBehavior="submit"
             style={[styles.input, text(16), { borderColor: theme.border }]}
           />
-          <VoiceDictation value={words} onChange={setWords} language={settings.locale} online={connection.online} maxLength={COMPOSE_MAX_CHARS} />
+          <VoiceDictation value={words} onChange={changeWords} language={settings.locale} online={connection.online} maxLength={COMPOSE_MAX_CHARS} />
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: !canPropose, busy: proposing }}
