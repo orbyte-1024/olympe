@@ -14,7 +14,7 @@ function apiBaseUrl() {
   if (configured) return configured;
   const host = Constants.expoConfig?.hostUri?.split(':')[0];
   if (__DEV__ && host) return `http://${host}:3000`;
-  return '';
+  return 'https://olympe-mg.vercel.app';
 }
 
 export const API_BASE_URL = apiBaseUrl();
