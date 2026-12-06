@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { createApiClient } from "@olympe/contracts";
 import { initPreferences, usePreferences } from "@/lib/preferences";
@@ -10,7 +10,7 @@ import { syncPreferences } from "@/lib/preferences-sync";
 export function PreferencesRoot({ children }: { children: ReactNode }) {
   const { reduceMotion } = usePreferences();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     initPreferences();
     return syncPreferences(createApiClient({ baseUrl: "", retries: 0 }));
   }, []);

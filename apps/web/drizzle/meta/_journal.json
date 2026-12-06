@@ -22,6 +22,20 @@
       "when": 1796506403776,
       "tag": "0002_atlas_progress_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796535277220,
+      "tag": "0003_optimal_maginty",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796535342443,
+      "tag": "0004_rich_deathstrike",
+      "breakpoints": true
     }
   ]
 }

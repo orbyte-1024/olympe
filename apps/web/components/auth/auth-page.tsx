@@ -81,7 +81,7 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
           email: email.trim(),
           otp: otp.trim(),
           ...(isRegister && fullName.trim() ? { name: fullName.trim() } : {}),
-          callbackURL: "/app",
+          callbackURL: "/account",
         })
         if (result.error) {
           showError(result.error.code, result.error.status)
@@ -96,12 +96,12 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
             name: fullName.trim(),
             email: email.trim(),
             password,
-            callbackURL: "/app",
+            callbackURL: "/account",
           })
         : await authClient.signIn.email({
             email: email.trim(),
             password,
-            callbackURL: "/app",
+            callbackURL: "/account",
           })
       if (result.error) {
         showError(result.error.code, result.error.status)
@@ -121,7 +121,7 @@ export function AuthPage({ mode, googleEnabled = true }: { mode: AuthMode; googl
     try {
       const result =
         provider === "google"
-          ? await authClient.signIn.social({ provider, callbackURL: "/app" })
+          ? await authClient.signIn.social({ provider, callbackURL: "/account" })
           : provider === "passkey"
             ? await authClient.signIn.passkey()
             : await authClient.signIn.anonymous()

@@ -64,7 +64,7 @@ function createAuth() {
   return betterAuth({
     baseURL: webUrl,
     database: drizzleAdapter(db(), { provider: "pg", usePlural: true }),
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, minLength: 8 },
     // Right to erasure: the account page deletes the user; rows that reference it cascade.
     user: { deleteUser: { enabled: true } },
     // Brute-force guard on every auth route, stricter where a guess or an email is at stake.
@@ -72,6 +72,7 @@ function createAuth() {
     // table) if auth ever runs on many concurrent instances.
     rateLimit: {
       enabled: true,
+      storage: "database",
       window: 60,
       max: 100,
       customRules: {

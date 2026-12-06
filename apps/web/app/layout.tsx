@@ -6,7 +6,6 @@ import { Atkinson_Hyperlegible, Geist_Mono, Inter, Space_Grotesk } from "next/fo
 import { AtlasProgressHydrator } from "@/components/atlas/atlas-progress-hydrator";
 import { SerwistProvider } from "@serwist/next/react";
 import { PreferencesRoot } from "@/components/preferences-root";
-import { PREFERENCES_SCRIPT } from "@/lib/preferences-script";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -39,9 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${inter.variable} ${geistMono.variable} ${display.variable} ${legible.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }} />
-      </head>
+      <head />
       <body className="font-sans antialiased">
         {/* No service worker in development: it would serve stale pages while editing. */}
         <SerwistProvider

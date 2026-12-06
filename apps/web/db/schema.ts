@@ -2,6 +2,7 @@ import type { AtlasReviewItem } from "@olympe/contracts";
 import { sql } from "drizzle-orm";
 import {
   bigserial,
+  bigint,
   boolean,
   check,
   date,
@@ -234,3 +235,11 @@ export const telemetryLogs = pgTable(
     index("telemetry_logs_name_occurred_at_idx").on(table.name, table.occurredAt),
   ],
 );
+
+/** Better Auth rate-limit counters, one row per key. */
+export const rateLimits = pgTable("rateLimits", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+  key: text("key").notNull(),
+  count: integer("count").notNull().default(0),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
