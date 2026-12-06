@@ -92,6 +92,7 @@ Every route lives under `apps/web/app/api` and validates its input with the Zod 
 | Route | Auth | Purpose |
 | --- | --- | --- |
 | `POST /api/assistant` | guest | Hermès: reply and interface actions |
+| `POST /api/compose` | guest | Sentence builder: key words in, one sentence out |
 | `GET /api/faq?locale=` | guest | Event FAQ in fr, mg or en |
 | `POST /api/telemetry` | guest | Anonymous product events |
 | `POST /api/stt` | guest | Voice dictation (multipart audio) |
@@ -262,6 +263,12 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   stop, in fr, mg and en). Actions change the reading settings shared with Atlas
   (`setAtlasAccessibility`) and read aloud with `expo-speech`; the home reading text follows the
   chosen size and font. No model is downloaded for this.
+- **Sentence builder** (`src/app/sentence.tsx`, opened from the home screen). The user types or
+  dictates a few key words ("vouloir acheter yaourt"), presses Enter, and `POST /api/compose`
+  returns one sentence ("Je voudrais acheter un yaourt."). The user can fix it by hand, then
+  "Confirm and read" speaks the confirmed text with `expo-speech`, on the phone. Offline, the AI
+  step is skipped but the user can still write the sentence and have it read. Texts are in fr,
+  en and mg (`src/content/sentence-builder.ts`) and follow the reading-settings language.
 - **Network.** `expo-network` reports connectivity. Mobile data or an answer slower than
   2 s counts as a weak connection.
 - **Lite mode** (home screen: Auto, On, Off; stored in AsyncStorage). It hides heavy
