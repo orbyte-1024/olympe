@@ -132,6 +132,17 @@ describe("subtitle session", () => {
     expect(h.session.textAt(16)).toBe("Welcome to the course.");
   });
 
+  it("uses provider segment times relative to the chunk start", async () => {
+    const h = harness();
+    h.play();
+    h.advance(8);
+    h.advance(1);
+    await h.pending[0]!.answer({ text: "Hello.", segments: [{ start: 1.5, end: 4, text: "Hello." }] });
+    expect(h.session.textAt(9.4)).toBe("");
+    expect(h.session.textAt(10.6)).toBe("Hello.");
+    expect(h.session.textAt(13.1)).toBe("");
+  });
+
   it("sends what was said before a pause, and records nothing while paused", () => {
     const h = harness();
     h.play();

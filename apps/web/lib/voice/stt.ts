@@ -25,8 +25,8 @@ export async function handleTranscription(request: Request, transcribe: Transcri
   if (rawLanguage !== null && !language.success) return json({ error: "invalid_language" }, 400);
 
   try {
-    const text = await transcribe({ audio, language: language.data, signal: request.signal });
-    return json({ text }, 200);
+    const result = await transcribe({ audio, language: language.data, signal: request.signal });
+    return json(result.segments.length ? result : { text: result.text }, 200);
   } catch (error) {
     if (request.signal.aborted) return new Response(null, { status: 499 });
     const unconfigured = error instanceof AiUnavailableError && error.reasons.includes("no_provider_configured");

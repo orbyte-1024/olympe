@@ -6,7 +6,7 @@ export const DEFAULT_API: string = import.meta.env.WXT_WEBAPP_URL || "http://loc
 
 /** Errors a chunk can end with; the first three stop the subtitles, the others only skip that chunk. */
 export type TranscribeError = "permission" | "unconfigured" | "invalid" | "offline" | "rate_limited" | "unavailable";
-export type TranscribeResult = { text: string } | { error: TranscribeError };
+export type TranscribeResult = { text: string; segments?: { start: number; end: number; text: string }[] } | { error: TranscribeError };
 
 // Chrome passes runtime messages as JSON, so audio travels as base64.
 export type TranscribeMessage = { type: "olympe:transcribe"; audio: string; mime: string };
@@ -40,7 +40,7 @@ export async function transcribeChunk({ audio, mime }: TranscribeMessage, client
   const form = new FormData();
   form.append("audio", new Blob([bytes as BlobPart], { type: mime }), `chunk.${extension}`);
   try {
-    return { text: (await client.transcribe(form)).text };
+    return await client.transcribe(form);
   } catch (error) {
     if (!(error instanceof ApiError)) return { error: "unavailable" };
     if (error.kind === "offline" || error.kind === "timeout") return { error: "offline" };

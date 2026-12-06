@@ -348,8 +348,9 @@ How it works:
 3. The background worker sends each chunk to `/api/stt` (Whisper, language detected
    automatically). Content scripts follow the page's CORS rules, so they cannot call the
    API themselves.
-4. The text is cut into cues of one sentence or two lines and placed on the video's
-   timeline. Live, each chunk shows a few seconds after the speech (chunk length plus
+4. Groq segment timestamps are converted from chunk-relative to absolute media time; when
+   segments are unavailable, the text is cut into cues of one sentence or two lines and
+   timed proportionally. Live, each chunk shows a few seconds after the speech (chunk length plus
    transcription time). After a seek back, cues show exactly in sync and the moment is not
    sent again. The overlay sits in a shadow root above the video and never takes clicks.
    When a player puts its container in fullscreen, the overlay moves into it.
@@ -366,8 +367,8 @@ Limits:
   popup and the video say so. Capturing the whole tab with `tabCapture` and an offscreen
   document would lift the cross-origin limit, but not DRM.
 - Videos inside iframes or shadow roots are not found.
-- A word cut at a chunk boundary may be misheard, and timing within a chunk is
-  estimated from text length, because `/api/stt` returns text without timestamps.
+- A word cut at a chunk boundary may be misheard. If Groq omits usable segment timestamps,
+  cue timing falls back to an estimate based on text length.
 - Each chunk is one `/api/stt` request: about 8 per minute of video, under the quota
   of 20 per minute that the route shares with web dictation.
 

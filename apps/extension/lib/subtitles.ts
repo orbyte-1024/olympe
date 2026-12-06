@@ -108,7 +108,7 @@ export function createSubtitleSession({
       state = { ...state, error: result.error };
     } else {
       // Media seconds between the speech and now: the delay of the live display.
-      track.add(result.text, start, end, gen === generation ? Math.max(0, video.currentTime - start) : null);
+      track.add(result.text, start, end, gen === generation ? Math.max(0, video.currentTime - start) : null, result.segments);
       state = { status: "active" };
     }
   }

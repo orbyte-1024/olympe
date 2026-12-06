@@ -58,7 +58,8 @@ export type TelemetryEvent = z.infer<typeof telemetryEventSchema>;
 export const STT_MAX_SECONDS = 60;
 export const STT_MAX_BYTES = 5 * 1024 * 1024;
 export const STT_AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/m4a", "audio/x-m4a", "audio/aac", "audio/wav", "audio/x-wav", "audio/mpeg"] as const;
-export const transcriptionResponseSchema = z.object({ text: z.string() });
+export const transcriptionSegmentSchema = z.object({ start: z.number(), end: z.number(), text: z.string() });
+export const transcriptionResponseSchema = z.object({ text: z.string(), segments: z.array(transcriptionSegmentSchema).optional() });
 export type TranscriptionResponse = z.infer<typeof transcriptionResponseSchema>;
 
 // Error envelope of every route: a stable code, field paths for invalid input, never a stack.
