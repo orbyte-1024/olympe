@@ -71,6 +71,17 @@ describe("createApiClient", () => {
     expect(JSON.parse(String(fetchImpl.mock.calls[0]![1]!.body))).toEqual({ events: [{ name: "app.open", at: 1 }] });
   });
 
+  it("posts words to the sentence builder and returns the sentence", async () => {
+    const fetchImpl = vi.fn(async () => json({ sentence: "Je voudrais acheter un yaourt." }));
+    await expect(client(fetchImpl).compose({ words: "vouloir acheter yaourt", locale: "fr" })).resolves.toEqual({
+      sentence: "Je voudrais acheter un yaourt.",
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://olympe.test/api/compose",
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ words: "vouloir acheter yaourt", locale: "fr" }) }),
+    );
+  });
+
   it("reports a missing session as unauthorized without retrying", async () => {
     const fetchImpl = vi.fn(async () => json({ error: "unauthorized" }, 401));
     await expect(client(fetchImpl).me()).rejects.toMatchObject({ kind: "unauthorized", status: 401 });
