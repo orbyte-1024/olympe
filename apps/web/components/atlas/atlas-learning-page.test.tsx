@@ -178,6 +178,65 @@ describe("AtlasLearningPage", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
+  it("hides answer captions and answer-bearing media names in video recognition", () => {
+    const lesson = atlasCurriculum.lessons.find(
+      (item) => item.id === "lesson-greetings-1",
+    );
+    if (lesson === undefined) throw new Error("Expected the greetings lesson.");
+    const exercise = atlasCurriculum.exercises.find(
+      (item) => item.id === "ex-hello-recognition",
+    );
+    if (exercise?.type !== "video-recognition") {
+      throw new Error("Expected the hello recognition exercise.");
+    }
+
+    useAtlasProgress.setState({
+      session: {
+        ...createLessonSession(lesson.id),
+        phase: "exercises",
+      },
+    });
+
+    const { container } = renderWithI18n(<AtlasLearningPage />);
+    const media = container.querySelector("iframe, video, img");
+
+    expect(container.querySelector("figcaption")).toBeNull();
+    expect(media).not.toBeNull();
+    const accessibleText = [
+      media?.getAttribute("title"),
+      media?.getAttribute("aria-label"),
+      media?.getAttribute("alt"),
+    ]
+      .filter((value): value is string => value !== null)
+      .join(" ");
+    expect(accessibleText).not.toBe("");
+    expect(accessibleText.toLocaleLowerCase()).not.toContain(
+      "bonjour".toLocaleLowerCase(),
+    );
+  });
+
+  it("keeps the sign caption visible while learning the sign", () => {
+    const lesson = atlasCurriculum.lessons.find(
+      (item) => item.id === "lesson-greetings-1",
+    );
+    if (lesson === undefined) throw new Error("Expected the greetings lesson.");
+    const sign = atlasCurriculum.signs.find((item) => item.id === "sign-hello");
+    if (sign === undefined) throw new Error("Expected the hello sign.");
+
+    useAtlasProgress.setState({
+      session: {
+        ...createLessonSession(lesson.id),
+        revealedSignIds: [sign.id],
+      },
+    });
+
+    const { container } = renderWithI18n(<AtlasLearningPage />);
+
+    expect(container.querySelector("figcaption")?.textContent).toBe(
+      sign.media.captions.fr,
+    );
+  });
+
   it("shows a retry action when offline", async () => {
     Object.defineProperty(navigator, "onLine", {
       configurable: true,

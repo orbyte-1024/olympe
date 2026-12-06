@@ -1072,6 +1072,7 @@ function ChoiceExercise({
   }
 
   const correctAnswer = correctChoice.label[locale];
+  const hidesAnswerCaption = exercise.type === "video-recognition";
 
   return (
     <section
@@ -1108,8 +1109,15 @@ function ChoiceExercise({
         <div className="space-y-3">
           <SignMedia
             media={targetSign.media}
-            word={targetSign.translations[locale]}
-            showCaptions={targetSign.media.captions[locale] !== targetSign.translations[locale]}
+            word={
+              hidesAnswerCaption
+                ? undefined
+                : targetSign.translations[locale]
+            }
+            showCaptions={
+              !hidesAnswerCaption &&
+              targetSign.media.captions[locale] !== targetSign.translations[locale]
+            }
             className="rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:p-6"
           />
         </div>
