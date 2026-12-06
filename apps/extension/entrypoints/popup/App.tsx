@@ -189,10 +189,6 @@ export default function App() {
         <input type="checkbox" checked={comfort.readableFont} onChange={(event) => update({ ...comfort, readableFont: event.target.checked })} />
         <span>{t.readableFont}</span>
       </label>
-      <label className="check">
-        <input type="checkbox" checked={comfort.reduceMotion} onChange={(event) => update({ ...comfort, reduceMotion: event.target.checked })} />
-        <span>{t.reduceMotion}</span>
-      </label>
 
       <section aria-labelledby="subtitles-title">
         <h2 id="subtitles-title">{t.subtitles}</h2>

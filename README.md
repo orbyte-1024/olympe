@@ -41,7 +41,7 @@ Trois principes guident chaque choix :
 
 | | Sur le web | Sur Android | Dans l’extension |
 | --- | :---: | :---: | :---: |
-| Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | oui |
+| Régler la taille du texte, le contraste, la police pour la dyslexie, les palettes pour daltoniens et les animations | oui | | taille, contraste et police |
 | Demander à Hermès, en langage courant : « agrandis le texte et lis la page » | oui | oui, et sans réseau (Hestia) | |
 | Simplifier un texte difficile (Ariane) | oui, via Hermès | | |
 | Poser une question sur l’événement (Pythie) | oui | oui | |
