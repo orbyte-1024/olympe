@@ -13,11 +13,18 @@ const atlas: AtlasMessages = {
     backHome: "Back to Olympe home",
     progressHeading: "Your progression",
     lessonProgress: "Lessons completed",
+    stats: {
+      level: "Level",
+      xp: "Experience (XP)",
+      streak: "Streak",
+    },
     level: "Level {level}",
     xp: "{xp} XP",
     streak:
       "{days, plural, =0 {No streak yet} one {1-day streak} other {#-day streak}}",
     modulesLabel: "Modules and lessons",
+    moduleLabel: "Module {number} · {completed}/{total} lessons",
+    moduleLocked: "Unlocks after module {number}",
     lessonMeta:
       "{signs, plural, one {# sign} other {# signs}} · {exercises, plural, one {# exercise} other {# exercises}}",
     state: {
@@ -25,12 +32,18 @@ const atlas: AtlasMessages = {
       available: "Available",
       inProgress: "In progress",
       completed: "Completed",
+      current: "Up next",
     },
     lockedHint: "Finish the previous lesson to unlock this one.",
     start: "Start",
     continue: "Continue",
     replay: "Review the lesson",
+    loading: "Loading your progress",
     empty: "No lesson is available right now.",
+  },
+  dictionary: {
+    title: "Malagasy dictionary (A-Z)",
+    label: "Malagasy dictionary from A to Z",
   },
   lesson: {
     back: "Back to the path",

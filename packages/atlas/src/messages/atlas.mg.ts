@@ -14,11 +14,18 @@ const atlas: AtlasMessages = {
     backHome: "Miverina amin’ny pejy voalohan’i Olympe",
     progressHeading: "Ny fampandrosoanao",
     lessonProgress: "Lesona vita",
+    stats: {
+      level: "Ambaratonga",
+      xp: "Traikefa (XP)",
+      streak: "Andro misesy",
+    },
     level: "Ambaratonga {level}",
     xp: "{xp} XP",
     streak:
       "{days, plural, =0 {Tsy mbola misy andro fikasam-bavana} one {Andro fikasam-bavana 1} other {Andro fikasam-bavana #}}",
     modulesLabel: "Tohiry sy lesona",
+    moduleLabel: "Module {number} · lesona {completed}/{total}",
+    moduleLocked: "Hisokatra rehefa vita ny module {number}",
     lessonMeta:
       "{signs, plural, one {famantarana #} other {famantarana #}} · {exercises, plural, one {fanadinana #} other {fanadinana #}}",
     state: {
@@ -26,12 +33,18 @@ const atlas: AtlasMessages = {
       available: "Avy eo",
       inProgress: "Eo amintsika",
       completed: "Vita",
+      current: "Manaraka",
     },
     lockedHint: "Havita ny lesona teo aloha ianao mba hahafahana manokatra ity.",
     start: "Hanomboka",
     continue: "Hankany",
     replay: "Hiverina amin'ny lesona",
+    loading: "Eo am-pamenoana ny fampandrosoanao",
     empty: "Tsy misy lesona eo an-kavina ankehitriny.",
+  },
+  dictionary: {
+    title: "Rakibolana malagasy (A-Z)",
+    label: "Rakibolana malagasy manomboka amin’ny A ka hatramin’ny Z",
   },
   lesson: {
     back: "Hodidina amin'ny lalana",

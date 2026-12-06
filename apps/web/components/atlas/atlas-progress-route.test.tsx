@@ -1,7 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UserAtlasProgress } from "@olympe/contracts";
 import { atlasCurriculum } from "@olympe/atlas";
+import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import {
   ATLAS_PROGRESS_STORAGE_KEY,
   initialProgress,
@@ -73,6 +74,19 @@ describe("Atlas /atlas route hydration", () => {
     });
     localStorage.setItem(ATLAS_PROGRESS_STORAGE_KEY, persisted!);
 
+    let resolveStoredSnapshot: ((value: string | null) => void) | undefined;
+    const delayedStorage: StateStorage = {
+      getItem: () =>
+        new Promise((resolve) => {
+          resolveStoredSnapshot = resolve;
+        }),
+      setItem: (key, value) => localStorage.setItem(key, value),
+      removeItem: (key) => localStorage.removeItem(key),
+    };
+    useAtlasProgress.persist.setOptions({
+      storage: createJSONStorage<unknown>(() => delayedStorage),
+    });
+
     const expected = summarizeAtlasPath({
       curriculum: atlasCurriculum,
       progress: storedProgress,
@@ -85,6 +99,15 @@ describe("Atlas /atlas route hydration", () => {
         <AtlasLearningPage />
       </>,
     );
+
+    expect(screen.getByText("Chargement de votre progression")).toBeTruthy();
+    expect(screen.queryByText("0 XP")).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+
+    if (resolveStoredSnapshot === undefined) {
+      throw new Error("The progress store did not start reading local storage.");
+    }
+    await act(async () => resolveStoredSnapshot?.(persisted));
 
     await waitFor(() => {
       expect(useAtlasProgress.getState().progress.xp).toBe(45);
