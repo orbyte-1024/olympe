@@ -1,14 +1,22 @@
-/* Text #1a1a1a on #fff (17:1) and accent #0b57d0 on #fff (6.4:1) meet WCAG AA. */
+/* Follows the browser theme. Light: text #1a1a1a on #fff (17:1), accent #0b57d0 (6.4:1).
+   Dark: text #e8eaed on #202124 (14:1), accent #8ab4f8 (8:1), muted #bdc1c6 (9:1). */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  color: #1a1a1a;
-  background: #fff;
-  --accent: #0b57d0;
-  --muted: #4a4a4a;
-  --line: #767676;
+  --fg: light-dark(#1a1a1a, #e8eaed);
+  --bg: light-dark(#fff, #202124);
+  --accent: light-dark(#0b57d0, #8ab4f8);
+  --on-accent: light-dark(#fff, #202124);
+  --muted: light-dark(#4a4a4a, #bdc1c6);
+  --line: light-dark(#767676, #9aa0a6);
+  --divider: light-dark(#ddd, #3c4043);
+  --disabled-bg: light-dark(#e3e3e3, #3c4043);
+  --notice-bg: light-dark(#fff4e5, #3a2c14);
+  --notice-line: light-dark(#8a5300, #f5b453);
+  color: var(--fg);
+  background: var(--bg);
 }
 
 body {
@@ -51,14 +59,14 @@ legend {
 footer {
   align-items: center;
   padding-top: 10px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--divider);
 }
 
 section {
   display: grid;
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--divider);
 }
 
 .hint {
@@ -119,13 +127,13 @@ input[type="url"] {
 }
 
 .segmented input:checked + span {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   font-weight: 600;
 }
 
 .segmented input:focus-visible + span {
-  outline: 3px solid #1a1a1a;
+  outline: 3px solid var(--fg);
   outline-offset: -3px;
 }
 
@@ -154,7 +162,7 @@ button {
   padding: 0 14px;
   font: inherit;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0;
   border-radius: 8px;
@@ -162,20 +170,20 @@ button {
 }
 
 button:disabled {
-  color: #4a4a4a;
-  background: #e3e3e3;
+  color: var(--muted);
+  background: var(--disabled-bg);
   cursor: not-allowed;
 }
 
 button.reset,
 button.secondary {
-  color: #1a1a1a;
-  background: #fff;
+  color: var(--fg);
+  background: var(--bg);
   border: 1px solid var(--line);
 }
 
 :focus-visible {
-  outline: 3px solid #1a1a1a;
+  outline: 3px solid var(--fg);
   outline-offset: 2px;
 }
 
@@ -207,7 +215,7 @@ button.secondary {
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--bg);
   cursor: pointer;
 }
 
@@ -225,7 +233,7 @@ input[type="range"] {
 
 .appearance {
   padding: 8px 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--divider);
   border-radius: 8px;
 }
 
@@ -254,8 +262,8 @@ input[type="range"] {
 .notice {
   margin: 0;
   padding: 8px 10px;
-  background: #fff4e5;
-  border-left: 4px solid #8a5300;
+  background: var(--notice-bg);
+  border-left: 4px solid var(--notice-line);
 }
 
 details {
