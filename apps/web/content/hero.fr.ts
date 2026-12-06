@@ -36,6 +36,8 @@ const messages = {
     comfort: {
       open: "Confort de lecture",
       short: "Confort",
+      hide: "Fermer",
+      reset: "Tout remettre par défaut",
       close: "Fermer le panneau de confort",
       textSize: "Taille du texte",
       small: "Petite",
