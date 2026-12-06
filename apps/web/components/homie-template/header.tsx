@@ -57,7 +57,7 @@ export function Header() {
   }
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "px-4 pt-4" : ""}`}>
+    <header className={`sticky md:fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "px-4 pt-4" : ""}`} style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}>
       <div
         className={`max-w-7xl mx-auto transition-all duration-300 rounded-2xl ${
           isScrolled
