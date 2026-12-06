@@ -27,7 +27,7 @@ import Animated, {
 
 import { Colors, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { authClient } from '@/lib/api';
+import { API_BASE_URL, authClient } from '@/lib/api';
 
 type AuthMode = 'login' | 'register';
 type Feedback = { kind: 'error' | 'info'; text: string };
@@ -163,6 +163,7 @@ export function AuthScreen({ mode }: { mode: AuthMode }) {
     setFeedback(null);
     try {
       const { error } = await call();
+      if (__DEV__ && error) console.warn('Olympe auth error:', error, 'baseURL:', API_BASE_URL);
       if (error) setFeedback({ kind: 'error', text: errorText(error) });
       else onSuccess();
     } catch {
