@@ -262,7 +262,22 @@ come back as `offline`, `timeout`, `rate_limited`, `server`, `bad_request` or
   phone with the shared parser `@inclusion-kit/ai/commands` (language, text size, read aloud,
   stop, in fr, mg and en). Actions change the reading settings shared with Atlas
   (`setAtlasAccessibility`) and read aloud with `expo-speech`; the home reading text follows the
-  chosen size and font. No model is downloaded for this.
+  chosen size and font.
+- **Local model (optional).** The "Modèle local (hors ligne)" card downloads
+  Qwen2.5 0.5B Instruct (GGUF, 4-bit, 469 MB, pinned commit, size checked) into app storage,
+  over Wi-Fi only and after the user taps download; it pauses, resumes (also after a restart)
+  and deletes. Offline, Hestia then runs it through `llama.rn` with a JSON grammar limited to the
+  four commands; its output is validated with the API contract, and any failure, invalid
+  output or empty answer falls back to the parser. The model is never bundled or committed
+  (`*.gguf` is git-ignored). Supported: Android 7.0+ (API 24, the Expo minimum), 64-bit CPU
+  (`arm64-v8a`), at least 3 GB of RAM, in a development or store build (not Expo Go). The APK
+  ships only `arm64-v8a`, so 32-bit ARM and x86 devices cannot install it. Other phones see why and keep the parser. Logic and fallbacks are covered by
+  `src/lib/local-llm-core.test.ts`.
+- **Live captions.** `src/app/captions.tsx` keeps the microphone open and rotates the WAV file
+  every 6 s (`CAPTION_SLICE_MS`). Each slice goes through the same path as dictation (local
+  Whisper when the model is downloaded, else `POST /api/stt`), in order, then is deleted.
+  `cleanCaption` drops silence and the lines Whisper invents on it. The screen stays awake while
+  listening. "Écrire pour parler" reads a typed sentence aloud with `expo-speech`, offline.
 - **Sentence builder** (`src/app/sentence.tsx`, opened from the home screen). The user types or
   dictates a few key words ("vouloir acheter yaourt"), presses Enter, and `POST /api/compose`
   returns one sentence ("Je voudrais acheter un yaourt."). The user can fix it by hand, then
