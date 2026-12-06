@@ -14,6 +14,7 @@ import {
   lessonState,
   sessionScore,
   type LessonSession,
+  malagasyDictionaryByLetter,
 } from "@olympe/atlas";
 import { Progress } from "@base-ui/react/progress";
 import {
@@ -321,6 +322,8 @@ function LearningPath({
   progress: UserAtlasProgress;
 }) {
   const t = useTranslations("atlas");
+  const dictionaryGroups = useMemo(() => malagasyDictionaryByLetter(), []);
+  const [expandedLetters, setExpandedLetters] = useState<Set<string>>(new Set());
   const completedLessons = atlasCurriculum.lessons.filter((item) =>
     progress.completedLessonIds.includes(item.id),
   ).length;
@@ -389,6 +392,7 @@ function LearningPath({
           </div>
         )}
         {atlasCurriculum.lessons.length > 0 && (
+          <>
           <div className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md space-y-8 sm:p-7">
             {atlasCurriculum.tracks.map((track, trackIndex) => (
               <article key={track.id} className="space-y-8">
@@ -411,6 +415,58 @@ function LearningPath({
               </article>
             ))}
           </div>
+          <section
+            aria-label="Dictionnaire malgache A-Z"
+            className="rounded-[28px] border border-border/70 bg-background/95 p-5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_8px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.08)] backdrop-blur-md sm:p-7"
+          >
+            <h2 className="font-serif text-xl font-normal sm:text-2xl">
+              Dictionnaire malgache (A-Z)
+            </h2>
+            <div className="mt-5 space-y-3">
+              {Object.entries(dictionaryGroups).map(([letter, signs]) => {
+                const open = expandedLetters.has(letter);
+                return (
+                  <div key={letter} className="rounded-2xl border border-border bg-background/70 p-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedLetters((current) => {
+                          const next = new Set(current);
+                          if (next.has(letter)) next.delete(letter);
+                          else next.add(letter);
+                          return next;
+                        })
+                      }
+                      className="flex w-full items-center justify-between text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span>{letter}</span>
+                      <span className="text-sm text-muted-foreground">{signs.length}</span>
+                    </button>
+                    {open && (
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        {signs.map((sign) => (
+                          <div
+                            key={sign.id}
+                            className="rounded-2xl border border-border bg-background/60 p-3"
+                          >
+                            <p className="mb-2 font-medium">{sign.translations[locale]}</p>
+                            <SignMedia
+                              compact
+                              media={sign.media}
+                              word={sign.translations[locale]}
+                              showCaptions={false}
+                              className="rounded-2xl"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+          </>
         )}
       </section>
     </div>
