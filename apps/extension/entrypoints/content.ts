@@ -110,7 +110,8 @@ function createSubtitleController() {
       if (!video.isConnected && session.state.status !== "error") session.fail("video_gone");
       const { status, error } = session.state;
       const text = session.textAt(video.currentTime);
-      const notice = status === "loading" ? t.subtitleStatus.loading : error ? t.subtitleErrors[error] : "";
+      // A skipped chunk's error wins over "listening", or a failing setup looks like it is still listening.
+      const notice = error ? t.subtitleErrors[error] : status === "loading" ? t.subtitleStatus.loading : "";
       overlay.render(video, text || notice, prefs);
       if (status === "error") {
         last = session.state;
