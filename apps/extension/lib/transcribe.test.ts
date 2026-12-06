@@ -12,7 +12,7 @@ describe("transcription relay", () => {
     const audio = await toBase64(new Blob([bytes], { type: "audio/webm;codecs=opus" }));
     const fetchImpl = vi.fn<typeof fetch>(async () => json({ text: "Bonjour à tous." }));
 
-    const result = await transcribeChunk({ type: "olympe:transcribe", audio, mime: "audio/webm;codecs=opus" }, client(fetchImpl));
+    const result = await transcribeChunk({ type: "olympe:transcribe", requestId: "test", audio, mime: "audio/webm;codecs=opus" }, client(fetchImpl));
 
     expect(result).toEqual({ text: "Bonjour à tous." });
     const [url, init] = fetchImpl.mock.calls[0]!;
@@ -33,15 +33,31 @@ describe("transcription relay", () => {
     [async () => json({ error: "unsupported_audio" }, 415), "invalid"],
     [async () => json({ nope: true }), "unavailable"],
   ] as const)("turns API failures into subtitle errors (%#)", async (respond, error) => {
-    const message = { type: "olympe:transcribe" as const, audio: btoa("abc"), mime: "audio/ogg;codecs=opus" };
+    const message = { type: "olympe:transcribe" as const, requestId: "test", audio: btoa("abc"), mime: "audio/ogg;codecs=opus" };
     expect(await transcribeChunk(message, client(vi.fn<typeof fetch>(respond)))).toEqual({ error });
   });
 
+  it("passes an abort signal through to the API request", async () => {
+    const controller = new AbortController();
+    let requestSignal: AbortSignal | undefined;
+    const fetchImpl = vi.fn<typeof fetch>(async (_input, init) => {
+      requestSignal = init?.signal as AbortSignal;
+      return json({ text: "A cue", segments: [{ start: 0.5, end: 1, text: "A cue" }] });
+    });
+    const message = { type: "olympe:transcribe" as const, requestId: "abort-test", audio: btoa("abc"), mime: "audio/webm" };
+    const result = await transcribeChunk(message, client(fetchImpl), controller.signal);
+    expect(requestSignal).toBeDefined();
+    expect(requestSignal).not.toBe(controller.signal); // the API client also composes in its timeout signal
+    controller.abort();
+    expect(requestSignal!.aborted).toBe(true);
+    expect(result).toEqual({ text: "A cue", segments: [{ start: 0.5, end: 1, text: "A cue" }] });
+  });
+
   it("refuses malformed messages before any request", () => {
-    expect(parseTranscribeMessage({ type: "olympe:transcribe", audio: "AA==", mime: "audio/webm" })).toBeDefined();
-    expect(parseTranscribeMessage({ type: "olympe:transcribe", audio: "AA==", mime: "text/html" })).toBeUndefined();
-    expect(parseTranscribeMessage({ type: "olympe:transcribe", audio: 42, mime: "audio/webm" })).toBeUndefined();
-    expect(parseTranscribeMessage({ type: "olympe:transcribe", audio: "A".repeat(8_000_000), mime: "audio/webm" })).toBeUndefined();
+    expect(parseTranscribeMessage({ type: "olympe:transcribe", requestId: "id", audio: "AA==", mime: "audio/webm" })).toBeDefined();
+    expect(parseTranscribeMessage({ type: "olympe:transcribe", requestId: "id", audio: "AA==", mime: "text/html" })).toBeUndefined();
+    expect(parseTranscribeMessage({ type: "olympe:transcribe", requestId: "id", audio: 42, mime: "audio/webm" })).toBeUndefined();
+    expect(parseTranscribeMessage({ type: "olympe:transcribe", requestId: "id", audio: "A".repeat(8_000_000), mime: "audio/webm" })).toBeUndefined();
     expect(parseTranscribeMessage(null)).toBeUndefined();
   });
 });

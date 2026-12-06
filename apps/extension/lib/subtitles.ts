@@ -23,7 +23,7 @@ type Level = { connect(tracks: MediaStreamTrack[]): void; sample(): number; runn
 
 export type SubtitleDeps = {
   video: HTMLVideoElement;
-  transcribe: (audio: Blob) => Promise<TranscribeResult>;
+  transcribe: (audio: Blob, signal: AbortSignal) => Promise<TranscribeResult>;
   chunkMs?: number;
   makeRecorder?: (tracks: MediaStreamTrack[]) => Recorder;
   makeLevel?: () => Level | undefined;
@@ -93,6 +93,12 @@ export function createSubtitleSession({
   let meterTimer: ReturnType<typeof setInterval> | undefined;
   let captured: MediaStream | undefined;
   let level: Level | undefined;
+  const pending = new Set<AbortController>();
+
+  function abortPending() {
+    for (const controller of pending) controller.abort();
+    pending.clear();
+  }
 
   function fail(error: SubtitleError) {
     stop();
@@ -101,14 +107,25 @@ export function createSubtitleSession({
 
   async function finish(parts: Blob[], mime: string, start: number, end: number, gen: number, from: number, silent: boolean) {
     if (end - start < MIN_CHUNK_SECONDS || silent || track.covered(start, end)) return;
-    const result = await transcribe(new Blob(parts, { type: mime }));
-    if (stopped || from !== source) return;
+    if (stopped || from !== source || gen !== generation) return;
+    const controller = new AbortController();
+    pending.add(controller);
+    let result: TranscribeResult;
+    try {
+      result = await transcribe(new Blob(parts, { type: mime }), controller.signal);
+    } catch {
+      if (controller.signal.aborted) return;
+      result = { error: "unavailable" };
+    } finally {
+      pending.delete(controller);
+    }
+    if (stopped || from !== source || gen !== generation) return;
     if ("error" in result) {
       if (FATAL.includes(result.error)) return fail(result.error);
       state = { ...state, error: result.error };
     } else {
       // Media seconds between the speech and now: the delay of the live display.
-      track.add(result.text, start, end, gen === generation ? Math.max(0, video.currentTime - start) : null, result.segments);
+      track.add(result.text, start, end, Math.max(0, video.currentTime - start), result.segments);
       state = { status: "active" };
     }
   }
@@ -179,6 +196,7 @@ export function createSubtitleSession({
     },
     seeking: () => {
       generation += 1;
+      abortPending();
       track.unsync();
       cut(lastTime);
     },
@@ -190,6 +208,7 @@ export function createSubtitleSession({
     loadstart: () => {
       generation += 1;
       source += 1;
+      abortPending();
       track.clear();
       cut(lastTime, true);
       lastTime = 0;
@@ -199,6 +218,7 @@ export function createSubtitleSession({
   function stop() {
     if (stopped) return;
     stopped = true;
+    abortPending();
     for (const [type, handler] of Object.entries(handlers)) video.removeEventListener(type, handler);
     clearTimeout(retryTimer);
     clearInterval(meterTimer);

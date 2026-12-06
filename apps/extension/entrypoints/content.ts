@@ -85,12 +85,19 @@ function createSubtitleController() {
     }
     const t = MESSAGES[locale];
     const overlay = createOverlay(document);
-    const transcribe = async (audio: Blob): Promise<TranscribeResult> => {
-      const message: TranscribeMessage = { type: "olympe:transcribe", audio: await toBase64(audio), mime: audio.type };
+    const transcribe = async (audio: Blob, signal: AbortSignal): Promise<TranscribeResult> => {
+      if (signal.aborted) return { error: "unavailable" };
+      const requestId = crypto.randomUUID();
+      const message: TranscribeMessage = { type: "olympe:transcribe", requestId, audio: await toBase64(audio), mime: audio.type };
+      if (signal.aborted) return { error: "unavailable" };
+      const cancel = () => void browser.runtime.sendMessage({ type: "olympe:transcribe-cancel", requestId }).catch(() => undefined);
+      signal.addEventListener("abort", cancel, { once: true });
       try {
         return ((await browser.runtime.sendMessage(message)) as TranscribeResult | undefined) ?? { error: "unavailable" };
       } catch {
         return { error: "unavailable" }; // the extension was reloaded or its worker is unreachable
+      } finally {
+        signal.removeEventListener("abort", cancel);
       }
     };
     const session = createSubtitleSession({ video, transcribe });

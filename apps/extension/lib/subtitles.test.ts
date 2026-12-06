@@ -50,7 +50,7 @@ function fakeVideo(tracks: FakeTrack[] = [fakeTrack()]) {
 function harness(options: { tracks?: FakeTrack[]; loudness?: number } = {}) {
   const player = fakeVideo(options.tracks);
   const recorders: { state: string; stop(): void }[] = [];
-  const pending: { audio: Blob; answer: (result: TranscribeResult) => Promise<void> }[] = [];
+  const pending: { audio: Blob; signal: AbortSignal; answer: (result: TranscribeResult) => Promise<void> }[] = [];
   const makeRecorder: SubtitleDeps["makeRecorder"] = () => {
     const recorder = {
       state: "inactive" as RecordingState,
@@ -69,9 +69,9 @@ function harness(options: { tracks?: FakeTrack[]; loudness?: number } = {}) {
     recorders.push(recorder);
     return recorder;
   };
-  const transcribe = (audio: Blob) =>
+  const transcribe = (audio: Blob, signal: AbortSignal) =>
     new Promise<TranscribeResult>((resolve) => {
-      pending.push({ audio, answer: async (result) => (resolve(result), await Promise.resolve()) });
+      pending.push({ audio, signal, answer: async (result) => (resolve(result), await Promise.resolve()) });
     });
   const level = { connect: vi.fn(), sample: () => options.loudness ?? 0.2, running: () => true, close: vi.fn() };
   const session = createSubtitleSession({ video: player.video, transcribe, makeRecorder, makeLevel: () => level });
@@ -159,14 +159,14 @@ describe("subtitle session", () => {
     h.advance(8);
     h.advance(1);
     h.seek(0);
-    expect(h.pending).toHaveLength(2); // the chunk cut by the seek is sent with its own range
+    expect(h.pending).toHaveLength(1); // the request from the old playback generation is canceled
+    expect(h.pending[0]!.signal.aborted).toBe(true);
     await h.pending[0]!.answer({ text: "First words." });
-    await h.pending[1]!.answer({ text: "" });
-    expect(h.session.textAt(4)).toBe("First words.");
+    expect(h.session.textAt(4)).toBe("");
     expect(h.session.textAt(12)).toBe(""); // no delayed copy after the seek
 
     h.advance(8); // rewatching 0–8 s: already transcribed
-    expect(h.pending).toHaveLength(2);
+    expect(h.pending).toHaveLength(2); // canceled audio was not cached, so replay can transcribe it
   });
 
   it("skips silent chunks instead of letting Whisper invent text", () => {
@@ -209,6 +209,14 @@ describe("subtitle session", () => {
     h.seek(4);
     expect(h.session.textAt(4)).toBe("");
     expect(h.session.state).toEqual({ status: "loading" });
+  });
+
+  it("aborts in-flight transcription when the user turns subtitles off", async () => {
+    const h = harness();
+    h.play();
+    h.advance(8);
+    h.session.stop();
+    expect(h.pending[0]!.signal.aborted).toBe(true);
   });
 
   it("reports videos it cannot capture", () => {

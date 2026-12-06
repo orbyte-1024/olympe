@@ -9,7 +9,7 @@ export type TranscribeError = "permission" | "unconfigured" | "invalid" | "offli
 export type TranscribeResult = { text: string; segments?: { start: number; end: number; text: string }[] } | { error: TranscribeError };
 
 // Chrome passes runtime messages as JSON, so audio travels as base64.
-export type TranscribeMessage = { type: "olympe:transcribe"; audio: string; mime: string };
+export type TranscribeMessage = { type: "olympe:transcribe"; requestId: string; audio: string; mime: string };
 
 export function apiOrigin(apiUrl: string): string | undefined {
   try {
@@ -22,14 +22,14 @@ export function apiOrigin(apiUrl: string): string | undefined {
 /** Message from a content script, so untrusted: checked against the same limits as the API. */
 export function parseTranscribeMessage(raw: unknown): TranscribeMessage | undefined {
   const message = raw as Partial<TranscribeMessage> | null;
-  if (message?.type !== "olympe:transcribe" || typeof message.audio !== "string" || typeof message.mime !== "string") return undefined;
+  if (message?.type !== "olympe:transcribe" || typeof message.requestId !== "string" || typeof message.audio !== "string" || typeof message.mime !== "string") return undefined;
   const base = message.mime.split(";")[0]!.trim().toLowerCase();
   if (!(STT_AUDIO_TYPES as readonly string[]).includes(base) || message.audio.length > Math.ceil(STT_MAX_BYTES / 3) * 4) return undefined;
   return message as TranscribeMessage;
 }
 
 /** Sends one audio chunk to Olympe's /api/stt. Whisper detects the video's language itself. */
-export async function transcribeChunk({ audio, mime }: TranscribeMessage, client: Pick<ApiClient, "transcribe">): Promise<TranscribeResult> {
+export async function transcribeChunk({ audio, mime }: TranscribeMessage, client: Pick<ApiClient, "transcribe">, signal?: AbortSignal): Promise<TranscribeResult> {
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(audio), (char) => char.charCodeAt(0));
@@ -40,7 +40,7 @@ export async function transcribeChunk({ audio, mime }: TranscribeMessage, client
   const form = new FormData();
   form.append("audio", new Blob([bytes as BlobPart], { type: mime }), `chunk.${extension}`);
   try {
-    return await client.transcribe(form);
+    return await client.transcribe(form, { signal });
   } catch (error) {
     if (!(error instanceof ApiError)) return { error: "unavailable" };
     if (error.kind === "offline" || error.kind === "timeout") return { error: "offline" };
