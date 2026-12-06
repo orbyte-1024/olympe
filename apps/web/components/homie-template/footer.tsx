@@ -33,7 +33,7 @@ export function Footer() {
   return (
     <div className="relative">
 
-      <footer id="contact" className="relative z-20 py-16 px-6 bg-background">
+      <footer id="contact" className="relative z-20 overflow-hidden pt-16 px-6 bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
             <div className="col-span-2 md:col-span-1">
@@ -75,6 +75,13 @@ export function Footer() {
             <p className="text-sm text-muted-foreground">{t("madeAt")}</p>
           </div>
         </div>
+        {/* The name, set as large as the page allows and cut by the bottom edge: the last thing seen. */}
+        <p
+          aria-hidden="true"
+          className="mt-16 -mb-[4.5vw] select-none text-center font-serif text-[23vw] font-semibold leading-[0.8] tracking-tight text-foreground"
+        >
+          Olympe
+        </p>
       </footer>
     </div>
   )

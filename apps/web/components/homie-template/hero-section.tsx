@@ -58,7 +58,7 @@ export function HeroSection() {
   const heightVh = 100 - easeOutQuad(scrollProgress) * 37.5
 
   return (
-    <section className="pt-32 pb-12 px-6 min-h-screen flex items-center relative overflow-hidden">
+    <section className="pt-[22svh] pb-12 px-6 min-h-screen flex items-start relative overflow-hidden">
       <div className="absolute inset-0 top-0">
         <div
           className="relative w-full will-change-transform overflow-hidden"
