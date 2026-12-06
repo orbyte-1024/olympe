@@ -900,7 +900,6 @@ describe("AtlasLearningPage", () => {
   it("prevents status text overflow in matching chips with long labels", () => {
     const exercise = getMatchingExercise();
     const longWord = "A".repeat(35);
-    const longStatus = "Voafaritra tsara ny paire manan-danja indrindra";
     const longExercise = {
       ...exercise,
       id: "test-overflow-match",
